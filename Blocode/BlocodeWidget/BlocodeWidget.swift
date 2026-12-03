@@ -52,7 +52,7 @@ struct BlocodeWidget: Widget {
                 .containerBackground(Color("WidgetBackground"), for: .widget)
         }
         .configurationDisplayName("Blocode")
-        .description("연속 학습 일수와 이어서 할 스테이지, 오늘의 퍼즐을 보여 줘요.")
+        .description("연속 학습 일수와 이어서 할 스테이지, 오늘의·랜덤 퍼즐을 보여 줘요.")
         .supportedFamilies([.systemSmall, .systemMedium, .accessoryCircular, .accessoryRectangular])
     }
 }
@@ -121,7 +121,11 @@ struct BlocodeWidgetView: View {
                 .frame(width: 110)
             VStack(spacing: 8) {
                 Link(destination: WidgetLink.continueStage) { continueRow }
-                Link(destination: WidgetLink.daily) { dailyRow }
+                // 아래 줄은 반씩 — 오늘의 퍼즐 / 랜덤 퍼즐
+                HStack(spacing: 8) {
+                    Link(destination: WidgetLink.daily) { dailyCard }
+                    Link(destination: WidgetLink.random) { randomCard }
+                }
             }
         }
     }
@@ -133,17 +137,43 @@ struct BlocodeWidgetView: View {
                 title: snapshot.nextStageName ?? "챕터 둘러보기")
     }
 
-    /// 오늘의 퍼즐 — 잠김 / 풀었음 / 도전하기
-    private var dailyRow: some View {
-        let title: String
-        if !snapshot.dailyUnlocked {
-            title = "챕터 3을 깨면 열려요"
-        } else {
-            title = dailyCleared ? "오늘 퍼즐 완료" : "오늘의 퍼즐 도전"
+    /// 오늘의 퍼즐 반 칸 — 잠김 / 완료 / 도전
+    private var dailyCard: some View {
+        let status = !snapshot.dailyUnlocked ? "챕터 3 완료 시" : (dailyCleared ? "완료" : "도전")
+        return halfCard(icon: snapshot.dailyUnlocked ? (dailyCleared ? "checkmark.seal.fill" : "sparkles") : "lock.fill",
+                        iconColor: snapshot.dailyUnlocked ? Self.gold : .secondary,
+                        status: status, title: "오늘의 퍼즐")
+    }
+
+    /// 랜덤 퍼즐 반 칸 — 오늘의 퍼즐과 같이 챕터 3을 깨면 열림 (홈의 퍼즐 카드와 같은 아이콘)
+    private var randomCard: some View {
+        halfCard(icon: snapshot.dailyUnlocked ? "dice.fill" : "lock.fill",
+                 iconColor: snapshot.dailyUnlocked ? Self.mint : .secondary,
+                 status: snapshot.dailyUnlocked ? "연습용" : "챕터 3 완료 시", title: "랜덤 퍼즐")
+    }
+
+    /// 반 칸 카드 — 위: 아이콘 + 상태 글자 / 아래: 제목 (폭이 좁아 위아래로 쌓음)
+    private func halfCard(icon: String, iconColor: Color, status: String, title: String) -> some View {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 4) {
+                Image(systemName: icon)
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundStyle(iconColor)
+                Text(status)
+                    .font(.system(size: 10, weight: .medium))
+                    .foregroundStyle(.secondary)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Text(title)
+                .font(.system(size: 13, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
         }
-        return rowCard(icon: snapshot.dailyUnlocked ? (dailyCleared ? "checkmark.seal.fill" : "sparkles") : "lock.fill",
-                       iconColor: snapshot.dailyUnlocked ? Self.gold : .secondary,
-                       caption: "오늘의 퍼즐", title: title)
+        .padding(.horizontal, 9)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
+        .background(Color("WidgetCard"))
+        .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     /// 오른쪽 칸 한 줄 — 아이콘 + 작은 설명 + 제목, 카드 바탕

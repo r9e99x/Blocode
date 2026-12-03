@@ -75,4 +75,5 @@ nonisolated enum WidgetLink {
     static let scheme = "blocode"
     static let daily = URL(string: "blocode://daily")!         // 오늘의 퍼즐
     static let continueStage = URL(string: "blocode://continue")!  // 이어서 할 스테이지
+    static let random = URL(string: "blocode://random")!       // 새 랜덤 퍼즐
 }
