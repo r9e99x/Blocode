@@ -25,18 +25,10 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL                    // 기기 알림 설정 열기
 
     @State private var showResetAlert   = false  // 진행도 초기화 확인 알럿 표시 여부
-    @State private var isScrolled       = false  // 스크롤 여부 (헤더 그림자 표시용)
     @State private var usesTwoColumns   = false  // 아이패드에서 폭이 넉넉하면 섹션을 2칸으로 (아이폰·맥은 항상 한 줄)
     @State private var devUnlockedLabel: String? = nil  // 개발자 해금 완료 알럿에 표시할 챕터 설명 (nil이면 알럿 숨김)
 
-    // 팔레트 블럭 색상 프리뷰 (테마 카드 상단 색상 도트)
-    private static let paletteColors: [Color] = [
-        Color.decorMint,                            // 민트
-        Color(red: 0.45, green: 0.62, blue: 0.95),  // 블루
-        Color(red: 0.95, green: 0.55, blue: 0.52)   // 레드
-    ]
-
-    // 토글 및 슬라이더 강조 색상 — 민트 그린
+    // 토글 강조 색상 — 민트 그린
     private let toggleTint = Color.accentMint
 
     // 설정 화면 전용 색 — 그릴 때마다 새로 만들지 않도록 한 번만 만들어 둠 (값은 그대로)
@@ -44,7 +36,6 @@ struct SettingsView: View {
     private static let soundIconColor = Color(red: 0.98, green: 0.72, blue: 0.28)
     private static let reminderIconColor = Color(red: 0.93, green: 0.50, blue: 0.40)
     private static let clockIconColor = Color(red: 0.45, green: 0.62, blue: 0.85)
-    private static let resetIconColor = Color(red: 0.95, green: 0.45, blue: 0.22)
     private static let resetTextColor = Color(red: 0.93, green: 0.28, blue: 0.18)
 
     var body: some View {
@@ -52,36 +43,9 @@ struct SettingsView: View {
             VStack(spacing: 0) {
 
                 // MARK: 커스텀 헤더 (툴바 완전 제거 → 이중 원 없음)
-                // 임베드 모드(맥 사이드바 셸)에서는 숨김 — 사이드바가 이미 내비게이션을 제공하므로 불필요
-                if usesNewLayout && !isEmbedded {
+                // 탭 안(아이패드 설정 탭·맥 설정 창)이 아니면 왼쪽 큰 제목 + 닫기 (아이폰 시트·아이패드 게임 중 설정·맥 게임 중 설정)
+                if !isEmbedded {
                     titleHeader
-                } else if !isEmbedded {
-                    ZStack {
-                        // 가운데 타이틀
-                        Text("설정")
-                            .font(.system(size: 17, weight: .semibold))
-                            .frame(maxWidth: .infinity)
-
-                        HStack {
-                            // x 버튼으로 화면 닫기
-                            Button { dismiss() } label: {
-                                // 다른 화면의 카드형 아이콘 버튼과 같은 모양 (사용자 결정으로 34pt → 36pt 통일)
-                                CardIconLabel(icon: "xmark", fontSize: 14, background: .cardBackground,
-                                              shadowOpacity: 0.08, shadowY: 2)
-                            }
-                            .buttonStyle(.plain)
-                            Spacer()
-                        }
-                        .padding(.horizontal, 20)
-                    }
-                    .frame(height: 44)
-                    .padding(.top, 4)
-                    .background(Color.appBackground)
-                    // 스크롤 내려가면 헤더 하단 그림자 표시
-                    .shadow(
-                        color: Color.black.opacity(isScrolled ? 0.07 : 0),
-                        radius: 8, x: 0, y: 4
-                    )
                 }
 
                 // 설정 섹션 스크롤 영역
@@ -91,19 +55,19 @@ struct SettingsView: View {
                         if isEmbedded && isPadIdiom { padHeader }
 
                         if let macPage {
-                            // 맥 설정 창 탭 — 일반(테마·실행 속도) / 소리·알림 / 데이터(초기화·개발자·버전)
+                            // 맥 설정 창 탭 — 일반(요약·테마·실행 속도) / 소리와 알림 / 데이터(개발자·초기화·버전), 부품은 아이폰과 같음
                             switch macPage {
                             case .general:
-                                themeSection
-                                gameSection
+                                summaryCard
+                                themeCardsSection
+                                speedSection
                             case .soundAndAlerts:
-                                feedbackSection
-                                if vm.dailyPuzzleUnlocked { reminderSection }
+                                soundAndAlertsSection
                             case .data:
-                                dataSection
-                                developerSection
+                                developerSection  // 챕터 강제 해금(테스트 편의) — 임시, 정식 배포 전 제거 예정
+                                resetButton
                             }
-                        } else if usesNewLayout {
+                        } else {
                             if usesTwoColumns {
                                 // 아이패드 넓은 화면 — 왼쪽(요약·테마·소리와 알림) / 오른쪽(게임·개발자·초기화), 부품은 아이폰과 같음
                                 HStack(alignment: .top, spacing: 28) {
@@ -119,7 +83,7 @@ struct SettingsView: View {
                                     }
                                 }
                             } else {
-                                // 아이폰(·좁은 아이패드) — 요약 카드 / 테마 3칸 / 소리와 알림 / 게임 / (개발자) / 초기화 버튼
+                                // 아이폰·좁은 아이패드·맥 게임 중 설정 — 요약 카드 / 테마 3칸 / 소리와 알림 / 게임 / (개발자) / 초기화 버튼
                                 summaryCard
                                 themeCardsSection
                                 soundAndAlertsSection
@@ -127,13 +91,6 @@ struct SettingsView: View {
                                 developerSection  // 챕터 강제 해금(테스트 편의) — 임시, 정식 배포 전 제거 예정
                                 resetButton
                             }
-                        } else {
-                            themeSection      // 테마 선택 섹션
-                            feedbackSection   // 효과음/배경음악 섹션
-                            if vm.dailyPuzzleUnlocked { reminderSection }   // 복습 알림 섹션 (일일 퍼즐이 열린 뒤에만)
-                            gameSection       // 실행 속도 섹션
-                            dataSection       // 진행도 초기화 섹션
-                            developerSection  // 챕터 강제 해금(테스트 편의) — 임시, 정식 배포 전 제거 예정
                         }
                         if macPage == nil || macPage == .data {
                             footerView        // 버전 정보
@@ -149,15 +106,6 @@ struct SettingsView: View {
                 // 아이패드에서 폭이 900pt 이상이면 2칸 — 넘을 때와 돌아올 때만 알림이 옴
                 // (폭 계산은 메인 스레드 밖에서 돌 수 있어서, 아이패드 판별은 결과를 받는 쪽에서 함)
                 .onGeometryChange(for: Bool.self) { $0.size.width >= 900 } action: { usesTwoColumns = isPadIdiom && $0 }
-                // 스크롤 위치에 따라 헤더 그림자 토글
-                // 스크롤 위치를 "4pt 넘었는지"로 바꿔 받아서, 넘을 때와 돌아올 때만 알림이 옴 (예전엔 스크롤 매 프레임 알림)
-                .onScrollGeometryChange(for: Bool.self) { geo in
-                    geo.contentOffset.y > 4
-                } action: { _, scrolled in
-                    withAnimation(.easeInOut(duration: 0.18)) {
-                        isScrolled = scrolled  // 4pt 이상 스크롤 시 그림자 표시
-                    }
-                }
             }
             .background(Color.appBackground.ignoresSafeArea())
             .hideNavigationBar()  // 기본 툴바 숨김 (iOS 전용 API 래퍼 — macOS no-op)
@@ -205,124 +153,7 @@ struct SettingsView: View {
         .padding(.top, 16)
     }
 
-    // MARK: - 테마 섹션
-
-    /// 라이트/다크 테마 카드 + 시스템 따르기 토글
-    private var themeSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionLabel("테마")
-
-            // 라이트 / 다크 프리뷰 카드 (가로 2개)
-            HStack(spacing: 12) {
-                themeCard(.light)
-                themeCard(.dark)
-            }
-
-            // 시스템 따르기 — 별도 카드로 토글 표시
-            settingsCard {
-                settingsRow(title: "시스템 따르기") {
-                    Toggle("", isOn: $vm.followsSystemTheme)
-                    .labelsHidden()
-                    .tint(toggleTint)
-                }
-            }
-        }
-    }
-
-    /// 테마 프리뷰 카드 — 선택 시 해당 테마로 즉시 변경
-    private func themeCard(_ theme: SettingsService.ThemePreference) -> some View {
-        let isDark = (theme == .dark)
-        // 현재 선택된 테마인지 판단 (시스템 모드 고려)
-        let isSelected: Bool = {
-            if vm.theme == .system {
-                // 시스템 모드에서는 현재 색상 모드와 일치하는 카드가 선택됨
-                return (theme == .light && colorScheme == .light) ||
-                       (theme == .dark  && colorScheme == .dark)
-            }
-            return vm.theme == theme
-        }()
-
-        // 카드 배경색 — 테마 프리뷰를 직접 반영
-        let cardBg: Color = isDark
-            ? Self.darkThemeCardBackground
-            : Color.white
-
-        return Button { vm.theme = theme } label: {
-            VStack(alignment: .leading, spacing: 0) {
-
-                // 상단 — 블럭 색상 점 + 코드 라인 프리뷰
-                VStack(alignment: .leading, spacing: 8) {
-                    // 블럭 색상 도트 3개 (팔레트 색상 미리보기)
-                    HStack(spacing: 5) {
-                        ForEach(Self.paletteColors.indices, id: \.self) { i in
-                            RoundedRectangle(cornerRadius: 5)
-                                .fill(Self.paletteColors[i])
-                                .frame(width: 20, height: 20)
-                        }
-                    }
-                    // 코드 라인 모양 줄 (진짜 코드처럼 보이는 더미 바)
-                    VStack(alignment: .leading, spacing: 4) {
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(isDark ? Color.white.opacity(0.22) : Color.black.opacity(0.13))
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 5)
-                        RoundedRectangle(cornerRadius: 2)
-                            .fill(isDark ? Color.white.opacity(0.12) : Color.black.opacity(0.07))
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 5)
-                            .padding(.trailing, 28)  // 두 번째 줄은 짧게
-                    }
-                }
-                .padding(12)
-
-                // 하단 — 테마 레이블 + 선택 체크마크
-                HStack {
-                    Text(theme.label)
-                        .font(.system(size: 13, weight: .semibold))
-                        .foregroundStyle(isDark ? .white : .primary)
-                    Spacer()
-                    // 선택된 테마에만 체크마크 표시
-                    if isSelected {
-                        Image(systemName: "checkmark.circle.fill")
-                            .font(.system(size: 17))
-                            .foregroundStyle(
-                                isDark ? Color.white : toggleTint
-                            )
-                    }
-                }
-                .padding(.horizontal, 12)
-                .padding(.bottom, 12)
-            }
-            .frame(maxWidth: .infinity)
-            .background(cardBg)
-            .clipShape(RoundedRectangle(cornerRadius: 16))
-            .shadow(color: Color.black.opacity(0.08), radius: 10, x: 0, y: 3)
-            // 선택된 테마 카드에 테두리 표시
-            .overlay(
-                RoundedRectangle(cornerRadius: 16)
-                    .strokeBorder(
-                        isSelected ? Color.primary : Color.clear,
-                        lineWidth: 2
-                    )
-            )
-        }
-        .buttonStyle(.plain)
-        .animation(.easeInOut(duration: 0.15), value: vm.theme)
-    }
-
     // MARK: - 피드백 섹션
-
-    /// 효과음 토글 설정 (햅틱 기능은 제거됨)
-    private var feedbackSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionLabel("피드백")
-            settingsCard {
-                VStack(spacing: 0) {
-                    feedbackRows
-                }
-            }
-        }
-    }
 
     /// 효과음·배경음악 행 — 피드백 섹션과 아이폰 "소리와 알림" 카드가 함께 씀
     @ViewBuilder
@@ -353,19 +184,6 @@ struct SettingsView: View {
     }
 
     // MARK: - 복습 알림 섹션
-
-    /// 정해 둔 시각에 한 판 풀도록 알려 주는 알림 — 켤 때 권한을 묻고, 거부되면 기기 설정 안내를 보여 줌
-    private var reminderSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionLabel("알림")
-            settingsCard {
-                VStack(spacing: 0) {
-                    reminderRows
-                }
-            }
-            reminderDeniedNote
-        }
-    }
 
     /// 복습 알림·알림 시간 행 — 알림 섹션과 아이폰 "소리와 알림" 카드가 함께 씀
     @ViewBuilder
@@ -421,77 +239,6 @@ struct SettingsView: View {
         #endif
     }
 
-    // MARK: - 게임 섹션
-
-    /// 실행 속도 슬라이더
-    private var gameSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionLabel("게임")
-            settingsCard {
-                VStack(spacing: 0) {
-
-                    // 실행 속도 — 슬라이더 (3단계: 0.5× / 1× / 2×)
-                    VStack(alignment: .leading, spacing: 12) {
-                        HStack(spacing: 12) {
-                            iconBadge("play.fill", color: Color.accentMint)
-                            Text("실행 속도")
-                                .font(.system(size: 16))
-                            Spacer()
-                        }
-
-                        VStack(spacing: 4) {
-                            // 0~2 범위의 정수 슬라이더 — 배율 변환과 저장은 ViewModel 담당
-                            Slider(value: $vm.speedIndex, in: 0...2, step: 1)
-                                .tint(Color.primary)
-
-                            // 눈금 레이블 (0.5× / 1× / 2×)
-                            HStack {
-                                Text("0.5×")
-                                Spacer()
-                                Text("1×")
-                                Spacer()
-                                Text("2×")
-                            }
-                            .font(.system(size: 11))
-                            .foregroundStyle(.secondary)
-                        }
-                        .padding(.leading, 44)  // 아이콘 너비 맞춤 들여쓰기
-                    }
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 14)
-
-                }
-            }
-        }
-    }
-
-    // MARK: - 데이터 섹션
-
-    /// 진행도 초기화
-    /// (iCloud 동기화 자리표시자 행은 동작하지 않는 기능이라 심사 지적 위험 때문에 제거 — 실제 구현 시 다시 추가)
-    private var dataSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            sectionLabel("데이터")
-            settingsCard {
-                VStack(spacing: 0) {
-
-                    // 진행도 초기화 — 탭 시 확인 알럿 표시
-                    settingsRow(
-                        icon: "arrow.counterclockwise",
-                        iconColor: Self.resetIconColor,  // 주황 계열
-                        title: "진행도 초기화",
-                        subtitle: "모든 별과 기록 삭제"
-                    ) {
-                        Button("초기화") { showResetAlert = true }
-                            .font(.system(size: 15, weight: .medium))
-                            .foregroundStyle(Self.resetTextColor)  // 빨간 텍스트
-                            .buttonStyle(.plain)
-                    }
-                }
-            }
-        }
-    }
-
     // MARK: - 개발자 섹션 (챕터 강제 해금 — 테스트 편의용 임시 기능, 정식 배포 전 제거 예정)
 
     /// 챕터별 "해금" 버튼 — 정식 플레이(스테이지 클리어) 없이 1번 챕터부터 눌린 챕터까지
@@ -537,16 +284,7 @@ struct SettingsView: View {
             .padding(.bottom, 8)
     }
 
-    // MARK: - 새 배치 (아이폰·아이패드)
-
-    /// 새 배치를 쓰는지 — 아이폰(아래 시트)·아이패드(설정 탭·게임 중 설정)는 새 부품, 맥 설정 창은 4단계에서 바꿈
-    private var usesNewLayout: Bool {
-        #if os(iOS)
-        true
-        #else
-        false
-        #endif
-    }
+    // MARK: - 배치 부품 (아이폰·아이패드·맥 공용)
 
     /// 머리글 — 왼쪽 큰 제목, 오른쪽 닫기 (아이폰 시트·아이패드 게임 중 설정, 설정 탭 안에서는 탭 머리글을 씀)
     private var titleHeader: some View {
