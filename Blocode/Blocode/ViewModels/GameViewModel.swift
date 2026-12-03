@@ -657,6 +657,8 @@ final class GameViewModel {
             stars = min(stars, 2)
         }
         clearedStars = stars
+        // 챕터 스테이지면 이 풀이를 최고 풀이 후보로 기록 (챕터 화면 "내 풀이 보기")
+        if savesDraft { progress.recordSolution(codeBlocks, blockCount: totalBlockCount, stars: stars, for: stage.id) }
         currentBlockPath = nil
         callBlockPath = nil
         gameState = .success

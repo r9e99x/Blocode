@@ -10,9 +10,16 @@ import SwiftUI
 // MARK: - CodeViewSheet
 /// "코드로 보기" — 지금 쌓은 블럭을 선택한 언어의 텍스트 코드로 보여 주는 시트
 /// 언어는 위쪽 칩으로 바꾸고, 마지막에 고른 언어를 기억함 (SettingsService.codeLanguage)
+/// 챕터 화면의 "내 풀이 보기"도 이 시트를 씀 — 제목·부제를 바꾸고, 블럭 모양과 코드를 위쪽 전환으로 오감
 struct CodeViewSheet: View {
 
     let blocks: [Block]
+    var title = "코드로 보기"
+    var subtitle: String? = nil   // 예: "STAGE 4-1 · 첫 함수 · 8블럭"
+    var showsBlocks = false       // true면 "블럭 / 코드" 전환을 보여 주고 블럭 모양부터 보여 줌
+
+    /// 블럭 모양을 보는 중인지 (showsBlocks일 때만 의미 있음)
+    @State private var showingBlocks = true
     /// 고른 코드 언어 — 저장과 코드 변환은 ViewModel이 담당 (개념 카드 상세와 같은 언어를 공유)
     @State private var codeLanguage = CodeLanguageViewModel()
     @Environment(\.dismiss) private var dismiss
@@ -25,6 +32,43 @@ struct CodeViewSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             header
+
+            if showsBlocks {
+                Picker("보기", selection: $showingBlocks) {
+                    Text("블럭").tag(true)
+                    Text("코드").tag(false)
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .padding(.horizontal, 20)
+                .padding(.bottom, 8)
+            }
+
+            if showsBlocks && showingBlocks {
+                // 블럭 모양 — 개념 카드와 같은 읽기 전용 블럭 줄
+                ScrollView {
+                    ReadOnlyBlockList(blocks: blocks)
+                        .padding(16)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .background(Color.cardBackground)
+                .clipShape(RoundedRectangle(cornerRadius: 14))
+                .padding(.horizontal, 20)
+                .padding(.bottom, 20)
+            } else {
+                codeArea
+            }
+        }
+        .background(Color.appBackground.ignoresSafeArea())
+        #if os(macOS)
+        .frame(minWidth: 460, minHeight: 420)
+        #endif
+        .presentationDetents([.medium, .large])  // iOS: 반 높이로 열리고 끌어 올리면 전체
+    }
+
+    /// 언어 칩 + 코드 상자 + 아래 설명
+    @ViewBuilder
+    private var codeArea: some View {
             languagePicker
                 .padding(.top, 4)
 
@@ -51,20 +95,21 @@ struct CodeViewSheet: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, 24)
                 .padding(.vertical, 12)
-        }
-        .background(Color.appBackground.ignoresSafeArea())
-        #if os(macOS)
-        .frame(minWidth: 460, minHeight: 420)
-        #endif
-        .presentationDetents([.medium, .large])  // iOS: 반 높이로 열리고 끌어 올리면 전체
     }
 
     // MARK: - 헤더
 
     private var header: some View {
         HStack {
-            Text("코드로 보기")
-                .font(.system(size: 18, weight: .bold))
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 18, weight: .bold))
+                if let subtitle {
+                    Text(subtitle)
+                        .font(.system(size: 12, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+            }
             Spacer()
             Button {
                 copyToClipboard(code)

@@ -315,7 +315,9 @@ struct PadChapterView: View {
     /// 시작하기 — 맥 브라우저와 같은 슬레이트 3D 버튼 (잠긴 스테이지면 회색)
     private func startButton(_ stage: Stage) -> some View {
         let locked = vm.isLocked(stage)
-        return PressableButton {
+        // 깬 스테이지면 오른쪽에 "내 풀이 보기" 정사각 버튼
+        return HStack(spacing: 12) {
+        PressableButton {
             SoundService.shared.play(.buttonTap)
             onStart(stage.chapter, stage.stageNumber)
         } label: { isPressed in
@@ -330,6 +332,9 @@ struct PadChapterView: View {
             }
         }
         .disabled(locked)
+        MySolutionButton(solution: vm.bestSolution(stage), stageLabel: "\(stage.chapter)-\(stage.stageNumber)",
+                         stageName: stage.name, height: 60)
+        }
     }
 
     /// 최고 기록 글자 — 기록이 없으면 "-" (조회는 ChapterViewModel 담당)

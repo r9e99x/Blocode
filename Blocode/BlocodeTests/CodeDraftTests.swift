@@ -11,7 +11,7 @@ import Foundation
 
 // MARK: - 코드 자동 저장
 /// 게임 화면을 나갔다 와도 놓아 둔 블럭이 남는지 — 같은 진행도 저장소로 ViewModel을 다시 만들어 확인
-@Suite("코드 자동 저장")
+@Suite("코드 자동 저장·내 최고 풀이", .timeLimit(.minutes(1)))
 struct CodeDraftTests {
 
     private func stage(id: String, palette: [BlockType] = [.moveForward, .turnLeft, .repeatBlock]) -> Stage {
@@ -65,12 +65,57 @@ struct CodeDraftTests {
         #expect(progress.draft(for: "ch1_stage1") == nil)
     }
 
+    @Test("클리어하면 그 풀이가 최고 풀이로 저장됨")
+    func clearRecordsBestSolution() async throws {
+        let progress = ProgressService.makeForTesting()
+        let vm = GameViewModel(stage: stage(id: "ch1_stage1"), progress: progress, executionSpeed: { 1000 })
+        vm.addBlock(.repeatBlock)
+        vm.addChildBlock(.moveForward, at: [0])
+        vm.run()
+        try await waitWhileRunning(vm)
+        #expect(vm.gameState == .success)
+        let best = try #require(progress.bestSolution(for: "ch1_stage1"))
+        #expect(best.blockCount == 1)
+        #expect(best.stars == 3)
+        #expect(best.blocks.map(\.type) == [.repeatBlock])
+    }
+
+    @Test("최고 풀이는 별이 많고, 같으면 블럭이 적은(같으면 최근) 풀이로만 바뀜")
+    func bestSolutionKeepsBetterOne() {
+        let progress = ProgressService.makeForTesting()
+        let id = "ch1_stage1"
+        progress.recordSolution([Block(type: .moveForward)], blockCount: 5, stars: 2, for: id)
+        progress.recordSolution([Block(type: .turnLeft)], blockCount: 7, stars: 2, for: id)      // 블럭이 더 많음 — 그대로
+        #expect(progress.bestSolution(for: id)?.blockCount == 5)
+        progress.recordSolution([Block(type: .repeatBlock)], blockCount: 5, stars: 2, for: id)   // 같은 블럭 수 — 최근으로
+        #expect(progress.bestSolution(for: id)?.blocks.first?.type == .repeatBlock)
+        progress.recordSolution([Block(type: .turnLeft)], blockCount: 9, stars: 3, for: id)      // 별이 더 많음 — 바뀜
+        #expect(progress.bestSolution(for: id)?.stars == 3)
+        progress.recordSolution([Block(type: .moveForward)], blockCount: 1, stars: 2, for: id)   // 블럭은 적어도 별이 적음 — 그대로
+        #expect(progress.bestSolution(for: id)?.blockCount == 9)
+    }
+
+    @Test("오늘의 퍼즐은 최고 풀이를 남기지 않음")
+    func dailyPuzzleDoesNotRecordSolution() async throws {
+        let progress = ProgressService.makeForTesting()
+        let id = "\(PuzzleGenerator.dailyIDPrefix)20261203"
+        let vm = GameViewModel(stage: stage(id: id), progress: progress, executionSpeed: { 1000 })
+        vm.addBlock(.moveForward)
+        vm.addBlock(.moveForward)
+        vm.run()
+        try await waitWhileRunning(vm)
+        #expect(vm.gameState == .success)
+        #expect(progress.bestSolution(for: id) == nil)
+    }
+
     @Test("진행도 초기화하면 저장된 코드도 모두 지워짐")
     func resetAllRemovesDrafts() {
         let progress = ProgressService.makeForTesting()
         progress.saveDraft([Block(type: .moveForward)], for: "ch1_stage1")
         progress.saveDraft([Block(type: .turnLeft)], for: "ch2_stage3")
+        progress.recordSolution([Block(type: .moveForward)], blockCount: 1, stars: 3, for: "ch1_stage1")
         progress.resetAll()
+        #expect(progress.bestSolution(for: "ch1_stage1") == nil)  // 최고 풀이도 함께
         #expect(progress.draft(for: "ch1_stage1") == nil)
         #expect(progress.draft(for: "ch2_stage3") == nil)
     }

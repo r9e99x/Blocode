@@ -89,6 +89,11 @@ final class ChapterViewModel {
         progress.result(for: stage.id)?.bestBlockCount ?? 0
     }
 
+    /// 내 최고 풀이 — 챕터 화면 "내 풀이 보기" (깬 적 없으면 nil)
+    func bestSolution(_ stage: Stage) -> BestSolution? {
+        progress.bestSolution(for: stage.id)
+    }
+
     /// 특정 스테이지가 현재 진행 위치인지 여부
     func isCurrent(_ stage: Stage) -> Bool {
         stage.stageNumber == currentStageNumber

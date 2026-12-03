@@ -232,7 +232,8 @@ struct ChapterBrowsePane: View {
 
                 Spacer(minLength: 0)
 
-                // 시작하기 버튼 — 공용 SolidThreeDButton + 눌림 효과
+                // 시작하기 버튼 — 공용 SolidThreeDButton + 눌림 효과, 깬 스테이지면 오른쪽에 "내 풀이 보기"
+                HStack(spacing: 10) {
                 PressableButton {
                     SoundService.shared.play(.buttonTap)
                     onStart(chapterNumber, stage.stageNumber)
@@ -250,6 +251,9 @@ struct ChapterBrowsePane: View {
                 }
                 .disabled(locked)
                 .keyboardShortcut(.defaultAction)  // Return으로 바로 시작
+                MySolutionButton(solution: vm.bestSolution(stage), stageLabel: "\(chapterNumber)-\(stage.stageNumber)",
+                                 stageName: stage.name, height: 50)
+                }
             }
             .padding(20)
         } else {

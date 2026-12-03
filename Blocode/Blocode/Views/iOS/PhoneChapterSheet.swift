@@ -186,7 +186,8 @@ struct PhoneChapterSheet: View {
                     Spacer(minLength: 0)
                 }
             }
-            // 시작 버튼 — 공용 SolidThreeDButton + 눌림 효과 (잠긴 스테이지면 회색)
+            // 시작 버튼 — 공용 SolidThreeDButton + 눌림 효과 (잠긴 스테이지면 회색), 깬 스테이지면 오른쪽에 "내 풀이 보기"
+            HStack(spacing: 10) {
             PressableButton {
                 guard !locked else { return }
                 SoundService.shared.play(.buttonTap)
@@ -201,6 +202,9 @@ struct PhoneChapterSheet: View {
                     }
                     .foregroundStyle(.white)
                 }
+            }
+            MySolutionButton(solution: vm.bestSolution(stage), stageLabel: "\(chapterNumber)-\(stage.stageNumber)",
+                             stageName: stage.name)
             }
         }
         .padding(.horizontal, 20)

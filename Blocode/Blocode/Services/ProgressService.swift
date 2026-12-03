@@ -382,9 +382,30 @@ final class ProgressService {
         defaults.set(data, forKey: key)
     }
 
-    /// 저장해 둔 코드를 모두 지움 — 진행도 초기화 때 함께
+    // MARK: - 스테이지별 내 최고 풀이
+    // 클리어한 풀이 중 가장 좋은 것(별이 많고, 같으면 블럭이 적은 것)을 저장 — 챕터 화면의 "내 풀이 보기"가 보여 줌
+
+    private let bestKeyPrefix = "blocode_best_"
+
+    /// 저장해 둔 최고 풀이 — 아직 깬 적이 없거나 읽을 수 없으면 nil
+    func bestSolution(for stageID: String) -> BestSolution? {
+        guard let data = defaults.data(forKey: bestKeyPrefix + stageID) else { return nil }
+        return try? JSONDecoder().decode(BestSolution.self, from: data)
+    }
+
+    /// 클리어한 풀이 기록 — 별이 더 많거나, 별이 같고 블럭이 같거나 적으면 바꿔 넣음 (같은 블럭 수면 최근 풀이)
+    func recordSolution(_ blocks: [Block], blockCount: Int, stars: Int, for stageID: String) {
+        if let old = bestSolution(for: stageID),
+           old.stars > stars || (old.stars == stars && old.blockCount < blockCount) { return }
+        guard let data = try? JSONEncoder().encode(BestSolution(blocks: blocks, blockCount: blockCount, stars: stars))
+        else { return }
+        defaults.set(data, forKey: bestKeyPrefix + stageID)
+    }
+
+    /// 저장해 둔 코드와 최고 풀이를 모두 지움 — 진행도 초기화 때 함께
     private func removeAllDrafts() {
-        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(draftKeyPrefix) {
+        for key in defaults.dictionaryRepresentation().keys
+        where key.hasPrefix(draftKeyPrefix) || key.hasPrefix(bestKeyPrefix) {
             defaults.removeObject(forKey: key)
         }
     }
@@ -403,8 +424,16 @@ final class ProgressService {
         }
         // 메모리 미러 비우기 → 관찰 대상 변경으로 뷰 자동 갱신
         results = [:]
-        removeAllDrafts()  // 스테이지에 놓아 둔 코드도 함께 비움
+        removeAllDrafts()  // 스테이지에 놓아 둔 코드와 최고 풀이도 함께 비움
     }
+}
+
+// MARK: - BestSolution
+/// 스테이지의 내 최고 풀이 — 블럭과 그때의 블럭 수·별
+nonisolated struct BestSolution: Codable {
+    let blocks: [Block]
+    let blockCount: Int
+    let stars: Int
 }
 
 // MARK: - UnlockableFeature
