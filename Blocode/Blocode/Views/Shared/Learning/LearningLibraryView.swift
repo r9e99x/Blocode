@@ -284,55 +284,72 @@ struct LearningLibraryView: View {
 }
 
 // MARK: - LearningCardSheet
-/// 카드 한 장의 자세한 내용 — 요약, 설명, 팁, 코드 예시(언어 선택)
+/// 카드 한 장의 자세한 내용 — 색 아이콘 머리글, 요약·설명, 강조 띠 팁, 예시
+/// 블럭 예시가 있는 카드는 "블럭으로 보면"(읽기 전용 블럭 줄)과 "코드로 보면"을 함께 — 폭이 넓으면(아이패드·맥) 좌우, 좁으면(아이폰) 위아래
+/// (예전엔 설명 아래에 코드 상자 하나만 있었음)
 struct LearningCardSheet: View {
 
     let card: LearningCard
     /// 고른 코드 언어 — "코드로 보기"와 공유 (저장은 ViewModel이 담당)
     @State private var codeLanguage = CodeLanguageViewModel()
+    /// 시트 안쪽 폭 — 블럭·코드 두 칸을 나란히 놓을지 정함
+    @State private var contentWidth: CGFloat = 0
     @Environment(\.dismiss) private var dismiss
+
+    /// 이 폭 이상이면 블럭·코드 두 칸을 좌우로
+    private static let sideBySideWidth: CGFloat = 620
+
+    /// 블럭 개념 카드면 그 블럭 — 머리글 아이콘·색에 씀
+    private var block: BlockType? {
+        if case .block(let type) = card.unlock { return type }
+        return nil
+    }
 
     var body: some View {
         VStack(spacing: 0) {
             header
             ScrollView {
-                VStack(alignment: .leading, spacing: 16) {
-                    Text(card.summary)
-                        .font(.system(size: 17, weight: .bold))
-                    Text(card.body)
-                        .font(.system(size: 15))
-                        .lineSpacing(4)
-                        .foregroundStyle(.primary.opacity(0.85))
-
-                    if let tip = card.tip {
-                        HStack(alignment: .top, spacing: 8) {
-                            Image(systemName: "lightbulb.fill")
-                                .foregroundStyle(Color.starGold)
-                            Text(tip)
-                                .font(.system(size: 14))
-                                .foregroundStyle(.secondary)
-                        }
-                        .padding(12)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .background(Color.statCardBackground)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                VStack(alignment: .leading, spacing: 18) {
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text(card.summary)
+                            .font(.system(size: 17, weight: .bold))
+                        Text(card.body)
+                            .font(.system(size: 15))
+                            .lineSpacing(4)
+                            .foregroundStyle(.primary.opacity(0.85))
                     }
 
-                    if card.example != nil { exampleSection }
+                    if let tip = card.tip { tipView(tip) }
+
+                    if let example = card.example { exampleSection(example) }
                 }
                 .padding(.horizontal, 20)
                 .padding(.bottom, 24)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .onGeometryChange(for: CGFloat.self) { $0.size.width } action: { contentWidth = $0 }
             }
         }
         .background(Color.appBackground.ignoresSafeArea())
         #if os(macOS)
-        .frame(minWidth: 480, minHeight: 460)
+        // 블럭·코드 두 칸이 나란히 들어가는 폭 (예전 480 × 460)
+        .frame(minWidth: 720, minHeight: 520)
         #endif
         .presentationDetents([.medium, .large])
     }
 
+    // MARK: - 머리글
+
+    /// 색 아이콘 칩 + 분류·제목 + 닫기 — 블럭 카드는 그 블럭의 색·아이콘, 나머지는 목록과 같은 금색 책
     private var header: some View {
-        HStack {
+        HStack(spacing: 12) {
+            ZStack {
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(block?.blockColor ?? Color.starGold.opacity(0.18))
+                Image(systemName: block?.iconName ?? "book.closed.fill")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(block == nil ? Color.starGold : Color.white)
+            }
+            .frame(width: 44, height: 44)
             VStack(alignment: .leading, spacing: 2) {
                 Text(card.categoryLabel)
                     .font(.system(size: 12, weight: .medium))
@@ -345,17 +362,77 @@ struct LearningCardSheet: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 20)
-        .padding(.bottom, 12)
+        .padding(.bottom, 14)
     }
 
-    /// 코드 예시 — 언어를 바꿔 가며 볼 수 있음 (고른 언어는 "코드로 보기"와 공유)
-    private var exampleSection: some View {
-        VStack(alignment: .leading, spacing: 10) {
-            Text("코드로 보면")
-                .font(.system(size: 13, weight: .semibold))
+    // MARK: - 팁
+
+    /// 팁 — 왼쪽 금색 강조 띠 + 전구
+    private func tipView(_ tip: String) -> some View {
+        HStack(alignment: .top, spacing: 10) {
+            Image(systemName: "lightbulb.fill")
+                .foregroundStyle(Color.starGold)
+            Text(tip)
+                .font(.system(size: 14))
                 .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.vertical, 12)
+        .padding(.leading, 14)
+        .padding(.trailing, 12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.statCardBackground)
+        .overlay(alignment: .leading) {
+            Rectangle().fill(Color.starGold).frame(width: 4)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 12))
+    }
+
+    // MARK: - 예시
+
+    /// 블럭 예시면 블럭·코드 두 칸, 텍스트 예시면 코드 칸만
+    @ViewBuilder
+    private func exampleSection(_ example: LearningCard.Example) -> some View {
+        switch example {
+        case .blocks(let blocks):
+            if contentWidth >= Self.sideBySideWidth {
+                HStack(alignment: .top, spacing: 16) {
+                    blockColumn(blocks)
+                        .frame(width: min(280, contentWidth * 0.4))
+                    codeColumn(reachesEdges: false)
+                }
+            } else {
+                VStack(alignment: .leading, spacing: 18) {
+                    blockColumn(blocks)
+                    codeColumn(reachesEdges: true)
+                }
+            }
+        case .text:
+            codeColumn(reachesEdges: true)
+        }
+    }
+
+    /// "블럭으로 보면" — 읽기 전용 블럭 줄
+    private func blockColumn(_ blocks: [Block]) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("블럭으로 보면", icon: "square.stack.3d.up.fill")
+            ReadOnlyBlockList(blocks: blocks)
+                .padding(12)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color.cardBackground)
+                .clipShape(RoundedRectangle(cornerRadius: 12))
+        }
+    }
+
+    /// "코드로 보면" — 언어 칩 + 코드 상자 (고른 언어는 "코드로 보기"와 공유)
+    /// reachesEdges: 칩 줄을 시트 가장자리까지 늘릴지 — 좌우 배치에선 왼쪽 블럭 칸을 덮지 않게 끔
+    private func codeColumn(reachesEdges: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionTitle("코드로 보면", icon: "chevron.left.forwardslash.chevron.right")
             CodeLanguageChips(selection: $codeLanguage.language)
-                .padding(.horizontal, -20)  // 칩 줄은 화면 가장자리까지 스크롤되게
+                .padding(.horizontal, -20)  // 칩 줄 안쪽 여백(20)을 상쇄 — 첫 칩이 제목과 같은 선에서 시작
+                // 좌우 배치에선 넓힌 칩 줄을 코드 칸 폭으로 잘라 왼쪽 블럭 칸을 덮지 않게, 위아래 배치에선 시트 가장자리까지 스크롤
+                .mask(Rectangle().padding(.horizontal, reachesEdges ? 0 : 20))
             ScrollView(.horizontal, showsIndicators: false) {
                 Text(card.exampleCode(in: codeLanguage.language) ?? "")
                     .font(.system(size: 13, design: .monospaced))
@@ -367,6 +444,13 @@ struct LearningCardSheet: View {
             .background(Color.tertiaryBackground)
             .clipShape(RoundedRectangle(cornerRadius: 12))
         }
+    }
+
+    /// 예시 칸 제목 — 작은 아이콘 + 글자
+    private func sectionTitle(_ text: String, icon: String) -> some View {
+        Label(text, systemImage: icon)
+            .font(.system(size: 13, weight: .semibold))
+            .foregroundStyle(.secondary)
     }
 }
 
