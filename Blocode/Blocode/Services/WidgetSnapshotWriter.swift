@@ -1,0 +1,43 @@
+//
+//  WidgetSnapshotWriter.swift
+//  Blocode
+//
+//  Created by 조준희 on 12/3/26.
+//
+
+import Foundation
+import WidgetKit
+
+// MARK: - WidgetSnapshotWriter
+/// 진행도를 홈 화면 위젯용 요약(WidgetSnapshot)으로 만들어 App Group에 저장하고 위젯을 새로 그리게 함
+/// 앱이 백그라운드로 갈 때 부름 — 위젯은 앱 밖에서만 보이므로 그때 한 번 맞춰 두면 충분
+@MainActor
+enum WidgetSnapshotWriter {
+
+    /// 지금 진행도로 요약을 만듦 — 계산은 홈 화면과 같은 HomeViewModel을 그대로 씀
+    static func makeSnapshot(progress: ProgressService = .shared, now: Date = .now) -> WidgetSnapshot {
+        let home = HomeViewModel(progress: progress, now: { now })
+        let next = home.nextStage
+        let nextStage = home.nextStageDetail
+        return WidgetSnapshot(
+            streak: progress.streak,
+            lastClearDate: progress.lastClearDate,
+            earnedStars: home.earnedStars,
+            totalStars: home.totalPossibleStars,
+            completedChapters: home.completedChapters,
+            chapterCount: home.chapterCount,
+            nextStageLabel: next.map { "\($0.chapter)-\($0.stage)" },
+            nextStageName: nextStage?.name,
+            nextChapterTitle: next.flatMap { ChapterCatalog.chapter($0.chapter)?.title },
+            dailyUnlocked: home.isUnlocked(.dailyPuzzle),
+            dailyClearedDate: home.dailyPuzzle.isCleared ? now : nil
+        )
+    }
+
+    /// 요약을 저장하고, 바뀌었으면 위젯을 새로 그림
+    static func update() {
+        if makeSnapshot().save() {
+            WidgetCenter.shared.reloadAllTimelines()
+        }
+    }
+}

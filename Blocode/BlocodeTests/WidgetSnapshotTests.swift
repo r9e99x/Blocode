@@ -1,0 +1,52 @@
+//
+//  WidgetSnapshotTests.swift
+//  BlocodeTests
+//
+//  Created by 조준희 on 12/3/26.
+//
+
+import Testing
+import Foundation
+@testable import Blocode
+
+// MARK: - 위젯 요약의 날짜 계산
+/// 위젯은 앱이 마지막으로 저장한 요약을 며칠 뒤에도 그릴 수 있어서, 날짜에 따라 바뀌는 값을 그리는 날 기준으로 다시 계산함
+@Suite("위젯 요약 날짜 계산")
+struct WidgetSnapshotTests {
+
+    private let calendar = Calendar(identifier: .gregorian)
+
+    private func day(_ offset: Int, from base: Date = Date(timeIntervalSince1970: 1_800_000_000)) -> Date {
+        calendar.date(byAdding: .day, value: offset, to: base)!
+    }
+
+    private func snapshot(lastClear: Date?, dailyCleared: Date?) -> WidgetSnapshot {
+        var value = WidgetSnapshot.placeholder
+        value.streak = 5
+        value.lastClearDate = lastClear
+        value.dailyClearedDate = dailyCleared
+        return value
+    }
+
+    @Test("마지막 클리어가 오늘·어제면 연속 유지, 그저께 이전이면 0")
+    func streakBreaksAfterTwoDays() {
+        let value = snapshot(lastClear: day(0), dailyCleared: nil)
+        #expect(value.streak(on: day(0), calendar: calendar) == 5)
+        #expect(value.streak(on: day(1), calendar: calendar) == 5)
+        #expect(value.streak(on: day(2), calendar: calendar) == 0)
+    }
+
+    @Test("오늘의 퍼즐은 푼 날에만 완료로 보이고 다음 날엔 새 퍼즐")
+    func dailyClearedOnlySameDay() {
+        let value = snapshot(lastClear: nil, dailyCleared: day(0))
+        #expect(value.isDailyCleared(on: day(0), calendar: calendar))
+        #expect(!value.isDailyCleared(on: day(1), calendar: calendar))
+        #expect(!snapshot(lastClear: nil, dailyCleared: nil).isDailyCleared(on: day(0), calendar: calendar))
+    }
+
+    @Test("요약은 JSON으로 저장·복원해도 같음")
+    func roundTripsThroughJSON() throws {
+        let data = try JSONEncoder().encode(WidgetSnapshot.placeholder)
+        #expect(try JSONDecoder().decode(WidgetSnapshot.self, from: data) == WidgetSnapshot.placeholder)
+    }
+}

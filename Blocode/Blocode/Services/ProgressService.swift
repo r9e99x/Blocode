@@ -117,6 +117,11 @@ final class ProgressService {
         streak = isStreakBroken ? 0 : defaults.integer(forKey: streakKey)
     }
 
+    /// 마지막으로 스테이지를 깬 시각 — 홈 화면 위젯이 날짜가 지나 연속이 끊겼는지 스스로 판단할 때 씀
+    var lastClearDate: Date? {
+        defaults.object(forKey: lastClearDateKey) as? Date
+    }
+
     /// 마지막 클리어가 그저께 이전이면 연속이 끊긴 상태
     private var isStreakBroken: Bool {
         guard let lastDate = defaults.object(forKey: lastClearDateKey) as? Date else { return false }

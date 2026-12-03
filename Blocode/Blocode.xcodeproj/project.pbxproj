@@ -6,6 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		F46F7C2130C1232D00127D2D /* WidgetKit.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F46F7C2030C1232D00127D2D /* WidgetKit.framework */; };
+		F46F7C2330C1232D00127D2D /* SwiftUI.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F46F7C2230C1232D00127D2D /* SwiftUI.framework */; };
+		F46F7C2E30C1232F00127D2D /* BlocodeWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = F46F7C1E30C1232D00127D2D /* BlocodeWidgetExtension.appex */; platformFilter = ios; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		9EE234C0AB9F1522AEE48281 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,13 +27,55 @@
 			remoteGlobalIDString = F471812C2FB0477000E91AFE;
 			remoteInfo = Blocode;
 		};
+		F46F7C2C30C1232F00127D2D /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = F47181252FB0477000E91AFE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = F46F7C1D30C1232D00127D2D;
+			remoteInfo = BlocodeWidgetExtension;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		F46F7C3330C1232F00127D2D /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				F46F7C2E30C1232F00127D2D /* BlocodeWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		10719AFA2915B988B31E3AB5 /* BlocodeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BlocodeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		8947C1218FEC36DFC639D627 /* BlocodeTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = BlocodeTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		F46F7C1E30C1232D00127D2D /* BlocodeWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BlocodeWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		F46F7C2030C1232D00127D2D /* WidgetKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = WidgetKit.framework; path = System/Library/Frameworks/WidgetKit.framework; sourceTree = SDKROOT; };
+		F46F7C2230C1232D00127D2D /* SwiftUI.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = SwiftUI.framework; path = System/Library/Frameworks/SwiftUI.framework; sourceTree = SDKROOT; };
+		F46F7C3530C123B200127D2D /* BlocodeWidgetExtension.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = BlocodeWidgetExtension.entitlements; sourceTree = "<group>"; };
 		F471812D2FB0477000E91AFE /* Blocode.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Blocode.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		F46F7C2F30C1232F00127D2D /* Exceptions for "BlocodeWidget" folder in "BlocodeWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = F46F7C1D30C1232D00127D2D /* BlocodeWidgetExtension */;
+		};
+		F46F820A30C125D300127D2D /* Exceptions for "Blocode" folder in "BlocodeWidgetExtension" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Models/WidgetSnapshot.swift,
+			);
+			target = F46F7C1D30C1232D00127D2D /* BlocodeWidgetExtension */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		B7B85BFA4CDC99CEA48B2EAA /* BlocodeTests */ = {
@@ -40,8 +88,19 @@
 			path = BlocodeUITests;
 			sourceTree = "<group>";
 		};
+		F46F7C2430C1232D00127D2D /* BlocodeWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F46F7C2F30C1232F00127D2D /* Exceptions for "BlocodeWidget" folder in "BlocodeWidgetExtension" target */,
+			);
+			path = BlocodeWidget;
+			sourceTree = "<group>";
+		};
 		F471812F2FB0477000E91AFE /* Blocode */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				F46F820A30C125D300127D2D /* Exceptions for "Blocode" folder in "BlocodeWidgetExtension" target */,
+			);
 			path = Blocode;
 			sourceTree = "<group>";
 		};
@@ -62,6 +121,15 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F46F7C1B30C1232D00127D2D /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F46F7C2330C1232D00127D2D /* SwiftUI.framework in Frameworks */,
+				F46F7C2130C1232D00127D2D /* WidgetKit.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F471812A2FB0477000E91AFE /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
@@ -72,10 +140,22 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		F46F7C1F30C1232D00127D2D /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F46F7C2030C1232D00127D2D /* WidgetKit.framework */,
+				F46F7C2230C1232D00127D2D /* SwiftUI.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		F47181242FB0477000E91AFE = {
 			isa = PBXGroup;
 			children = (
+				F46F7C3530C123B200127D2D /* BlocodeWidgetExtension.entitlements */,
 				F471812F2FB0477000E91AFE /* Blocode */,
+				F46F7C2430C1232D00127D2D /* BlocodeWidget */,
+				F46F7C1F30C1232D00127D2D /* Frameworks */,
 				F471812E2FB0477000E91AFE /* Products */,
 				B7B85BFA4CDC99CEA48B2EAA /* BlocodeTests */,
 				C24B1247650DE63B7FE88D11 /* BlocodeUITests */,
@@ -88,6 +168,7 @@
 				F471812D2FB0477000E91AFE /* Blocode.app */,
 				8947C1218FEC36DFC639D627 /* BlocodeTests.xctest */,
 				10719AFA2915B988B31E3AB5 /* BlocodeUITests.xctest */,
+				F46F7C1E30C1232D00127D2D /* BlocodeWidgetExtension.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -137,6 +218,28 @@
 			productReference = 10719AFA2915B988B31E3AB5 /* BlocodeUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		F46F7C1D30C1232D00127D2D /* BlocodeWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F46F7C3030C1232F00127D2D /* Build configuration list for PBXNativeTarget "BlocodeWidgetExtension" */;
+			buildPhases = (
+				F46F7C1A30C1232D00127D2D /* Sources */,
+				F46F7C1B30C1232D00127D2D /* Frameworks */,
+				F46F7C1C30C1232D00127D2D /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				F46F7C2430C1232D00127D2D /* BlocodeWidget */,
+			);
+			name = BlocodeWidgetExtension;
+			packageProductDependencies = (
+			);
+			productName = BlocodeWidgetExtension;
+			productReference = F46F7C1E30C1232D00127D2D /* BlocodeWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 		F471812C2FB0477000E91AFE /* Blocode */ = {
 			isa = PBXNativeTarget;
 			buildConfigurationList = F471813A2FB0477300E91AFE /* Build configuration list for PBXNativeTarget "Blocode" */;
@@ -144,10 +247,12 @@
 				F47181292FB0477000E91AFE /* Sources */,
 				F471812A2FB0477000E91AFE /* Frameworks */,
 				F471812B2FB0477000E91AFE /* Resources */,
+				F46F7C3330C1232F00127D2D /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				F46F7C2D30C1232F00127D2D /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				F471812F2FB0477000E91AFE /* Blocode */,
@@ -164,7 +269,7 @@
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastSwiftUpdateCheck = 2640;
+				LastSwiftUpdateCheck = 2660;
 				LastUpgradeCheck = 2650;
 				TargetAttributes = {
 					277F55554B958019E41F237C = {
@@ -174,6 +279,9 @@
 					B8B8DCA1480332840FBE8C70 = {
 						CreatedOnToolsVersion = 26.4.1;
 						TestTargetID = F471812C2FB0477000E91AFE;
+					};
+					F46F7C1D30C1232D00127D2D = {
+						CreatedOnToolsVersion = 26.6;
 					};
 					F471812C2FB0477000E91AFE = {
 						CreatedOnToolsVersion = 26.4.1;
@@ -197,6 +305,7 @@
 				F471812C2FB0477000E91AFE /* Blocode */,
 				277F55554B958019E41F237C /* BlocodeTests */,
 				B8B8DCA1480332840FBE8C70 /* BlocodeUITests */,
+				F46F7C1D30C1232D00127D2D /* BlocodeWidgetExtension */,
 			);
 		};
 /* End PBXProject section */
@@ -210,6 +319,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		B17AD56631A159F585F3CE94 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F46F7C1C30C1232D00127D2D /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -240,6 +356,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		F46F7C1A30C1232D00127D2D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 		F47181292FB0477000E91AFE /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
@@ -259,6 +382,12 @@
 			isa = PBXTargetDependency;
 			target = F471812C2FB0477000E91AFE /* Blocode */;
 			targetProxy = 9EE234C0AB9F1522AEE48281 /* PBXContainerItemProxy */;
+		};
+		F46F7C2D30C1232F00127D2D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			platformFilter = ios;
+			target = F46F7C1D30C1232D00127D2D /* BlocodeWidgetExtension */;
+			targetProxy = F46F7C2C30C1232F00127D2D /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -356,6 +485,73 @@
 				TEST_TARGET_NAME = Blocode;
 			};
 			name = Debug;
+		};
+		F46F7C3130C1232F00127D2D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = BlocodeWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = T7TU7532L4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BlocodeWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BlocodeWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.r9e99x.Blocode.BlocodeWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		F46F7C3230C1232F00127D2D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				ASSETCATALOG_COMPILER_WIDGET_BACKGROUND_COLOR_NAME = WidgetBackground;
+				CODE_SIGN_ENTITLEMENTS = BlocodeWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = T7TU7532L4;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = BlocodeWidget/Info.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = BlocodeWidget;
+				INFOPLIST_KEY_NSHumanReadableCopyright = "";
+				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.r9e99x.Blocode.BlocodeWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SKIP_INSTALL = YES;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
 		};
 		F47181382FB0477300E91AFE /* Debug */ = {
 			isa = XCBuildConfiguration;
@@ -480,13 +676,17 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Blocode/Blocode.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = T7TU7532L4;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Blocode-Info.plist";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -522,13 +722,17 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = Blocode/Blocode.entitlements;
+				"CODE_SIGN_ENTITLEMENTS[sdk=macosx*]" = "";
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEAD_CODE_STRIPPING = YES;
+				DEVELOPMENT_TEAM = T7TU7532L4;
 				ENABLE_APP_SANDBOX = YES;
 				ENABLE_PREVIEWS = YES;
 				ENABLE_USER_SELECTED_FILES = readonly;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "Blocode-Info.plist";
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphoneos*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]" = YES;
 				"INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]" = YES;
@@ -576,6 +780,15 @@
 			buildConfigurations = (
 				E89449ECF10A14399DE76A55 /* Debug */,
 				12190658292E5BB280FBB83F /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F46F7C3030C1232F00127D2D /* Build configuration list for PBXNativeTarget "BlocodeWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F46F7C3130C1232F00127D2D /* Debug */,
+				F46F7C3230C1232F00127D2D /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

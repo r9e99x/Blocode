@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!-- 앱 Info.plist 추가 항목 — 나머지 키는 빌드 설정(GENERATE_INFOPLIST_FILE)이 만들어 합침 -->
+<!-- blocode:// 주소 등록: 홈 화면 위젯을 누르면 앱이 이 주소로 열려 해당 화면(오늘의 퍼즐·이어서 하기)으로 이동 -->
+<plist version="1.0">
+<dict>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.r9e99x.Blocode</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>blocode</string>
+			</array>
+		</dict>
+	</array>
+</dict>
+</plist>

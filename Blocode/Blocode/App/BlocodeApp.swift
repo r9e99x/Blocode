@@ -79,7 +79,9 @@ struct BlocodeApp: App {
             // (맥은 다른 앱으로 전환해도 background가 되지 않아 기존처럼 계속 재생)
             .onChange(of: scenePhase) { _, phase in
                 switch phase {
-                case .background: SoundService.shared.pauseBackgroundMusic()
+                case .background:
+                    SoundService.shared.pauseBackgroundMusic()
+                    WidgetSnapshotWriter.update()  // 홈 화면 위젯이 지금 진행도를 보여 주도록 요약 저장
                 case .active:
                     SoundService.shared.startBackgroundMusic()
                     ProgressService.shared.refreshStreak()  // 자정을 여러 번 넘겨 돌아왔으면 끊긴 연속 일수를 바로 반영

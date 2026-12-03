@@ -79,6 +79,7 @@ struct ContentView: View {
         // 복습 알림을 눌렀으면 오늘의 퍼즐로 (앱이 꺼진 채 눌렀을 때는 화면이 준비된 뒤 onAppear에서 처리)
         .onAppear { openPendingDailyPuzzle() }
         .onChange(of: homeVM.hasPendingDailyPuzzle) { _, _ in openPendingDailyPuzzle() }
+        .onOpenURL { openWidgetLink($0) }  // 홈 화면 위젯을 눌러 열렸을 때
         .lockInfoPopup($lockInfo)
         // 설정에 따라 라이트/다크/시스템 테마 적용
         .preferredColorScheme(settings.theme.colorScheme)
@@ -121,6 +122,23 @@ struct ContentView: View {
         case .chapters, .library: break  // 챕터 탭은 showChapters가 스택을 비움
         }
         showChapters(chapter)
+    }
+
+    /// 홈 화면 위젯을 눌러 열렸을 때 — 오늘의 퍼즐은 알림과 같은 길로, 이어서 하기는 홈 탭에 다음 스테이지를 올림 (모두 깼으면 챕터 탭)
+    private func openWidgetLink(_ url: URL) {
+        switch url {
+        case WidgetLink.daily:
+            NotificationRouter.shared.requestDailyPuzzle()  // 대기 요청 → openPendingDailyPuzzle이 이동 (잠겨 있으면 버림)
+        case WidgetLink.continueStage:
+            if let next = homeVM.nextStage {
+                tab = .home
+                homePath = NavigationPath([AppRoute.stage(chapter: next.chapter, number: next.stage)])
+            } else {
+                showChapters(nil)
+            }
+        default:
+            break
+        }
     }
 
     /// 대기 중인 알림 이동 요청이 있으면 홈 탭에서 오늘의 퍼즐만 열린 상태로 — 뒤로가면 홈
