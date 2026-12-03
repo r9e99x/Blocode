@@ -125,11 +125,16 @@ struct ContentView: View {
     }
 
     /// 홈 화면 위젯을 눌러 열렸을 때 — 오늘의 퍼즐은 알림과 같은 길로, 이어서 하기는 홈 탭에 다음 스테이지를 올림 (모두 깼으면 챕터 탭),
-    /// 랜덤 퍼즐은 홈 탭에 새 퍼즐을 올림 (아직 잠겼으면 해금 조건 팝업)
+    /// 랜덤 퍼즐은 홈 탭에 새 퍼즐을 올림 (두 퍼즐 모두 아직 잠겼으면 해금 조건 팝업)
     private func openWidgetLink(_ url: URL) {
         switch url {
         case WidgetLink.daily:
-            NotificationRouter.shared.requestDailyPuzzle()  // 대기 요청 → openPendingDailyPuzzle이 이동 (잠겨 있으면 버림)
+            if homeVM.isUnlocked(.dailyPuzzle) {
+                NotificationRouter.shared.requestDailyPuzzle()  // 대기 요청 → openPendingDailyPuzzle이 이동
+            } else {
+                // 알림 길은 잠겨 있으면 요청을 조용히 버려서, 위젯에서 누른 경우엔 랜덤 퍼즐처럼 해금 조건 팝업을 띄움
+                $lockInfo.present(homeVM.lockHint(for: .dailyPuzzle))
+            }
         case WidgetLink.random:
             if homeVM.isUnlocked(.dailyPuzzle) {
                 tab = .home
