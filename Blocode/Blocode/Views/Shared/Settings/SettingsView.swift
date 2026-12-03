@@ -53,8 +53,8 @@ struct SettingsView: View {
 
                 // MARK: 커스텀 헤더 (툴바 완전 제거 → 이중 원 없음)
                 // 임베드 모드(맥 사이드바 셸)에서는 숨김 — 사이드바가 이미 내비게이션을 제공하므로 불필요
-                if isPhoneLayout {
-                    phoneHeader
+                if usesNewLayout && !isEmbedded {
+                    titleHeader
                 } else if !isEmbedded {
                     ZStack {
                         // 가운데 타이틀
@@ -103,29 +103,30 @@ struct SettingsView: View {
                                 dataSection
                                 developerSection
                             }
-                        } else if usesTwoColumns {
-                            // 아이패드 넓은 화면 — 왼쪽(화면·소리·알림) / 오른쪽(게임·데이터·개발자)
-                            // (예전엔 가운데 560pt 한 줄만 써서 양옆이 넓게 비었음)
-                            HStack(alignment: .top, spacing: 28) {
-                                VStack(spacing: 28) {
-                                    themeSection
-                                    feedbackSection
-                                    if vm.dailyPuzzleUnlocked { reminderSection }
+                        } else if usesNewLayout {
+                            if usesTwoColumns {
+                                // 아이패드 넓은 화면 — 왼쪽(요약·테마·소리와 알림) / 오른쪽(게임·개발자·초기화), 부품은 아이폰과 같음
+                                HStack(alignment: .top, spacing: 28) {
+                                    VStack(spacing: 28) {
+                                        summaryCard
+                                        themeCardsSection
+                                        soundAndAlertsSection
+                                    }
+                                    VStack(spacing: 28) {
+                                        speedSection
+                                        developerSection  // 챕터 강제 해금(테스트 편의) — 임시, 정식 배포 전 제거 예정
+                                        resetButton
+                                    }
                                 }
-                                VStack(spacing: 28) {
-                                    gameSection
-                                    dataSection
-                                    developerSection
-                                }
+                            } else {
+                                // 아이폰(·좁은 아이패드) — 요약 카드 / 테마 3칸 / 소리와 알림 / 게임 / (개발자) / 초기화 버튼
+                                summaryCard
+                                themeCardsSection
+                                soundAndAlertsSection
+                                speedSection
+                                developerSection  // 챕터 강제 해금(테스트 편의) — 임시, 정식 배포 전 제거 예정
+                                resetButton
                             }
-                        } else if isPhoneLayout {
-                            // 아이폰 — 요약 카드 / 테마 3칸 / 소리와 알림 / 게임 / (개발자) / 초기화 버튼
-                            phoneSummaryCard
-                            phoneThemeSection
-                            soundAndAlertsSection
-                            phoneGameSection
-                            developerSection  // 챕터 강제 해금(테스트 편의) — 임시, 정식 배포 전 제거 예정
-                            phoneResetButton
                         } else {
                             themeSection      // 테마 선택 섹션
                             feedbackSection   // 효과음/배경음악 섹션
@@ -536,19 +537,19 @@ struct SettingsView: View {
             .padding(.bottom, 8)
     }
 
-    // MARK: - 아이폰 전용 배치
+    // MARK: - 새 배치 (아이폰·아이패드)
 
-    /// 아이폰 설정 화면인지 — 아래 시트로 열리는 화면 (아이패드 탭·게임 설정, 맥 설정 창은 예전 배치 그대로)
-    private var isPhoneLayout: Bool {
+    /// 새 배치를 쓰는지 — 아이폰(아래 시트)·아이패드(설정 탭·게임 중 설정)는 새 부품, 맥 설정 창은 4단계에서 바꿈
+    private var usesNewLayout: Bool {
         #if os(iOS)
-        !isEmbedded && !isPadIdiom
+        true
         #else
         false
         #endif
     }
 
-    /// 아이폰 머리글 — 왼쪽 큰 제목, 오른쪽 닫기 (위 손잡이는 시트가 그림)
-    private var phoneHeader: some View {
+    /// 머리글 — 왼쪽 큰 제목, 오른쪽 닫기 (아이폰 시트·아이패드 게임 중 설정, 설정 탭 안에서는 탭 머리글을 씀)
+    private var titleHeader: some View {
         HStack {
             Text("설정")
                 .font(.system(size: 24, weight: .bold))
@@ -566,7 +567,7 @@ struct SettingsView: View {
     }
 
     /// 맨 위 요약 카드 — 로고 + 별·연속 일수·챕터 (홈 요약 줄과 같은 아이콘·색)
-    private var phoneSummaryCard: some View {
+    private var summaryCard: some View {
         settingsCard {
             HStack(spacing: 12) {
                 MiniLogoIcon(size: 40, topDepth: 1.0, bottomDepth: 2.0, cornerRadius: 11, arrowSize: 15)
@@ -593,19 +594,19 @@ struct SettingsView: View {
     }
 
     /// 테마 — 라이트·다크·시스템 카드 3개를 한 줄에 (예전 2장 + "시스템 따르기" 스위치)
-    private var phoneThemeSection: some View {
+    private var themeCardsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionLabel("테마")
             HStack(spacing: 10) {
                 ForEach(SettingsService.ThemePreference.allCases, id: \.self) { theme in
-                    phoneThemeCard(theme)
+                    themeChoiceCard(theme)
                 }
             }
         }
     }
 
     /// 테마 카드 하나 — 위 미리보기(시스템은 반반) + 아래 이름, 고른 카드는 민트 테두리
-    private func phoneThemeCard(_ theme: SettingsService.ThemePreference) -> some View {
+    private func themeChoiceCard(_ theme: SettingsService.ThemePreference) -> some View {
         let isSelected = vm.theme == theme
         return Button {
             SoundService.shared.play(.buttonTap)
@@ -653,7 +654,7 @@ struct SettingsView: View {
     }
 
     /// 실행 속도 — 0.5×·1×·2× 버튼 3개 (고른 버튼은 슬레이트 3D, 예전엔 슬라이더)
-    private var phoneGameSection: some View {
+    private var speedSection: some View {
         VStack(alignment: .leading, spacing: 10) {
             sectionLabel("게임")
             settingsCard {
@@ -703,7 +704,7 @@ struct SettingsView: View {
     }
 
     /// 진행도 초기화 — 맨 아래 따로 떨어진 빨간 글자 버튼 (누르면 확인 알럿)
-    private var phoneResetButton: some View {
+    private var resetButton: some View {
         Button { showResetAlert = true } label: {
             settingsCard {
                 VStack(spacing: 2) {
