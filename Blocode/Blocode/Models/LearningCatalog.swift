@@ -92,7 +92,9 @@ enum LearningCatalog {
             body: "함수 블럭 안에 넣은 동작은 그 자리에서 바로 실행되지 않아요. 만들어 두기만 하고, \"함수 부르기\" 블럭을 놓은 곳에서 실행돼요. 코드로 보면 step1() 이라는 이름의 함수가 위에 정의돼요.",
             tip: "함수는 코드에 하나만 만들 수 있어요. 같은 모양이 떨어져서 여러 번 나오면 함수를 떠올려 보세요.",
             unlock: .block(.functionBlock),
-            example: .blocks([Block(type: .functionBlock, children: [Block(type: .moveForward), Block(type: .turnRight)])])),
+            // 정의만 있으면 코드 본문이 비어 pass만 보여서, 한 번 부르는 줄까지 함께 보여 줌
+            example: .blocks([Block(type: .functionBlock, children: [Block(type: .moveForward), Block(type: .turnRight)]),
+                              Block(type: .callFunction)])),
 
         LearningCard(
             id: "block.callFunction", category: .block, title: "함수 부르기",

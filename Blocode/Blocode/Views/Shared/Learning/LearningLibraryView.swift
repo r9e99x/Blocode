@@ -334,7 +334,8 @@ struct LearningCardSheet: View {
         // 블럭·코드 두 칸이 나란히 들어가는 폭 (예전 480 × 460)
         .frame(minWidth: 720, minHeight: 520)
         #endif
-        .presentationDetents([.medium, .large])
+        // 아이패드는 처음부터 크게(가로·세로 모두) — 블럭·코드 두 칸이 반쯤 가려지지 않게, 아이폰은 반 높이로 열고 끌어 올림
+        .presentationDetents(isPadIdiom ? [.large] : [.medium, .large])
     }
 
     // MARK: - 머리글
