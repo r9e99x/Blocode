@@ -296,8 +296,8 @@ struct LearningCardSheet: View {
     @State private var contentWidth: CGFloat = 0
     @Environment(\.dismiss) private var dismiss
 
-    /// 이 폭 이상이면 블럭·코드 두 칸을 좌우로
-    private static let sideBySideWidth: CGFloat = 620
+    /// 이 폭 이상이면 블럭·코드 두 칸을 좌우로 — 아이패드 시트(안쪽 약 540)·맥은 좌우, 아이폰(약 400)은 위아래
+    private static let sideBySideWidth: CGFloat = 500
 
     /// 블럭 개념 카드면 그 블럭 — 머리글 아이콘·색에 씀
     private var block: BlockType? {
@@ -430,9 +430,8 @@ struct LearningCardSheet: View {
         VStack(alignment: .leading, spacing: 10) {
             sectionTitle("코드로 보면", icon: "chevron.left.forwardslash.chevron.right")
             CodeLanguageChips(selection: $codeLanguage.language)
-                .padding(.horizontal, -20)  // 칩 줄 안쪽 여백(20)을 상쇄 — 첫 칩이 제목과 같은 선에서 시작
-                // 좌우 배치에선 넓힌 칩 줄을 코드 칸 폭으로 잘라 왼쪽 블럭 칸을 덮지 않게, 위아래 배치에선 시트 가장자리까지 스크롤
-                .mask(Rectangle().padding(.horizontal, reachesEdges ? 0 : 20))
+                // 위아래 배치: 칩 줄을 시트 가장자리까지 넓혀 스크롤 / 좌우 배치: 칸 안에 그대로 (넓혔다 잘라 내면 첫 칩이 잘려 보였음)
+                .padding(.horizontal, reachesEdges ? -20 : 0)
             ScrollView(.horizontal, showsIndicators: false) {
                 Text(card.exampleCode(in: codeLanguage.language) ?? "")
                     .font(.system(size: 13, design: .monospaced))

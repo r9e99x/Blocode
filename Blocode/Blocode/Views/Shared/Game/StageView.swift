@@ -217,7 +217,7 @@ struct StageView: View {
             // MARK: 함수를 하나 더 넣으려 할 때 — 함수는 코드에 하나만
             if viewModel.showsSingleFunctionNotice {
                 ConfirmCardOverlay(icon: BlockType.functionBlock.iconName, title: "함수는 하나만 만들 수 있어요",
-                                   message: "이미 만든 함수에 블럭을 더 넣고, \"함수 부르기\"로 필요한 곳마다 불러 보세요.",
+                                   message: "이미 만든 함수에 블럭을 더 넣고, \"함수\u{00A0}부르기\"로 필요한 곳마다 불러 보세요.",  // 줄바꿈 없는 공백 — "함수 / 부르기"로 갈라지지 않게
                                    accentColor: BlockType.functionBlock.blockColor, primaryTitle: "알겠어요",
                                    onPrimary: viewModel.dismissSingleFunctionNotice,
                                    onDismiss: viewModel.dismissSingleFunctionNotice)

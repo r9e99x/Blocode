@@ -693,7 +693,8 @@ struct SettingsView: View {
                     .font(.system(size: 14, weight: .medium))
                     .frame(maxWidth: .infinity)
                     .frame(height: 36)
-                    .background(Color.statCardBackground)
+                    // 카드 바탕(cardBackground)과 구분되게 앱 바탕색 — statCardBackground는 라이트에서 카드와 같은 색이라 버튼이 안 보였음
+                    .background(Color.appBackground)
                     .clipShape(RoundedRectangle(cornerRadius: 11))
                     .padding(.top, 0.8)       // 3D 버튼의 위·아래 두께만큼 맞춰 줄 높이를 같게
                     .padding(.bottom, 2.5)
