@@ -131,6 +131,22 @@ final class SettingsViewModel {
     /// 개발자 섹션에 표시할 챕터 목록
     var chapters: [ChapterInfo] { ChapterCatalog.all }
 
+    // MARK: - 진행 요약 (아이폰 설정 맨 위 카드 — 홈과 같은 계산)
+
+    /// 모은 별 / 전체 별
+    var starSummary: String {
+        let total = chapters.reduce(0) { $0 + $1.maxStars }
+        return "\(progress.totalEarnedStars(chapters: chapters))/\(total)"
+    }
+
+    /// 연속 학습 일수
+    var streak: Int { progress.streak }
+
+    /// 완료한 챕터 / 전체 챕터
+    var chapterSummary: String {
+        "\(progress.completedChapterCount(chapters: chapters))/\(chapters.count)장"
+    }
+
     /// 1번 챕터부터 지정 챕터까지 모든 스테이지를 3별 클리어 처리
     func devUnlock(throughChapter number: Int) {
         progress.devUnlock(throughChapter: number,

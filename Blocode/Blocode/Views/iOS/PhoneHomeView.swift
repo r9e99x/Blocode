@@ -38,8 +38,8 @@ struct PhoneHomeView: View {
         }
         .background(Color.appBackground.ignoresSafeArea())
         .hideNavigationBar()
-        // 설정 화면 — 전체 화면 모달 (예전과 같음)
-        .fullScreenCoverCompat(isPresented: $showSettings) {
+        // 설정 화면 — 아래에서 올라오는 시트 (예전엔 전체 화면)
+        .settingsCover(isPresented: $showSettings) {
             SettingsView()
         }
     }

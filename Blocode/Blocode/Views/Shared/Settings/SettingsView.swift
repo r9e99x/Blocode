@@ -53,7 +53,9 @@ struct SettingsView: View {
 
                 // MARK: 커스텀 헤더 (툴바 완전 제거 → 이중 원 없음)
                 // 임베드 모드(맥 사이드바 셸)에서는 숨김 — 사이드바가 이미 내비게이션을 제공하므로 불필요
-                if !isEmbedded {
+                if isPhoneLayout {
+                    phoneHeader
+                } else if !isEmbedded {
                     ZStack {
                         // 가운데 타이틀
                         Text("설정")
@@ -116,6 +118,14 @@ struct SettingsView: View {
                                     developerSection
                                 }
                             }
+                        } else if isPhoneLayout {
+                            // 아이폰 — 요약 카드 / 테마 3칸 / 소리와 알림 / 게임 / (개발자) / 초기화 버튼
+                            phoneSummaryCard
+                            phoneThemeSection
+                            soundAndAlertsSection
+                            phoneGameSection
+                            developerSection  // 챕터 강제 해금(테스트 편의) — 임시, 정식 배포 전 제거 예정
+                            phoneResetButton
                         } else {
                             themeSection      // 테마 선택 섹션
                             feedbackSection   // 효과음/배경음악 섹션
@@ -153,6 +163,12 @@ struct SettingsView: View {
         }
         // 테마 설정에 따라 색상 모드 적용
         .preferredColorScheme(vm.theme.colorScheme)
+        #if os(iOS)
+        // 아이폰 시트 모양 — 손잡이, 앱 배경, 둥근 모서리 (아이패드 전체 화면에선 쓰이지 않음)
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Color.appBackground)
+        .presentationCornerRadius(28)
+        #endif
         // 진행도 초기화 확인 알럿
         .alert("진행도 초기화", isPresented: $showResetAlert) {
             // 초기화하면 앱 진입점이 바로 온보딩으로 바뀌며 이 화면도 사라짐
@@ -301,6 +317,15 @@ struct SettingsView: View {
             sectionLabel("피드백")
             settingsCard {
                 VStack(spacing: 0) {
+                    feedbackRows
+                }
+            }
+        }
+    }
+
+    /// 효과음·배경음악 행 — 피드백 섹션과 아이폰 "소리와 알림" 카드가 함께 씀
+    @ViewBuilder
+    private var feedbackRows: some View {
                     // 효과음 토글
                     settingsRow(
                         icon: "speaker.wave.2.fill",
@@ -324,9 +349,6 @@ struct SettingsView: View {
                             .labelsHidden()
                             .tint(toggleTint)
                     }
-                }
-            }
-        }
     }
 
     // MARK: - 복습 알림 섹션
@@ -337,6 +359,16 @@ struct SettingsView: View {
             sectionLabel("알림")
             settingsCard {
                 VStack(spacing: 0) {
+                    reminderRows
+                }
+            }
+            reminderDeniedNote
+        }
+    }
+
+    /// 복습 알림·알림 시간 행 — 알림 섹션과 아이폰 "소리와 알림" 카드가 함께 씀
+    @ViewBuilder
+    private var reminderRows: some View {
                     settingsRow(
                         icon: "bell.fill",
                         iconColor: Self.reminderIconColor,  // 코랄 계열
@@ -359,8 +391,11 @@ struct SettingsView: View {
                                 .labelsHidden()
                         }
                     }
-                }
-            }
+    }
+
+    /// 알림 권한이 꺼져 있을 때 안내 + 기기 설정 열기
+    @ViewBuilder
+    private var reminderDeniedNote: some View {
             if vm.reminderDenied {
                 HStack(spacing: 8) {
                     Text("알림이 꺼져 있어요. 기기 설정에서 Blocode 알림을 허용해 주세요.")
@@ -374,7 +409,6 @@ struct SettingsView: View {
                 }
                 .padding(.horizontal, 4)
             }
-        }
     }
 
     /// 기기의 알림 설정 화면 주소
@@ -500,6 +534,191 @@ struct SettingsView: View {
             .foregroundStyle(.tertiary)
             .frame(maxWidth: .infinity)
             .padding(.bottom, 8)
+    }
+
+    // MARK: - 아이폰 전용 배치
+
+    /// 아이폰 설정 화면인지 — 아래 시트로 열리는 화면 (아이패드 탭·게임 설정, 맥 설정 창은 예전 배치 그대로)
+    private var isPhoneLayout: Bool {
+        #if os(iOS)
+        !isEmbedded && !isPadIdiom
+        #else
+        false
+        #endif
+    }
+
+    /// 아이폰 머리글 — 왼쪽 큰 제목, 오른쪽 닫기 (위 손잡이는 시트가 그림)
+    private var phoneHeader: some View {
+        HStack {
+            Text("설정")
+                .font(.system(size: 24, weight: .bold))
+            Spacer()
+            Button { dismiss() } label: {
+                CardIconLabel(icon: "xmark", fontSize: 14, background: .cardBackground,
+                              shadowOpacity: 0.08, shadowY: 2)
+            }
+            .buttonStyle(.plain)
+            .accessibilityLabel("닫기")
+        }
+        .padding(.horizontal, 20)
+        .padding(.top, 22)
+        .padding(.bottom, 6)
+    }
+
+    /// 맨 위 요약 카드 — 로고 + 별·연속 일수·챕터 (홈 요약 줄과 같은 아이콘·색)
+    private var phoneSummaryCard: some View {
+        settingsCard {
+            HStack(spacing: 12) {
+                MiniLogoIcon(size: 40, topDepth: 1.0, bottomDepth: 2.0, cornerRadius: 11, arrowSize: 15)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Blocode")
+                        .font(.system(size: 17, weight: .bold, design: .rounded))
+                    HStack(spacing: 12) {
+                        summaryItem(icon: "star.fill", color: .starGold, text: vm.starSummary)
+                        summaryItem(icon: "flame.fill", color: .statFlameOrange, text: "\(vm.streak)일째")
+                        summaryItem(icon: "checkmark.seal.fill", color: .statSealMint, text: vm.chapterSummary)
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(14)
+        }
+    }
+
+    private func summaryItem(icon: String, color: Color, text: String) -> some View {
+        HStack(spacing: 4) {
+            Image(systemName: icon).font(.system(size: 11)).foregroundStyle(color)
+            Text(text).font(.system(size: 13, weight: .semibold, design: .rounded))
+        }
+    }
+
+    /// 테마 — 라이트·다크·시스템 카드 3개를 한 줄에 (예전 2장 + "시스템 따르기" 스위치)
+    private var phoneThemeSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionLabel("테마")
+            HStack(spacing: 10) {
+                ForEach(SettingsService.ThemePreference.allCases, id: \.self) { theme in
+                    phoneThemeCard(theme)
+                }
+            }
+        }
+    }
+
+    /// 테마 카드 하나 — 위 미리보기(시스템은 반반) + 아래 이름, 고른 카드는 민트 테두리
+    private func phoneThemeCard(_ theme: SettingsService.ThemePreference) -> some View {
+        let isSelected = vm.theme == theme
+        return Button {
+            SoundService.shared.play(.buttonTap)
+            vm.theme = theme
+        } label: {
+            VStack(spacing: 8) {
+                HStack(spacing: 0) {
+                    if theme != .dark { Color.white }
+                    if theme != .light { Self.darkThemeCardBackground }
+                }
+                .frame(height: 44)
+                .clipShape(RoundedRectangle(cornerRadius: 9))
+                .overlay(RoundedRectangle(cornerRadius: 9).strokeBorder(Color.primary.opacity(0.08), lineWidth: 1))
+                Text(theme.label)
+                    .font(.system(size: 13, weight: isSelected ? .bold : .medium))
+            }
+            .padding(8)
+            .frame(maxWidth: .infinity)
+            .background(Color.cardBackground)
+            .clipShape(RoundedRectangle(cornerRadius: 14))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14)
+                    .strokeBorder(isSelected ? toggleTint : Color.clear, lineWidth: 2)
+            )
+        }
+        .buttonStyle(.plain)
+        .animation(.easeInOut(duration: 0.15), value: vm.theme)
+    }
+
+    /// 소리와 알림 — 효과음·배경음악·복습 알림(일일 퍼즐이 열린 뒤)을 한 카드에
+    private var soundAndAlertsSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionLabel("소리와 알림")
+            settingsCard {
+                VStack(spacing: 0) {
+                    feedbackRows
+                    if vm.dailyPuzzleUnlocked {
+                        rowDivider
+                        reminderRows
+                    }
+                }
+            }
+            if vm.dailyPuzzleUnlocked { reminderDeniedNote }
+        }
+    }
+
+    /// 실행 속도 — 0.5×·1×·2× 버튼 3개 (고른 버튼은 슬레이트 3D, 예전엔 슬라이더)
+    private var phoneGameSection: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            sectionLabel("게임")
+            settingsCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    HStack(spacing: 12) {
+                        iconBadge("play.fill", color: Color.accentMint)
+                        Text("실행 속도")
+                            .font(.system(size: 16))
+                    }
+                    HStack(spacing: 8) {
+                        ForEach(SettingsViewModel.speedValues.indices, id: \.self) { index in
+                            speedButton(index)
+                        }
+                    }
+                }
+                .padding(.horizontal, 16)
+                .padding(.vertical, 14)
+            }
+        }
+    }
+
+    /// 속도 버튼 하나 — 고른 단계만 3D 앞면
+    private func speedButton(_ index: Int) -> some View {
+        let isSelected = Int(vm.speedIndex) == index
+        let value = SettingsViewModel.speedValues[index]
+        let title = value == 0.5 ? "0.5×" : "\(Int(value))×"
+        return PressableButton {
+            SoundService.shared.play(.buttonTap)
+            vm.speedIndex = Double(index)
+        } label: { isPressed in
+            if isSelected {
+                SolidThreeDButton(height: 36, cornerRadius: 11, pressedOverlayOpacity: 0, isPressed: isPressed) {
+                    Text(title).font(.system(size: 14, weight: .bold)).foregroundStyle(.white)
+                }
+            } else {
+                Text(title)
+                    .font(.system(size: 14, weight: .medium))
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 36)
+                    .background(Color.statCardBackground)
+                    .clipShape(RoundedRectangle(cornerRadius: 11))
+                    .padding(.top, 0.8)       // 3D 버튼의 위·아래 두께만큼 맞춰 줄 높이를 같게
+                    .padding(.bottom, 2.5)
+            }
+        }
+    }
+
+    /// 진행도 초기화 — 맨 아래 따로 떨어진 빨간 글자 버튼 (누르면 확인 알럿)
+    private var phoneResetButton: some View {
+        Button { showResetAlert = true } label: {
+            settingsCard {
+                VStack(spacing: 2) {
+                    Text("진행도 초기화")
+                        .font(.system(size: 16, weight: .medium))
+                        .foregroundStyle(Self.resetTextColor)
+                    Text("모든 별과 기록 삭제")
+                        .font(.system(size: 12))
+                        .foregroundStyle(.secondary)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 12)
+            }
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 4)
     }
 
     // MARK: - 공통 컴포넌트

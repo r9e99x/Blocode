@@ -119,8 +119,8 @@ struct ControlBarView: View {
             }
             .disabled(viewModel.gameState == .running)
             .frame(maxWidth: .infinity)
-            // 설정 화면 (iOS: fullScreenCover / macOS: sheet)
-            .fullScreenCoverCompat(isPresented: $showSettings) {
+            // 설정 화면 (아이폰: 아래 시트 / 아이패드: 전체 화면 / macOS: sheet)
+            .settingsCover(isPresented: $showSettings) {
                 SettingsView()
                 .preferredColorScheme(SettingsService.shared.theme.colorScheme)
             }

@@ -61,6 +61,23 @@ extension View {
         #endif
     }
 
+    /// 설정 화면 띄우기 — 아이폰은 아래에서 올라오는 시트, 아이패드는 전체 화면, 맥은 시트
+    @ViewBuilder
+    func settingsCover<CoverContent: View>(
+        isPresented: Binding<Bool>,
+        @ViewBuilder content: @escaping () -> CoverContent
+    ) -> some View {
+        #if os(iOS)
+        if isPadIdiom {
+            self.fullScreenCover(isPresented: isPresented, content: content)
+        } else {
+            self.sheet(isPresented: isPresented, content: content)
+        }
+        #else
+        self.sheet(isPresented: isPresented, content: content)
+        #endif
+    }
+
     /// 전체 화면 모달 표시 (값 기반) — 값이 생기면 그 값으로 열리고, nil이 되면 닫힘
     /// (Bool 바인딩을 따로 만들어 값과 맞추지 않아도 되는 SwiftUI 표준 방식)
     @ViewBuilder
