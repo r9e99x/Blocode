@@ -360,6 +360,35 @@ final class ProgressService {
         }
     }
 
+    // MARK: - 스테이지별 마지막 코드 (자동 저장)
+    // 게임 화면을 나갔다 와도 놓아 둔 블럭이 그대로 남도록 스테이지마다 JSON으로 저장
+    // (SwiftData 모델에 칸을 늘리면 기존 저장소 이전이 필요해서, 작은 값인 이 기록은 UserDefaults에 둠)
+
+    private let draftKeyPrefix = "blocode_draft_"
+
+    /// 저장해 둔 마지막 코드 — 없거나 읽을 수 없으면 nil
+    func draft(for stageID: String) -> [Block]? {
+        guard let data = defaults.data(forKey: draftKeyPrefix + stageID) else { return nil }
+        return try? JSONDecoder().decode([Block].self, from: data)
+    }
+
+    /// 마지막 코드 저장 — 빈 코드면 기록을 지움
+    func saveDraft(_ blocks: [Block], for stageID: String) {
+        let key = draftKeyPrefix + stageID
+        guard !blocks.isEmpty, let data = try? JSONEncoder().encode(blocks) else {
+            defaults.removeObject(forKey: key)
+            return
+        }
+        defaults.set(data, forKey: key)
+    }
+
+    /// 저장해 둔 코드를 모두 지움 — 진행도 초기화 때 함께
+    private func removeAllDrafts() {
+        for key in defaults.dictionaryRepresentation().keys where key.hasPrefix(draftKeyPrefix) {
+            defaults.removeObject(forKey: key)
+        }
+    }
+
     // MARK: - 진행도 초기화 (설정 화면 / 테스트 편의)
 
     /// 모든 스테이지 클리어 기록 초기화 — SwiftData에서도 전부 삭제
@@ -374,6 +403,7 @@ final class ProgressService {
         }
         // 메모리 미러 비우기 → 관찰 대상 변경으로 뷰 자동 갱신
         results = [:]
+        removeAllDrafts()  // 스테이지에 놓아 둔 코드도 함께 비움
     }
 }
 

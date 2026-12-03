@@ -32,7 +32,13 @@ final class GameViewModel {
 
     /// 사용자가 추가한 코드 블럭 목록 (순서대로 실행)
     /// 쓰기를 열어 둔 이유: 테스트와 프리뷰가 초기 블럭을 넣는 데 사용 (화면은 편집 함수로만 변경)
-    var codeBlocks: [Block] = []
+    var codeBlocks: [Block] = [] {
+        // 챕터 스테이지면 바뀔 때마다 저장 — 나갔다 와도 이어서 함 (오늘의·랜덤 퍼즐, 내 맵은 저장 안 함)
+        didSet { if savesDraft { progress.saveDraft(codeBlocks, for: stage.id) } }
+    }
+
+    /// 코드를 자동 저장하는 스테이지인지 — 진행도를 남기는 스테이지 중 오늘의 퍼즐은 매일 바뀌어 제외
+    private var savesDraft: Bool { stage.recordsProgress && !stage.isDailyPuzzle }
 
     /// 현재 실행 중인 블럭 경로 (하이라이트용) — nil이면 하이라이트 없음
     /// 경로 형식: [최상위 인덱스], [최상위, 자식], [최상위, 자식, 손자]
@@ -130,6 +136,27 @@ final class GameViewModel {
         self.progress = progress ?? .shared
         self.executionSpeedProvider = executionSpeed ?? { SettingsService.shared.executionSpeed }
         self.sleep = sleep
+        restoreDraft()
+    }
+
+    /// 저장해 둔 마지막 코드로 시작 — 저장하지 않는 스테이지거나 기록이 없으면 빈 코드 그대로
+    /// 스테이지를 고쳐서 지금 팔레트에 없는 블럭이 들어 있으면 버림 (예: 함수 재설계 전 4장 코드의 "만약에")
+    private func restoreDraft() {
+        guard savesDraft, let saved = progress.draft(for: stage.id) else { return }
+        let palette = Set(stage.paletteBlocks)
+        guard Self.allTypes(in: saved).isSubset(of: palette) else {
+            progress.saveDraft([], for: stage.id)
+            return
+        }
+        codeBlocks = saved
+    }
+
+    /// 블럭 트리에 쓰인 모든 블럭 종류 (안쪽 블럭까지)
+    private static func allTypes(in blocks: [Block]) -> Set<BlockType> {
+        blocks.reduce(into: Set<BlockType>()) { types, block in
+            types.insert(block.type)
+            types.formUnion(allTypes(in: block.children ?? []))
+        }
     }
 
     /// 실제 시간만큼 기다리는 기본 대기 — 실행이 취소되면(리셋) 바로 깨어남
@@ -150,6 +177,7 @@ final class GameViewModel {
         self.stage = stage
         self.board = GameBoard(map: stage.mapData)
         self.loadFailed = loaded == nil
+        if loaded != nil { restoreDraft() }  // 불러오지 못한 자리표시 스테이지엔 코드를 되살리지 않음
     }
 
     /// 다음 스테이지 번호 — 챕터 마지막 스테이지이면 nil
