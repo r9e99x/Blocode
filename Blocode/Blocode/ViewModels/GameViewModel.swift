@@ -42,6 +42,12 @@ final class GameViewModel {
     /// 실패한 블럭 경로 (빨간 하이라이트용) — nil이면 표시 안 함 (형식은 currentBlockPath와 동일)
     private(set) var failedBlockPath: [Int]? = nil
 
+    /// 지금 함수 몸통을 실행하게 만든 "함수 부르기" 블럭 경로 — 몸통 실행 중에는 정의 안 줄과 함께 이 줄도 강조
+    private(set) var callBlockPath: [Int]? = nil
+
+    /// 함수 몸통 안에서 실패했을 때 그 몸통을 부른 "함수 부르기" 블럭 경로 — 정의 안 줄과 함께 빨간 표시
+    private(set) var failedCallPath: [Int]? = nil
+
     /// 실패 이유 메시지 — 토스트 배너에 표시
     private(set) var failureMessage: String = ""
 
@@ -162,24 +168,33 @@ final class GameViewModel {
 
     // MARK: - 실행·실패 하이라이트 (코드 리스트 행 기준)
 
-    /// 이 행이 실행 중인지 — 자식·손자가 실행 중이어도 부모 행 강조 유지
+    /// 이 행이 실행 중인지 — 자식·손자가 실행 중이어도 부모 행 강조 유지, 함수 몸통 실행 중이면 부른 줄도 강조
     func isRowActive(_ row: Int) -> Bool {
-        gameState == .running && currentBlockPath?.first == row
+        gameState == .running && (currentBlockPath?.first == row || callBlockPath?.first == row)
     }
 
-    /// 이 행(또는 그 안의 블럭)이 실패했는지
+    /// 이 행(또는 그 안의 블럭)이 실패했는지 — 함수 몸통 안에서 실패했으면 부른 줄도 실패
     func isRowFailed(_ row: Int) -> Bool {
-        failedBlockPath?.first == row
+        failedBlockPath?.first == row || failedCallPath?.first == row
     }
 
     /// 이 행 안에서 실행 중인 자식의 상대 경로 — 다른 행이 실행 중이면 빈 배열
+    /// (반복 안의 "함수 부르기"가 몸통을 실행 중이면 그 부르기 자식 경로)
     func activeChildPath(inRow row: Int) -> [Int] {
-        isRowActive(row) ? Array((currentBlockPath ?? []).dropFirst()) : []
+        guard isRowActive(row) else { return [] }
+        return Self.childPath(inRow: row, primary: currentBlockPath, secondary: callBlockPath)
     }
 
     /// 이 행 안에서 실패한 자식의 상대 경로 — 다른 행이 실패했으면 빈 배열
     func failedChildPath(inRow row: Int) -> [Int] {
-        isRowFailed(row) ? Array((failedBlockPath ?? []).dropFirst()) : []
+        guard isRowFailed(row) else { return [] }
+        return Self.childPath(inRow: row, primary: failedBlockPath, secondary: failedCallPath)
+    }
+
+    /// 두 경로 중 이 행에서 시작하는 쪽의 나머지(자식 경로)
+    private static func childPath(inRow row: Int, primary: [Int]?, secondary: [Int]?) -> [Int] {
+        let path = primary?.first == row ? primary : secondary
+        return Array((path ?? []).dropFirst())
     }
 
     // MARK: - 블럭 관리
@@ -355,6 +370,8 @@ final class GameViewModel {
         isWaitingForStep = false
         gameState = .running
         failedBlockPath = nil
+        failedCallPath = nil
+        callBlockPath = nil
         failureMessage = ""
         characterMoved = true   // 실행 시작 = 캐릭터 이동 시작
         attemptCount += 1       // 도전 횟수 증가
@@ -369,6 +386,7 @@ final class GameViewModel {
             if isRunActive {
                 gameState = .idle
                 currentBlockPath = nil
+                callBlockPath = nil
             }
         }
     }
@@ -381,6 +399,8 @@ final class GameViewModel {
         gameState = .idle
         currentBlockPath = nil
         failedBlockPath = nil
+        callBlockPath = nil
+        failedCallPath = nil
         failureMessage = ""
         characterMoved = false
         // 캐릭터·보석·문을 시작 상태로 되돌림 (기믹 스테이지는 화면이 보석 재등장·문 다시 닫힘까지 함께 그림)
@@ -478,7 +498,9 @@ final class GameViewModel {
                     handleFailure(at: path, message: "먼저 함수를 만들어 주세요 · 라인 \(path[0] + 1)")
                     return
                 }
+                callBlockPath = path
                 await executeBlocks(codeBlocks[index].children ?? [], parentPath: [index])
+                callBlockPath = nil
 
             case .collectItem:
                 // 보석 획득 — 현재 칸에 아직 안 모은 보석이 있을 때만 성공, 아니면 벽 부딪힘과 동일하게 실패
@@ -608,6 +630,7 @@ final class GameViewModel {
         }
         clearedStars = stars
         currentBlockPath = nil
+        callBlockPath = nil
         gameState = .success
         SoundService.shared.play(stars == 3 ? .clearThreeStar : .clearLowStar)
 
@@ -626,6 +649,7 @@ final class GameViewModel {
         // await(이동 애니메이션 대기) 사이에 reset·화면 이탈로 실행이 끝났으면 실패로 처리하지 않음
         guard isRunActive else { return }
         failedBlockPath = path    // 실패한 블럭 빨간 하이라이트 (경로 기반)
+        failedCallPath = callBlockPath  // 함수 몸통 안이었으면 부른 줄도 표시
         failureMessage = message  // 토스트 배너 메시지
         gameState = .failure
         SoundService.shared.play(.gameFail)

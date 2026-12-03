@@ -151,6 +151,41 @@ struct GameViewModelStateTests {
         #expect(vm.failedChildPath(inRow: 1).isEmpty)
     }
 
+    @Test("함수 몸통 실행 중 — 정의 안 줄과 함께 반복 안의 부르기 줄도 강조됨")
+    func callHighlight_followsCallingBlock() async throws {
+        let (vm, gate) = makeGatedFixture()
+        vm.codeBlocks = [Block(type: .functionBlock, children: [Block(type: .moveForward)]),
+                         Block(type: .repeatBlock, repeatCount: 2, children: [Block(type: .callFunction)])]
+        vm.run()
+        await gate.yield(until: { gate.waitingCount == 1 })  // 첫 부르기의 이동 애니메이션 도중
+        #expect(vm.isRowActive(0))                        // 정의 행 — 몸통 줄 강조
+        #expect(vm.activeChildPath(inRow: 0) == [0])
+        #expect(vm.isRowActive(1))                        // 반복 행 — 그 안의 부르기 줄 강조
+        #expect(vm.activeChildPath(inRow: 1) == [0])
+        vm.reset()
+        #expect(vm.isRowActive(1) == false)
+        #expect(vm.activeChildPath(inRow: 1).isEmpty)
+        await gate.runToEnd(vm)
+    }
+
+    @Test("함수 몸통 안에서 실패하면 부른 줄도 실패로 표시됨")
+    func callFailure_marksCallingBlock() async throws {
+        let vm = makeFixture()
+        vm.codeBlocks = [Block(type: .functionBlock, children: [Block(type: .collectItem)]),  // 보석이 없어 실패
+                         Block(type: .moveForward),
+                         Block(type: .callFunction)]
+        vm.run()
+        try await waitUntilFinished(vm)
+        #expect(vm.gameState == .failure)
+        #expect(vm.isRowFailed(0))
+        #expect(vm.failedChildPath(inRow: 0) == [0])
+        #expect(vm.isRowFailed(2))                 // 부른 줄
+        #expect(vm.failedChildPath(inRow: 2).isEmpty)
+        #expect(vm.isRowFailed(1) == false)
+        vm.reset()
+        #expect(vm.isRowFailed(2) == false)
+    }
+
     @Test("되돌리기 버튼 — 캐릭터가 움직였으면 블럭 유지, 안 움직였으면 전체 초기화")
     func resetOrClear_dependsOnCharacterMoved() {
         let vm = makeFixture()
