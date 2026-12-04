@@ -52,5 +52,6 @@ struct HomeStatsRow: View {
             HomeStatCard(icon: "flame.fill", iconColor: Color.statFlameOrange,
                          value: "\(vm.streak)일째", label: "연속")
         }
+        .opensAchievements()  // 누르면 업적 화면
     }
 }

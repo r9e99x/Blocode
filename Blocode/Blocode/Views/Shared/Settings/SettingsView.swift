@@ -319,9 +319,17 @@ struct SettingsView: View {
                     }
                 }
                 Spacer(minLength: 0)
+                // 누르면 업적 — 눌리는 곳이라는 표시
+                HStack(spacing: 3) {
+                    Text("업적")
+                    Image(systemName: "chevron.right")
+                }
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(.secondary)
             }
             .padding(14)
         }
+        .opensAchievements()
     }
 
     private func summaryItem(icon: String, color: Color, text: String) -> some View {

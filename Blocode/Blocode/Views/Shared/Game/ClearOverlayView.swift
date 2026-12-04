@@ -24,6 +24,7 @@ struct ClearOverlayView: View {
     var lastStageButtonTitle = "챕터 목록으로"  // 마지막 스테이지에서 주 버튼 글자
     var itemHint: String? = nil  // 보석을 다 못 모아서 별 3개를 놓쳤을 때 안내 문구 (nil이면 표시 안 함, 기존 호출부는 무수정으로 컴파일)
     var codeBlocks: [Block] = []  // 내가 푼 풀이 — 있으면 "코드로 보기" 버튼 표시 (기존 호출부는 무수정)
+    var newBadges: [Achievement] = []  // 이번 클리어로 새로 얻은 업적 배지 — 있으면 "새 배지" 알림 줄
     let onClose: () -> Void      // 닫기 버튼 — 스테이지 선택으로
     let onRetry: () -> Void      // 다시 도전
     let onNext: () -> Void       // 다음 스테이지 or 챕터 목록 (별 3개용)
@@ -238,6 +239,9 @@ struct ClearOverlayView: View {
             threeStarHeading
                 .opacity(contentVisible ? 1 : 0)
 
+            newBadgeBanner
+                .padding(.top, 8)
+
             // 메인 메시지 — "beautiful solution."
             threeStarMessage
                 .padding(.top, 6)
@@ -374,6 +378,9 @@ struct ClearOverlayView: View {
                 .opacity(contentVisible ? 1 : 0)
                 .offset(y: contentVisible ? 0 : 12)
 
+            newBadgeBanner
+                .padding(.top, 12)
+
             // 결과 카드 (별 + 블럭수 + 시간)
             lowStarCard
                 .padding(.horizontal, 24)
@@ -470,6 +477,8 @@ struct ClearOverlayView: View {
             .padding(.top, 14)
             .opacity(contentVisible ? 1 : 0)
 
+            newBadgeBanner
+
             HStack(alignment: .center, spacing: 32) {
                 // 왼쪽 칸 — 결과 문구
                 VStack(spacing: 0) {
@@ -515,6 +524,32 @@ struct ClearOverlayView: View {
         .padding(.horizontal, 24)
     }
     #endif
+
+    /// "새 배지" 알림 줄 — 이번 클리어로 얻은 배지 이름 (없으면 아무것도 안 그림)
+    @ViewBuilder
+    private var newBadgeBanner: some View {
+        if !newBadges.isEmpty {
+            HStack(spacing: 6) {
+                Image(systemName: "rosette")
+                    .foregroundStyle(Color.starGold)
+                Text("새 배지")
+                    .fontWeight(.bold)
+                // 한꺼번에 여러 개면 앞의 두 개만 이름, 나머지는 개수로
+                Text(newBadges.prefix(2).map(\.title).joined(separator: " · ")
+                     + (newBadges.count > 2 ? " 외 \(newBadges.count - 2)개" : ""))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            .font(.system(size: 13))
+            .foregroundStyle(.primary)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 7)
+            .background(Color.starGold.opacity(0.18))
+            .clipShape(Capsule())
+            .opacity(contentVisible ? 1 : 0)
+            .scaleEffect(contentVisible ? 1 : 0.9)
+        }
+    }
 
     /// "코드로 보기" 텍스트 버튼 — 내 풀이가 있을 때만 (다시 도전하기와 같은 보조 버튼 톤)
     @ViewBuilder

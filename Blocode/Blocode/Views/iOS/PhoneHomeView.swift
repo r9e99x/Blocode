@@ -242,12 +242,17 @@ struct PhoneHomeView: View {
             statItem(icon: "star.fill", color: .starGold, text: "\(vm.earnedStars)/\(vm.totalPossibleStars)")
             statItem(icon: "flame.fill", color: .statFlameOrange, text: "\(vm.streak)일째")
             statItem(icon: "checkmark.seal.fill", color: .statSealMint, text: "\(vm.completedChapters)/\(vm.chapterCount)장")
+            // 누르면 업적 — 눌리는 곳이라는 표시
+            Image(systemName: "chevron.right")
+                .font(.system(size: 10, weight: .bold))
+                .foregroundStyle(.tertiary)
         }
         .font(.system(size: 13, weight: .semibold, design: .rounded))
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
         .background(Color.statCardBackground)
         .clipShape(Capsule())
+        .opensAchievements()
     }
 
     private func statItem(icon: String, color: Color, text: String) -> some View {

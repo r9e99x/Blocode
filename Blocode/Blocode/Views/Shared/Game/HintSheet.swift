@@ -99,7 +99,7 @@ struct HintSheet: View {
                     .font(.system(size: 13, weight: .semibold))
                     .foregroundStyle(.secondary)
                 if let route {
-                    Text("기본 블럭으로만 가면 \(route.count)블럭이에요. 반복이나 함수로 줄여서 별을 노려 보세요.")
+                    Text(routeNote(route.count))
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 6) {
@@ -124,6 +124,15 @@ struct HintSheet: View {
                 withAnimation(.easeInOut(duration: 0.2)) { showsRoute = true }
             }
         }
+    }
+
+    /// 길 아래 안내 — 반복·함수가 있는 스테이지만 "줄여 보세요" (1장처럼 없으면 그대로 놓으면 됨)
+    private func routeNote(_ count: Int) -> String {
+        let palette = Set(stage.paletteBlocks)
+        if palette.contains(.repeatBlock) || palette.contains(.functionBlock) {
+            return "기본 블럭으로만 가면 \(count)블럭이에요. 반복이나 함수로 줄여서 별을 노려 보세요."
+        }
+        return "이 길대로 \(count)블럭을 놓으면 도착해요."
     }
 
     /// 길 한 줄 — 블럭 색 앞면 + 아이콘·이름 + 같은 동작이 이어지면 "×3"

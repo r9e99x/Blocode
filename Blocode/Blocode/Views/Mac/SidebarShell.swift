@@ -213,8 +213,11 @@ struct SidebarShell: View {
                            value: "\(homeVM.streak)일째", label: "연속")
         }
         .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color.statCardBackground)
         .clipShape(RoundedRectangle(cornerRadius: 14))
+        .opensAchievements()  // 누르면 업적 화면
+        .help("업적 보기")
     }
 
     private func statsFooterRow(icon: String, iconColor: Color, value: String, label: String) -> some View {

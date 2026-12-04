@@ -60,6 +60,12 @@ final class GameViewModel {
     /// 클리어 시 획득한 별 수 — ClearOverlayView에 전달
     private(set) var clearedStars: Int = 0
 
+    /// 이번 클리어로 새로 얻은 업적 배지 — 클리어 화면 "새 배지" 알림 (없으면 빈 배열)
+    private(set) var newAchievements: [Achievement] = []
+
+    /// 만든 나만의 맵 수 — "맵 제작자" 배지 판정용 (테스트는 주입, 기본은 공용 저장소)
+    @ObservationIgnored private let customMapCount: () -> Int
+
     /// 클리어 시 걸린 시간 (초) — 스테이지 진입(또는 재도전)부터 클리어까지, 클리어 순간에 한 번 계산
     private(set) var elapsedTime: TimeInterval = 0
 
@@ -129,7 +135,9 @@ final class GameViewModel {
     init(stage: Stage,
          progress: ProgressService? = nil,
          executionSpeed: (() -> Double)? = nil,
-         sleep: @escaping (Double) async -> Void = GameViewModel.realSleep) {
+         sleep: @escaping (Double) async -> Void = GameViewModel.realSleep,
+         customMapCount: (() -> Int)? = nil) {
+        self.customMapCount = customMapCount ?? { CustomMapService.shared.maps.count }
         self.stage = stage
         self.board = GameBoard(map: stage.mapData)
         self.loadFailed = false
@@ -167,6 +175,7 @@ final class GameViewModel {
     /// 챕터/스테이지 번호로 ViewModel 초기화 (프로덕션)
     /// 데이터 소스(StageLoader) 접근은 View가 아닌 ViewModel의 책임
     init(chapter: Int, stageNumber: Int) {
+        self.customMapCount = { CustomMapService.shared.maps.count }
         self.progress = .shared
         self.executionSpeedProvider = { SettingsService.shared.executionSpeed }
         self.sleep = GameViewModel.realSleep
@@ -400,6 +409,7 @@ final class GameViewModel {
         failedBlockPath = nil
         failedCallPath = nil
         callBlockPath = nil
+        newAchievements = []
         failureMessage = ""
         characterMoved = true   // 실행 시작 = 캐릭터 이동 시작
         attemptCount += 1       // 도전 횟수 증가
@@ -671,6 +681,8 @@ final class GameViewModel {
                 stars: stars,
                 blockCount: totalBlockCount
             )
+            // 기록을 남긴 뒤 업적 판정 — 새로 얻은 배지는 클리어 화면이 알림으로 보여 줌
+            newAchievements = progress.evaluateAchievements(customMapCount: customMapCount())
         }
     }
 

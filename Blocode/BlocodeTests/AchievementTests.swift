@@ -63,6 +63,33 @@ struct AchievementTests {
         #expect(progress.achievementStatuses(customMapCount: 0).allSatisfy { !$0.isUnlocked })
     }
 
+    @Test("스테이지를 깨면 클리어 화면용 새 배지가 채워지고, 다음 실행 때 비워짐")
+    func clearFillsNewAchievements() async throws {
+        let progress = ProgressService.makeForTesting()
+        let stage = try #require(StageLoader.load(chapter: 1, stage: 1))
+        let vm = GameViewModel(stage: stage, progress: progress, executionSpeed: { 1000 }, customMapCount: { 0 })
+        vm.codeBlocks = (0..<4).map { _ in Block(type: .moveForward) }
+        vm.run()
+        try await waitWhileRunning(vm)
+        #expect(vm.gameState == .success)
+        #expect(vm.newAchievements.contains(.firstClear))
+        vm.retry()
+        vm.run()
+        #expect(vm.newAchievements.isEmpty)
+        vm.reset()
+    }
+
+    @Test("업적 화면은 얻은 배지를 앞에 놓음")
+    func screenListsUnlockedFirst() {
+        let progress = ProgressService.makeForTesting()
+        progress.recordClear(stageId: "ch1_stage1", stars: 3, blockCount: 4)
+        let vm = AchievementsViewModel(progress: progress, customMapCount: { 0 })
+        vm.refresh()
+        #expect(vm.statuses.count == Achievement.allCases.count)
+        #expect(vm.statuses.first?.achievement == .firstClear)
+        #expect(vm.unlockedCount == 1)
+    }
+
     @Test("진행 막대 수치는 목표를 넘지 않음")
     func progressIsCapped() {
         let progress = ProgressService.makeForTesting()
