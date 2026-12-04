@@ -54,6 +54,8 @@ struct StageView: View {
 
     /// 처음 만나는 블럭 설명 — 한 번에 하나씩 차례로 띄움 (순서와 수집 기록은 ViewModel이 담당)
     @State private var intro = BlockIntroViewModel()
+    /// 힌트 시트 표시 여부 — 머리글(맥은 툴바) 전구 버튼
+    @State private var showsHint = false
 
     /// 프로덕션 진입점 — 챕터/스테이지 번호만 받고 로딩은 ViewModel(VM)이 수행
     /// (View 계층에서 데이터 소스(StageLoader)를 직접 호출하지 않음 = 정석 MVVM)
@@ -390,6 +392,9 @@ struct StageView: View {
             }
 
             StarRatingView(earned: viewModel.clearedStars, size: 13)
+
+            hintButton
+                .help("힌트")
         }
         .padding(.trailing, 8)
     }
@@ -464,6 +469,21 @@ struct StageView: View {
         )
     }
 
+    // MARK: - 힌트 버튼
+
+    /// 전구 카드 버튼 — 누르면 힌트 시트 (실행 중에도 열 수 있음, 코드는 바꾸지 않음)
+    private var hintButton: some View {
+        Button {
+            SoundService.shared.play(.buttonTap)
+            showsHint = true
+        } label: {
+            CardIconLabel(icon: "lightbulb", fontSize: 15, background: .panelBackground, shadowOpacity: 0.10, shadowY: 3)
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("힌트")
+        .sheet(isPresented: $showsHint) { HintSheet(stage: stage) }
+    }
+
     // MARK: - 상단 네비게이션 바
 
     private var navigationBar: some View {
@@ -513,6 +533,9 @@ struct StageView: View {
 
             // 별점 표시 — 클리어 후 획득한 별 수 반영
             StarRatingView(earned: viewModel.clearedStars, size: isPadIdiom ? 18 : 13)
+
+            // 힌트 — 말 힌트와 가장 짧은 길 (뒤로가기와 같은 카드 버튼)
+            hintButton
 
             #if os(macOS)
             // 맥 전용: 되돌리기/실행/설정을 별점 오른쪽에 압축 배치
