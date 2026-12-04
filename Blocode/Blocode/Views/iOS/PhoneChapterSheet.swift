@@ -204,7 +204,7 @@ struct PhoneChapterSheet: View {
                 }
             }
             MySolutionButton(solution: vm.bestSolution(stage), stageLabel: "\(chapterNumber)-\(stage.stageNumber)",
-                             stageName: stage.name)
+                             stageName: stage.name, notice: $lockInfo, accentColor: chapterColor)
             }
         }
         .padding(.horizontal, 20)

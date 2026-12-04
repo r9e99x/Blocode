@@ -333,7 +333,7 @@ struct PadChapterView: View {
         }
         .disabled(locked)
         MySolutionButton(solution: vm.bestSolution(stage), stageLabel: "\(stage.chapter)-\(stage.stageNumber)",
-                         stageName: stage.name, height: 60)
+                         stageName: stage.name, height: 60, notice: $lockInfo, accentColor: chapterColor)
         }
     }
 

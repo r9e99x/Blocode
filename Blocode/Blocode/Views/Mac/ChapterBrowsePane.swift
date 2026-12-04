@@ -252,7 +252,7 @@ struct ChapterBrowsePane: View {
                 .disabled(locked)
                 .keyboardShortcut(.defaultAction)  // Return으로 바로 시작
                 MySolutionButton(solution: vm.bestSolution(stage), stageLabel: "\(chapterNumber)-\(stage.stageNumber)",
-                                 stageName: stage.name, height: 50)
+                                 stageName: stage.name, height: 50, notice: $lockInfo, accentColor: chapterColor)
                 }
             }
             .padding(20)
