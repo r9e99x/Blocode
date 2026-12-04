@@ -410,6 +410,62 @@ final class ProgressService {
         }
     }
 
+    // MARK: - 업적 배지
+    // 판정은 진행 기록으로 그때그때 계산하고, 한 번 얻은 배지와 날짜만 저장 — 연속 일수가 끊겨도 얻은 배지는 유지
+
+    private let achievementsKey = "blocode_achievements"
+
+    /// 얻은 배지와 얻은 시각 (배지 원시값 → 시각)
+    private var unlockedAchievements: [String: Date] {
+        get { defaults.dictionary(forKey: achievementsKey) as? [String: Date] ?? [:] }
+        set { defaults.set(newValue, forKey: achievementsKey) }
+    }
+
+    /// 업적 판정용 수치 — 챕터 스테이지·오늘의 퍼즐 기록과 연속 일수, 만든 맵 수
+    func achievementStats(customMapCount: Int) -> AchievementStats {
+        let chapters = ChapterCatalog.all
+        let stageIDs = chapters.flatMap { Self.stageIDs(chapter: $0.id, count: $0.stageCount) }
+        let functionChapter = ChapterCatalog.chapter(4)
+        let functionIDs = functionChapter.map { Self.stageIDs(chapter: $0.id, count: $0.stageCount) } ?? []
+        return AchievementStats(
+            clearedStages: stageIDs.filter(isCleared).count,
+            completedChapters: completedChapterCount(chapters: chapters),
+            chapterCount: chapters.count,
+            earnedStars: totalEarnedStars(chapters: chapters),
+            totalStars: chapters.reduce(0) { $0 + $1.maxStars },
+            streak: streak,
+            functionChapterThreeStars: functionIDs.filter { stars(for: $0) == 3 }.count,
+            functionChapterStageCount: functionIDs.count,
+            dailyClears: results.filter { $0.key.hasPrefix(PuzzleGenerator.dailyIDPrefix) && $0.value.isCleared }.count,
+            customMaps: customMapCount,
+            threeStarStages: stageIDs.filter { stars(for: $0) == 3 }.count,
+            stageCount: stageIDs.count
+        )
+    }
+
+    /// 새로 조건을 채운 배지를 저장하고 돌려줌 — 클리어 화면이 "새 배지" 알림에 씀 (이미 얻은 배지는 다시 안 나옴)
+    @discardableResult
+    func evaluateAchievements(customMapCount: Int, now: Date = .now) -> [Achievement] {
+        let stats = achievementStats(customMapCount: customMapCount)
+        var unlocked = unlockedAchievements
+        let newOnes = Achievement.allCases.filter { unlocked[$0.rawValue] == nil && $0.isMet(stats) }
+        guard !newOnes.isEmpty else { return [] }
+        for achievement in newOnes { unlocked[achievement.rawValue] = now }
+        unlockedAchievements = unlocked
+        return newOnes
+    }
+
+    /// 업적 화면용 — 배지마다 진행 수치와 얻은 시각
+    func achievementStatuses(customMapCount: Int) -> [AchievementStatus] {
+        let stats = achievementStats(customMapCount: customMapCount)
+        let unlocked = unlockedAchievements
+        return Achievement.allCases.map { achievement in
+            let value = achievement.progress(stats)
+            return AchievementStatus(achievement: achievement, current: min(value.current, value.goal),
+                                     goal: value.goal, unlockedAt: unlocked[achievement.rawValue])
+        }
+    }
+
     // MARK: - 진행도 초기화 (설정 화면 / 테스트 편의)
 
     /// 모든 스테이지 클리어 기록 초기화 — SwiftData에서도 전부 삭제
@@ -425,6 +481,7 @@ final class ProgressService {
         // 메모리 미러 비우기 → 관찰 대상 변경으로 뷰 자동 갱신
         results = [:]
         removeAllDrafts()  // 스테이지에 놓아 둔 코드와 최고 풀이도 함께 비움
+        defaults.removeObject(forKey: achievementsKey)  // 얻은 배지도 함께
     }
 }
 
