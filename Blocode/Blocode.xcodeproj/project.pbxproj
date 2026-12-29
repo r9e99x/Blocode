@@ -289,10 +289,10 @@
 				};
 			};
 			buildConfigurationList = F47181282FB0477000E91AFE /* Build configuration list for PBXProject "Blocode" */;
-			developmentRegion = en;
+			developmentRegion = ko;
 			hasScannedForEncodings = 0;
 			knownRegions = (
-				en,
+				ko,
 				Base,
 			);
 			mainGroup = F47181242FB0477000E91AFE;
@@ -497,7 +497,7 @@
 				DEVELOPMENT_TEAM = T7TU7532L4;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BlocodeWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = BlocodeWidget;
+				INFOPLIST_KEY_CFBundleDisplayName = Blocode;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -514,7 +514,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
 			name = Debug;
@@ -530,7 +530,7 @@
 				DEVELOPMENT_TEAM = T7TU7532L4;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = BlocodeWidget/Info.plist;
-				INFOPLIST_KEY_CFBundleDisplayName = BlocodeWidget;
+				INFOPLIST_KEY_CFBundleDisplayName = Blocode;
 				INFOPLIST_KEY_NSHumanReadableCopyright = "";
 				IPHONEOS_DEPLOYMENT_TARGET = 26.4;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -547,7 +547,7 @@
 				SWIFT_APPROACHABLE_CONCURRENCY = YES;
 				SWIFT_EMIT_LOC_STRINGS = YES;
 				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
-				SWIFT_VERSION = 5.0;
+				SWIFT_VERSION = 6.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 				VALIDATE_PRODUCT = YES;
 			};
