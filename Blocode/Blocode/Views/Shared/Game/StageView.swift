@@ -184,6 +184,7 @@ struct StageView: View {
                     isLastStage: viewModel.nextStageNumber == nil,
                     heading: stage.specialHeading,
                     lastStageButtonTitle: stage.lastButtonTitle,
+                    finishButtonTitle: stage.finishButtonTitle,
                     itemHint: viewModel.itemHint,
                     codeBlocks: viewModel.codeBlocks,
                     newBadges: viewModel.newAchievements,
@@ -215,7 +216,7 @@ struct StageView: View {
                     },
                     onFinish: {
                         // 마무리 버튼 (별 1~2개 + 마지막/종합 스테이지):
-                        // 진입 경로와 무관하게 항상 챕터 선택 화면으로 결정적 이동
+                        // 진입 경로와 무관하게 항상 챕터 선택 화면으로 결정적 이동 (랜덤 퍼즐은 새 퍼즐 — 그때 글자는 "한 판 더")
                         returnToChapterList()
                     }
                 )
@@ -906,6 +907,9 @@ extension Stage {
         case .regular: "챕터 목록으로"
         }
     }
+
+    /// 별 1~2개 클리어 화면의 마지막 버튼 글자 — 랜덤 퍼즐은 누르면 새 퍼즐이 열리므로 별 3개 화면과 같은 글자
+    var finishButtonTitle: String { kind == .randomPuzzle ? lastButtonTitle : "마무리" }
 }
 
 // 프리뷰 전용 샘플 — 출시 빌드에는 넣지 않음

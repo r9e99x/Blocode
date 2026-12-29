@@ -22,6 +22,7 @@ struct ClearOverlayView: View {
     let isLastStage: Bool        // 챕터 마지막 스테이지 여부 (다음 버튼 레이블 결정)
     var heading: String? = nil   // "STAGE 1-5" 자리에 쓸 제목 (사용자 맵은 "MY MAP") — nil이면 스테이지 레이블 사용
     var lastStageButtonTitle = "챕터 목록으로"  // 마지막 스테이지에서 주 버튼 글자
+    var finishButtonTitle = "마무리"  // 마지막 스테이지를 별 1~2개로 깼을 때 오른쪽 버튼 글자
     var itemHint: String? = nil  // 보석을 다 못 모아서 별 3개를 놓쳤을 때 안내 문구 (nil이면 표시 안 함, 기존 호출부는 무수정으로 컴파일)
     var codeBlocks: [Block] = []  // 내가 푼 풀이 — 있으면 "코드로 보기" 버튼 표시 (기존 호출부는 무수정)
     var newBadges: [Achievement] = []  // 이번 클리어로 새로 얻은 업적 배지 — 있으면 "새 배지" 알림 줄
@@ -464,7 +465,7 @@ struct ClearOverlayView: View {
             }
 
             // 오른쪽 — 넘어가기 / 마무리: 홈 "챕터 둘러보기"와 같은 크림색 3D 버튼 (마지막 스테이지면 onFinish로 스테이지 목록 이동)
-            HomeBrowseButton(title: isLastStage ? "마무리" : "넘어가기") {
+            HomeBrowseButton(title: isLastStage ? finishButtonTitle : "넘어가기") {
                 if isLastStage { onFinish() } else { onNext() }
             }
         }

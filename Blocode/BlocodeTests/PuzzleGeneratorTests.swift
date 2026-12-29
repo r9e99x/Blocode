@@ -154,6 +154,8 @@ struct PuzzleGeneratorTests {
         #expect(daily.navCaption == "DAILY" && daily.specialHeading == "DAILY PUZZLE" && daily.lastButtonTitle == "홈으로")
         let random = PuzzleGenerator.randomStage(seed: 3)
         #expect(random.navCaption == "RANDOM" && random.specialHeading == "RANDOM PUZZLE" && random.lastButtonTitle == "한 판 더")
+        // 별 1~2개 화면 — 랜덤 퍼즐은 새 퍼즐이 열리므로 "마무리"라고 하면 안 됨
+        #expect(random.finishButtonTitle == "한 판 더" && daily.finishButtonTitle == "마무리")
         let custom = Stage(id: "custom_x", chapter: 0, stageNumber: 0, name: "c", mapData: daily.mapData, starThresholds: daily.starThresholds)
         #expect(custom.navCaption == "MY MAP" && custom.specialHeading == "MY MAP" && custom.lastButtonTitle == "나만의 맵으로")
         let normal = Stage.placeholder(chapter: 2, stageNumber: 5)

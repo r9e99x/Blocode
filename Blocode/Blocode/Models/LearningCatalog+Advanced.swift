@@ -324,8 +324,8 @@ extension LearningCatalog {
                 """#)),
 
         LearningCard(
-            id: "advanced.mergesort", category: .advanced, topic: .cs, title: "정렬 알고리즘",
-            summary: "반으로 나눠 각각 정렬한 뒤 합치는 빠른 정렬이에요.",
+            id: "advanced.mergesort", category: .advanced, topic: .cs, title: "병합 정렬",
+            summary: "반으로 나눠 각각 정렬한 뒤 하나로 합쳐요.",
             body: "병합 정렬은 목록을 반으로 계속 쪼개고, 정렬된 두 조각을 앞에서부터 비교하며 하나로 합쳐요. 어떤 입력에서도 O(n log n)으로 일정하게 빨라요. 단순한 버블 정렬은 O(n²)이라 데이터가 커지면 훨씬 느려져요.",
             tip: "대부분의 언어 기본 정렬 함수는 이미 빠른 알고리즘을 써요. 직접 만들기보다 기본 정렬을 쓰세요.",
             unlock: .alwaysOpen,
@@ -342,7 +342,7 @@ extension LearningCatalog {
         LearningCard(
             id: "advanced.virtualmemory", category: .advanced, topic: .cs, title: "가상 메모리",
             summary: "프로그램마다 자기만의 넓은 메모리가 있는 것처럼 보이게 해요.",
-            body: "운영체제가 프로세스마다 가짜 주소 공간을 주고, 실제 메모리와의 연결을 관리해요. 덕분에 다른 프로그램의 메모리를 건드리지 못해서 안전하고, 실제 메모리가 모자라면 덜 쓰는 부분을 저장 장치로 내려 둬요. 내려 둔 부분을 다시 읽어 오느라 느려지는 현상을 스왑이라고 해요.",
+            body: "운영체제가 프로세스마다 가짜 주소 공간을 주고, 실제 메모리와의 연결을 관리해요. 덕분에 다른 프로그램의 메모리를 건드리지 못해서 안전하고, 실제 메모리가 모자라면 덜 쓰는 부분을 저장 장치로 내려 둬요. 이렇게 메모리와 저장 장치 사이로 옮기는 일을 스왑이라고 하는데, 너무 자주 일어나면 눈에 띄게 느려져요.",
             tip: "메모리를 너무 많이 쓰는 앱은 이런 이유로 갑자기 느려지거나 시스템에 의해 종료될 수 있어요.",
             unlock: .alwaysOpen,
             example: nil),

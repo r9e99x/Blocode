@@ -144,7 +144,7 @@ enum LearningCatalog {
             id: "concept.fewerBlocks", category: .block, title: "적은 블럭이 좋은 코드",
             summary: "같은 일을 더 짧게 쓰는 것이 좋은 코드예요.",
             body: "별 3개의 기준이 블럭 수인 이유예요. 짧은 코드는 읽기 쉽고 고치기 쉬워요. 같은 부분이 보이면 반복이나 함수로 묶어 보세요.",
-            tip: "일일 퍼즐에서 최단 블럭 수에 도전해 보세요.",
+            tip: "오늘의 퍼즐에서 최단 블럭 수에 도전해 보세요.",
             unlock: .block(.repeatBlock),
             example: nil),
     ]

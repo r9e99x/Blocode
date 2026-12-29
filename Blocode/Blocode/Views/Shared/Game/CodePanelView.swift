@@ -305,6 +305,13 @@ struct CodePanelView: View {
 
     // MARK: - 코드 블럭 리스트
 
+    /// 코드 칸에서 본 팔레트 자리 — 빈 칸 안내 글자에 씀 (맥은 팔레트가 왼쪽 세로 줄)
+    #if os(macOS)
+    private let paletteSide = "왼쪽"
+    #else
+    private let paletteSide = "아래"
+    #endif
+
     /// 사용자가 추가한 코드 블럭을 세로 리스트로 표시
     private var codeBlockList: some View {
         Group {
@@ -336,7 +343,7 @@ struct CodePanelView: View {
                                 .font(.system(size: isPadIdiom ? 40 : 26))
                                 .foregroundStyle(Color.tertiaryLabelColor)
                                 .accessibilityHidden(true)
-                            Text("아래 팔레트에서 블럭을 추가하세요")
+                            Text("\(paletteSide) 팔레트에서 블럭을 추가하세요")
                                 .font(.system(size: isPadIdiom ? 17 : 13))
                                 .foregroundStyle(.tertiary)
                         }
