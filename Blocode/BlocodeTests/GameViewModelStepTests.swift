@@ -142,6 +142,7 @@ struct GameViewModelStepTests {
         vm.step()  // 두 번째 블럭은 벽 (2,0)에 부딪힘
         #expect(try await wait { vm.gameState == .failure })
         #expect(vm.failedBlockPath == [1])
+        #expect(vm.currentBlockPath == [1])  // 코드 목록이 따라가는 줄 — 실패한 줄에 머물러야 화면에 보임
         #expect(!vm.isStepping)
     }
 

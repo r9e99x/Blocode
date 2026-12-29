@@ -39,6 +39,14 @@ final class BlockDragState {
         update(\.reorderInside, to: codeListFrame.contains(point))
     }
 
+    /// 손가락 높이(글로벌 Y)에 블럭을 놓으면 들어갈 위치 — 가운데가 손가락보다 아래인 첫 행의 앞, 없으면 마지막 행의 뒤
+    /// rows는 화면에 떠 있는 행만 담고 있어(LazyVStack) 순서가 아니라 행 번호로 답해야 함 —
+    /// 예전엔 "보이는 행 중 몇 번째"를 그대로 써서, 목록을 스크롤한 뒤 놓으면 훨씬 앞에 들어갔음
+    static func insertIndex(for globalY: CGFloat, rows: [(index: Int, midY: CGFloat)]) -> Int {
+        if let below = rows.first(where: { globalY < $0.midY }) { return below.index }
+        return rows.last.map { $0.index + 1 } ?? 0
+    }
+
     /// 값이 실제로 바뀔 때만 씀 — 같은 값을 다시 써도 관찰 중인 화면은 바뀐 것으로 알기 때문
     private func update<Value: Equatable>(_ keyPath: ReferenceWritableKeyPath<BlockDragState, Value>, to value: Value) {
         if self[keyPath: keyPath] != value { self[keyPath: keyPath] = value }
@@ -56,10 +64,10 @@ struct CodePanelView: View {
 
     let drag: BlockDragState  // 드래그 상태 — StageView의 고스트 층과 같은 객체를 공유
 
-    /// 각 행의 글로벌 중간 Y 좌표를 행 순서대로 (드래그 삽입 인덱스 계산용)
+    /// 화면에 떠 있는 행의 번호와 글로벌 중간 Y 좌표를 행 순서대로 (드래그 삽입 인덱스 계산용)
     /// 보고받을 때 한 번만 정렬해 둠 — 예전엔 손가락이 움직일 때마다(1초 60~120번) 정렬했음
     /// 스크롤할 때마다 바뀌므로 BlockDragState에 넣지 않음 — 넣으면 스크롤 중 고스트 층까지 다시 그려짐
-    @State private var sortedRowMidYs: [CGFloat] = []
+    @State private var visibleRows: [(index: Int, midY: CGFloat)] = []
 
     /// "코드로 보기" 시트 표시 여부
     @State private var showCodeView = false
@@ -337,67 +345,73 @@ struct CodePanelView: View {
                 // List의 onMove 기본 재정렬은 시스템 흰 카드 고스트가 앱의 3D 블럭 스타일과 안 맞아서
                 // ScrollView+LazyVStack과 커스텀 드래그(BlockRowView.onReorderDrag*)로 교체 —
                 // 팔레트 삽입 드래그와 동일한 ghost 오버레이 방식(StageView.reorderGhost)을 그대로 재사용
-                ScrollView {
-                    LazyVStack(spacing: 8) {
-                        ForEach(viewModel.codeBlocks.enumerated(), id: \.element.id) { offset, block in
-                            // 삽입 인디케이터 — 첫 번째 위치 (팔레트 삽입 / 순서 변경 공용)
-                            if let dragType = drag.paletteType, drag.paletteInside, drag.paletteInsertIndex == 0 && offset == 0 {
-                                insertionIndicator(color: dragType.blockColor)
-                            }
-                            if let reorderColor, drag.reorderInside, drag.reorderTargetIndex == 0 && offset == 0 {
-                                insertionIndicator(color: reorderColor)
-                            }
+                ScrollViewReader { proxy in
+                    ScrollView {
+                        LazyVStack(spacing: 8) {
+                            ForEach(viewModel.codeBlocks.enumerated(), id: \.element.id) { offset, block in
+                                // 삽입 인디케이터 — 첫 번째 위치 (팔레트 삽입 / 순서 변경 공용)
+                                if let dragType = drag.paletteType, drag.paletteInside, drag.paletteInsertIndex == 0 && offset == 0 {
+                                    insertionIndicator(color: dragType.blockColor)
+                                }
+                                if let reorderColor, drag.reorderInside, drag.reorderTargetIndex == 0 && offset == 0 {
+                                    insertionIndicator(color: reorderColor)
+                                }
 
-                            // 블럭 행 뷰
-                            BlockRowView(
-                                block: block,
-                                index: offset,
-                                isActive: viewModel.isRowActive(offset),
-                                isFailed: viewModel.isRowFailed(offset),
-                                activeChildPath: viewModel.activeChildPath(inRow: offset),
-                                failedChildPath: viewModel.failedChildPath(inRow: offset),
-                                actions: BlockEditActions(viewModel: viewModel),
-                                onReorderDragStart: { pt in
-                                    guard viewModel.canEdit else { return }
-                                    withAnimation(.spring(duration: 0.2)) {
-                                        drag.reorderIndex = offset
-                                        drag.moveReorder(to: pt, targetIndex: calculateInsertIndex(for: pt.y))
-                                    }
-                                },
-                                onReorderDragChange: { pt in
-                                    drag.moveReorder(to: pt, targetIndex: calculateInsertIndex(for: pt.y))
-                                },
-                                onReorderDragEnd: { location in
-                                    // 코드 리스트 영역 안에서 손을 뗐을 때만 순서 변경 (영역 밖이면 취소)
-                                    if let source = drag.reorderIndex, drag.codeListFrame.contains(location) {
+                                // 블럭 행 뷰
+                                BlockRowView(
+                                    block: block,
+                                    index: offset,
+                                    isActive: viewModel.isRowActive(offset),
+                                    isFailed: viewModel.isRowFailed(offset),
+                                    activeChildPath: viewModel.activeChildPath(inRow: offset),
+                                    failedChildPath: viewModel.failedChildPath(inRow: offset),
+                                    actions: BlockEditActions(viewModel: viewModel),
+                                    onReorderDragStart: { pt in
+                                        guard viewModel.canEdit else { return }
                                         withAnimation(.spring(duration: 0.2)) {
-                                            viewModel.moveBlock(from: source, to: drag.reorderTargetIndex)
+                                            drag.reorderIndex = offset
+                                            drag.moveReorder(to: pt, targetIndex: calculateInsertIndex(for: pt.y))
+                                        }
+                                    },
+                                    onReorderDragChange: { pt in
+                                        drag.moveReorder(to: pt, targetIndex: calculateInsertIndex(for: pt.y))
+                                    },
+                                    onReorderDragEnd: { location in
+                                        // 코드 리스트 영역 안에서 손을 뗐을 때만 순서 변경 (영역 밖이면 취소)
+                                        if let source = drag.reorderIndex, drag.codeListFrame.contains(location) {
+                                            withAnimation(.spring(duration: 0.2)) {
+                                                viewModel.moveBlock(from: source, to: drag.reorderTargetIndex)
+                                            }
+                                        }
+                                        withAnimation(.spring(duration: 0.2)) {
+                                            drag.reorderIndex = nil  // 고스트 제거 (이동했든 취소했든)
                                         }
                                     }
-                                    withAnimation(.spring(duration: 0.2)) {
-                                        drag.reorderIndex = nil  // 고스트 제거 (이동했든 취소했든)
-                                    }
-                                }
-                            )
-                            .padding(.horizontal, 12)
-                            // 각 행의 중간 Y 좌표를 preference로 보고 (드래그 인덱스 계산용)
-                            .background(GeometryReader { geo in
-                                Color.clear.preference(
-                                    key: RowMidYKey.self,
-                                    value: [offset: geo.frame(in: .global).midY]
                                 )
-                            })
+                                .padding(.horizontal, 12)
+                                // 각 행의 중간 Y 좌표를 preference로 보고 (드래그 인덱스 계산용)
+                                .background(GeometryReader { geo in
+                                    Color.clear.preference(
+                                        key: RowMidYKey.self,
+                                        value: [offset: geo.frame(in: .global).midY]
+                                    )
+                                })
 
-                            // 삽입 인디케이터 — 현재 블럭 다음 위치 (팔레트 삽입 / 순서 변경 공용)
-                            if let dragType = drag.paletteType, drag.paletteInside, drag.paletteInsertIndex == offset + 1 {
-                                insertionIndicator(color: dragType.blockColor)
-                            }
-                            if let reorderColor, drag.reorderInside, drag.reorderTargetIndex == offset + 1 {
-                                insertionIndicator(color: reorderColor)
+                                // 삽입 인디케이터 — 현재 블럭 다음 위치 (팔레트 삽입 / 순서 변경 공용)
+                                if let dragType = drag.paletteType, drag.paletteInside, drag.paletteInsertIndex == offset + 1 {
+                                    insertionIndicator(color: dragType.blockColor)
+                                }
+                                if let reorderColor, drag.reorderInside, drag.reorderTargetIndex == offset + 1 {
+                                    insertionIndicator(color: reorderColor)
+                                }
                             }
                         }
+                        .padding(.vertical, 4)
                     }
-                    .padding(.vertical, 4)
+                    // 실행 중인 줄이 화면 밖이면 목록이 따라감 — 실패하면 그 줄에서 멈추므로 실패한 줄도 보이게 됨
+                    .onChange(of: viewModel.currentBlockPath) { _, path in
+                        follow(path, with: proxy)
+                    }
                 }
             }
         }
@@ -406,7 +420,7 @@ struct CodePanelView: View {
         .frame(maxHeight: .infinity)
         // 각 행의 중간 Y 좌표를 preference로 수집 (드래그 삽입 인덱스 계산용)
         .onPreferenceChange(RowMidYKey.self) { midYs in
-            sortedRowMidYs = midYs.sorted { $0.key < $1.key }.map(\.value)
+            visibleRows = midYs.sorted { $0.key < $1.key }.map { (index: $0.key, midY: $0.value) }
         }
         // 코드 리스트 글로벌 프레임 추적 (드래그 감지용)
         // size가 아닌 frame(위치+크기) 변화를 추적 — 빈 상태에선 size가 안 바뀌어
@@ -414,6 +428,21 @@ struct CodePanelView: View {
         // onGeometryChange는 처음 값과 바뀔 때마다 알려 줘서, 예전 GeometryReader + onAppear + onChange 세 단계를 대신함
         .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { frame in
             drag.codeListFrame = frame
+        }
+    }
+
+    // MARK: - 실행 줄 따라가기
+
+    /// 실행 중인 블럭이 보이도록 목록을 스크롤 — 이미 다 보이면 움직이지 않음 (anchor 없는 scrollTo는 필요한 만큼만 움직임)
+    /// 멀리 있어 아직 만들어지지 않은 행(LazyVStack)은 안쪽 블럭을 찾을 수 없어서, 그 행의 맨 위로 먼저 감
+    private func follow(_ path: [Int]?, with proxy: ScrollViewProxy) {
+        guard let path, let row = path.first, let block = viewModel.block(at: path) else { return }
+        withAnimation(.easeInOut(duration: 0.2)) {
+            if visibleRows.contains(where: { $0.index == row }) {
+                proxy.scrollTo(BlockCardID(block: block.id))
+            } else {
+                proxy.scrollTo(viewModel.codeBlocks[row].id, anchor: .top)
+            }
         }
     }
 
@@ -437,9 +466,8 @@ struct CodePanelView: View {
     // MARK: - 드래그 삽입 인덱스 계산
 
     /// 드래그 Y 좌표를 기반으로 삽입될 인덱스 계산
-    /// 드래그 위치가 어떤 행의 중간보다 위면 그 행 앞에, 모든 행보다 아래면 맨 뒤에 삽입
     private func calculateInsertIndex(for globalY: CGFloat) -> Int {
-        sortedRowMidYs.firstIndex { globalY < $0 } ?? sortedRowMidYs.count
+        BlockDragState.insertIndex(for: globalY, rows: visibleRows)
     }
 }
 

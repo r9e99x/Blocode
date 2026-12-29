@@ -9,6 +9,7 @@
 //  화면(GameScene) 없이 메모리 저장소로만 검증한다.
 
 import Testing
+import Foundation
 @testable import Blocode
 
 @Suite("블럭 편집")
@@ -91,6 +92,32 @@ struct BlockEditingTests {
         vm.moveBlock(from: -1, to: 0)
         vm.moveBlock(from: 0, to: 9)   // 범위 밖 위치
         #expect(types(vm.codeBlocks) == moved)
+    }
+
+    // MARK: - 끌어 놓은 위치
+
+    @Test("끌어 놓은 위치 — 스크롤하지 않은 목록")
+    func insertIndex_unscrolled() {
+        let rows = (0..<4).map { (index: $0, midY: CGFloat(100 + $0 * 50)) }  // 가운데 100, 150, 200, 250
+        #expect(BlockDragState.insertIndex(for: 90, rows: rows) == 0)    // 첫 행 위
+        #expect(BlockDragState.insertIndex(for: 120, rows: rows) == 1)   // 첫 행과 둘째 행 사이
+        #expect(BlockDragState.insertIndex(for: 300, rows: rows) == 4)   // 마지막 행 아래
+        #expect(BlockDragState.insertIndex(for: 300, rows: []) == 0)     // 빈 목록
+    }
+
+    @Test("끌어 놓은 위치 — 스크롤한 목록은 화면에 뜬 행의 번호로 계산")
+    func insertIndex_scrolled() {
+        // 20개 중 13~17번 행(0부터 셈)만 화면에 떠 있는 상태
+        let rows = (13...17).map { (index: $0, midY: CGFloat(100 + ($0 - 13) * 50)) }
+        #expect(BlockDragState.insertIndex(for: 90, rows: rows) == 13)
+        #expect(BlockDragState.insertIndex(for: 220, rows: rows) == 16)  // 예전엔 "세 번째로 보이는 행 뒤"인 3이 나왔음
+        #expect(BlockDragState.insertIndex(for: 400, rows: rows) == 18)
+
+        // 계산한 자리로 실제로 옮기면 놓은 곳에 들어감 (13번을 15번과 16번 사이로 → 앞의 하나가 빠져 15번)
+        var blocks = (0..<20).map { Block(type: $0 == 13 ? .turnLeft : .moveForward) }
+        let moved = blocks.moveBlock(from: 13, to: BlockDragState.insertIndex(for: 220, rows: rows))
+        #expect(moved)
+        #expect(blocks.firstIndex { $0.type == .turnLeft } == 15)
     }
 
     // MARK: - 중첩 편집

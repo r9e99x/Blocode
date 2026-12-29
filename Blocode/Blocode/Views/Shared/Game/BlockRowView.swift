@@ -61,6 +61,7 @@ struct BlockRowView: View {
         VStack(alignment: .leading, spacing: 0) {
             // 메인 블럭 행 항상 표시
             blockRow
+                .id(BlockCardID(block: block.id))
             // 컨테이너 블럭(repeat/if/function)이면 자식 블럭 영역 추가 표시
             if block.hasChildren {
                 NestedBlockArea(
@@ -256,6 +257,13 @@ struct BlockRowView: View {
     }
 }
 
+// MARK: - BlockCardID
+/// 블럭 카드 한 장의 스크롤 표식 — 실행 중인 줄을 따라갈 때 안쪽 블럭까지 뺀 카드 자리만 찾기 위해 씀
+/// (행 전체의 id는 자식 영역까지 포함해서, 자식이 많은 반복 블럭은 화면보다 커질 수 있음)
+struct BlockCardID: Hashable {
+    let block: UUID
+}
+
 // MARK: - BlockEditActions
 /// 블럭 편집 동작 묶음 — 경로는 GameViewModel과 같은 형식([최상위, 자식, 손자, ...])
 struct BlockEditActions {
@@ -436,6 +444,7 @@ private struct NestedBlockArea: View {
         }
         .animation(.easeInOut(duration: 0.15), value: isActive)
         .animation(.easeInOut(duration: 0.15), value: isFailed)
+        .id(BlockCardID(block: child.id))
     }
 
     /// 중첩 repeat 블럭의 횟수 스테퍼 (소형)

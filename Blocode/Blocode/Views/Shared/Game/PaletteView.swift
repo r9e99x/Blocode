@@ -6,9 +6,6 @@
 //
 
 import SwiftUI
-#if os(iOS)
-import UIKit.UIGestureRecognizerSubclass  // 인식기 서브클래스에서 state를 바꾸려면 필요
-#endif
 
 // MARK: - PaletteView
 /// 사용 가능한 블럭 타입을 가로 스크롤로 나열하는 팔레트 뷰
@@ -156,126 +153,14 @@ struct PaletteCardView: View {
         .opacity(isDragging ? 0.5 : 1.0)
         .animation(.spring(response: 0.25, dampingFraction: 0.7), value: isDragging)
         .animation(.spring(response: 0.2,  dampingFraction: 0.8), value: isPressed)
-        #if os(macOS)
-        // 맥 — 0.38초 길게 누르면 끌기, 아니면 탭으로 블럭 추가 (코드 리스트 순서 변경과 같은 공용 제스처)
+        // 0.38초 길게 누르면 끌기, 아니면 탭으로 블럭 추가 (코드 리스트 순서 변경과 같은 공용 제스처)
         .longPressDrag(isPressed: $isPressed, isDragging: $isDragging, isEnabled: dragEnabled,
                        onTap: onTap,
                        onStart: { onDragStart?($0) },
                        onChange: { onDragChange?($0) },
                        onEnd: { onDragEnd?($0) })
-        #else
-        .gesture(PaletteCardGesture(
-            onPressChanged: { pressed in isPressed = pressed },
-            onTap: onTap,
-            onDragBegan: { point in
-                guard dragEnabled else { return }
-                withAnimation { isDragging = true }
-                onDragStart?(point)
-            },
-            onDragChanged: { point in onDragChange?(point) },
-            onDragEnded: { point in
-                onDragEnd?(point)
-                withAnimation { isDragging = false }
-            }
-        ))
-        #endif
-    }
-
-}
-
-#if os(iOS)
-// MARK: - PaletteCardRecognizer
-/// 팔레트 카드 터치 인식기 — 눌림 표시, 탭, 0.38초 길게 눌러 끌기를 한곳에서 처리
-/// SwiftUI 제스처로는 함께 만족시키지 못함 (LongPressGesture는 스크롤을 막고, Button과 인식기를 섞으면 연속 탭이 빠짐)
-private final class PaletteCardRecognizer: UIGestureRecognizer {
-    var onPressChanged: (Bool) -> Void = { _ in }
-    var onTap: () -> Void = {}
-
-    private var startPoint: CGPoint = .zero
-
-    /// 길게 누르기 대기 — 0.38초 뒤 끌기를 시작하고, 손을 떼거나 인식이 끝나면 취소
-    /// (예전 perform(#selector:afterDelay:)·cancelPreviousPerformRequests 대신 Swift 동시성 작업으로 처리 — 인식기와 같이 메인에서 돔)
-    private var dragTimer: Task<Void, Never>?
-
-    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
-        // 두 번째 손가락은 무시
-        guard numberOfTouches == 1, let touch = touches.first else {
-            touches.forEach { ignore($0, for: event) }
-            return
-        }
-        startPoint = touch.location(in: nil)
-        onPressChanged(true)
-        dragTimer = Task { [weak self] in
-            guard (try? await Task.sleep(for: .seconds(0.38))) != nil else { return }  // 취소되면 끌기를 시작하지 않음
-            self?.beginDrag()
-        }
-    }
-
-    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
-        guard state == .possible else {
-            state = .changed
-            return
-        }
-        // 길게 누르기 전에 움직이면 실패 처리 — ScrollView가 스크롤을 이어받음
-        guard let point = touches.first?.location(in: nil) else { return }
-        if hypot(point.x - startPoint.x, point.y - startPoint.y) > 10 { state = .failed }
-    }
-
-    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
-        if state == .possible {
-            onTap()
-            state = .failed
-        } else {
-            state = .ended
-        }
-    }
-
-    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
-        state = state == .possible ? .failed : .cancelled
-    }
-
-    /// 인식이 끝날 때마다 UIKit이 호출 — 대기 중인 드래그 시작을 취소하고 눌림 표시를 해제
-    override func reset() {
-        dragTimer?.cancel()
-        dragTimer = nil
-        onPressChanged(false)
-    }
-
-    private func beginDrag() {
-        if state == .possible { state = .began }
     }
 }
-
-// MARK: - PaletteCardGesture
-/// PaletteCardRecognizer를 SwiftUI에 연결 — 좌표는 글로벌 기준으로 전달
-private struct PaletteCardGesture: UIGestureRecognizerRepresentable {
-    let onPressChanged: (Bool) -> Void
-    let onTap: () -> Void
-    let onDragBegan: (CGPoint) -> Void
-    let onDragChanged: (CGPoint) -> Void
-    let onDragEnded: (CGPoint) -> Void
-
-    func makeUIGestureRecognizer(context: Context) -> PaletteCardRecognizer {
-        PaletteCardRecognizer()
-    }
-
-    func updateUIGestureRecognizer(_ recognizer: PaletteCardRecognizer, context: Context) {
-        recognizer.onPressChanged = onPressChanged
-        recognizer.onTap = onTap
-    }
-
-    func handleUIGestureRecognizerAction(_ recognizer: PaletteCardRecognizer, context: Context) {
-        let point = context.converter.location(in: .global)
-        switch recognizer.state {
-        case .began: onDragBegan(point)
-        case .changed: onDragChanged(point)
-        case .ended: onDragEnded(point)
-        case .cancelled: onDragEnded(.zero)  // (0,0)은 코드 영역 밖이라 삽입 없이 드래그만 취소됨
-        default: break
-        }
-    }
-}
-#endif
 
 // MARK: - Preview
 #Preview {
