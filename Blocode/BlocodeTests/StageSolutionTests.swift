@@ -4,8 +4,8 @@
 //
 //  Created by 조준희 on 11/2/26.
 //
-//  챕터 11~15와 함수 스테이지(4장 전부·6-7·10-1)의 기준 풀이를 실제 실행 엔진(GameViewModel)으로 돌려
-//  별 3개를 받을 수 있는지 검증. 별 3개 기준(threeStar)은 이 풀이의 블럭 수와 같아야 한다.
+//  모든 스테이지의 기준 풀이를 실제 실행 엔진(GameViewModel)으로 돌려 별 3개를 받을 수 있는지 검증.
+//  챕터 11~15와 함수 스테이지(4장 전부·6-7·10-1)는 별 3개 기준(threeStar)이 이 풀이의 블럭 수와 같아야 한다.
 //  함수 스테이지는 함수 없이 풀면 별 3개가 안 나오게 설계함 (반복만 쓴 최소 블럭 수 = twoStar, 설계 때 전수 탐색으로 확인)
 //  맵이나 별 기준을 고치면 여기 풀이도 함께 고칠 것.
 
@@ -79,6 +79,67 @@ struct StageSolutionTests {
         case "ch15_stage4": [loop(3, [ifClear([loop(2, [forward])]), press, left, forward, collect, backward, right, ifClear([loop(2, [forward])])])]
         case "ch15_stage5": [loop(4, [forward, left, forward, collect, forward, press, ifBlocked([loop(2, [backward])]), right, forward])]
         case "ch15_stage6": [loop(9, [ifBlocked([right]), ifClear([loop(2, [forward])])]), press, loop(2, [left]), loop(10, [ifBlocked([left]), ifClear([loop(2, [forward])])])]
+        // 1~10장의 나머지 — 앱과 같은 규칙으로 도는 탐색기로 찾은 짧은 풀이 (기준보다 더 짧은 것도 있음)
+        case "ch1_stage1": [forward, forward, forward, forward]
+        case "ch1_stage2": [forward, forward, forward, left, forward, forward, forward]
+        case "ch1_stage3": [forward, forward, right, forward, forward, left, forward, forward, forward]
+        case "ch1_stage4": [backward, backward, backward, backward]
+        case "ch1_stage5": [forward, forward, forward, forward, right, forward, forward, forward, forward, right, backward]
+        case "ch1_stage6": [forward, forward, forward, forward, forward, forward, right, forward, forward, forward, forward, forward, forward]
+        case "ch2_stage1": [loop(8, [forward])]
+        case "ch2_stage2": [loop(5, [forward]), right, loop(4, [forward])]
+        case "ch2_stage3": [loop(5, [forward, right, forward, left])]
+        case "ch2_stage4": [loop(5, [forward]), right, loop(4, [forward]), right, loop(5, [forward])]
+        case "ch2_stage5": [loop(5, [forward, left, forward, right])]
+        case "ch2_stage6": [loop(4, [forward]), right, loop(4, [forward]), right, loop(4, [forward])]
+        case "ch2_stage7": [loop(2, [forward]), loop(3, [forward, forward, right]), loop(2, [left, forward, forward])]
+        case "ch2_stage8": [loop(3, [forward]), loop(3, [forward, forward, right]), loop(3, [left, forward, forward]), loop(3, [forward])]
+        case "ch3_stage1": [loop(8, [ifBlocked([right]), ifClear([forward])])]
+        case "ch3_stage2": [loop(2, [ifClear([forward]), right])]
+        case "ch3_stage3": [loop(8, [ifBlocked([right]), ifClear([forward])])]
+        case "ch3_stage4": [loop(12, [ifBlocked([right]), ifClear([forward])])]
+        case "ch3_stage5": [loop(24, [ifBlocked([left]), ifClear([forward])])]
+        case "ch3_stage6": [loop(40, [forward, ifBlocked([right])])]
+        case "ch3_stage7": [loop(40, [ifBlocked([left]), ifClear([forward])])]
+        case "ch3_stage8": [loop(9, [ifBlocked([right]), forward]), loop(11, [ifBlocked([left]), ifClear([forward])])]
+        case "ch5_stage1": [loop(9, [forward, ifBlocked([right])])]
+        case "ch5_stage2": [loop(22, [ifClear([forward]), ifBlocked([right])])]
+        case "ch5_stage3": [loop(13, [left, ifBlocked([right]), ifBlocked([right]), ifClear([forward])])]
+        case "ch5_stage4": [loop(13, [ifBlocked([left]), ifClear([forward]), ifBlocked([right]), ifBlocked([left])])]
+        case "ch5_stage5": [loop(11, [ifBlocked([right]), forward])]
+        case "ch5_stage6": [loop(12, [forward, ifBlocked([right])]), loop(14, [ifBlocked([left]), forward])]
+        case "ch6_stage1": [loop(3, [forward]), collect, loop(2, [forward])]
+        case "ch6_stage2": [loop(2, [ifClear([forward])]), collect, loop(3, [ifClear([forward]), ifBlocked([right])]), collect, loop(3, [ifClear([forward])])]
+        case "ch6_stage3": [loop(2, [forward, left]), collect, loop(4, [ifBlocked([left]), forward])]
+        case "ch6_stage4": [loop(7, [ifClear([forward]), ifBlocked([right])]), collect, loop(5, [ifClear([forward]), ifBlocked([right])])]
+        case "ch6_stage5": [loop(7, [ifBlocked([left]), forward]), collect, loop(9, [ifBlocked([left]), forward]), collect, loop(8, [ifBlocked([left]), forward])]
+        case "ch6_stage6": [loop(8, [ifClear([forward]), ifBlocked([right])]), collect, loop(12, [ifClear([forward]), ifBlocked([right])]), collect, loop(12, [ifClear([forward]), ifBlocked([right])]), collect, loop(8, [forward])]
+        case "ch7_stage1": [loop(2, [forward]), press, loop(3, [forward])]
+        case "ch7_stage2": [loop(2, [ifClear([forward])]), press, loop(6, [ifBlocked([right]), forward])]
+        case "ch7_stage3": [loop(2, [ifBlocked([left]), ifClear([forward])]), press, loop(5, [ifBlocked([left]), ifClear([forward])])]
+        case "ch7_stage4": [loop(2, [ifClear([forward]), ifClear([press])]), loop(10, [ifBlocked([right]), forward])]
+        case "ch7_stage5": [loop(2, [forward]), press, loop(8, [ifBlocked([left]), forward]), press, loop(14, [ifBlocked([left]), forward])]
+        case "ch7_stage6": [loop(6, [ifBlocked([right]), forward]), press, loop(34, [ifBlocked([right]), forward])]
+        case "ch7_stage7": [loop(2, [ifClear([forward])]), press, loop(9, [ifBlocked([right]), forward]), press, loop(9, [ifBlocked([left]), ifClear([forward])])]
+        case "ch8_stage1": [loop(3, [forward])]
+        case "ch8_stage2": [loop(10, [ifBlocked([right]), ifClear([forward])])]
+        case "ch8_stage3": [loop(3, [forward])]
+        case "ch8_stage4": [loop(9, [ifBlocked([right]), ifClear([forward])])]
+        case "ch8_stage5": [loop(21, [ifBlocked([left]), ifClear([forward])])]
+        case "ch8_stage6": [loop(35, [ifBlocked([right]), ifClear([forward])])]
+        case "ch8_stage7": [loop(5, [ifBlocked([right]), ifClear([forward])]), loop(13, [ifBlocked([left]), ifClear([forward])])]
+        case "ch9_stage1": [loop(2, [ifClear([forward]), ifClear([press])]), loop(8, [ifBlocked([right]), forward]), collect, loop(2, [forward])]
+        case "ch9_stage2": [loop(12, [ifBlocked([left]), ifClear([forward])]), collect, loop(3, [ifClear([forward])])]
+        case "ch9_stage3": [loop(9, [forward, ifBlocked([right])]), press, loop(12, [forward, ifBlocked([right])])]
+        case "ch9_stage4": [loop(9, [ifBlocked([left]), ifClear([forward])]), press, loop(8, [ifBlocked([left]), ifClear([forward])]), collect, loop(4, [ifClear([forward])])]
+        case "ch9_stage5": [loop(16, [forward, ifBlocked([right])]), collect, loop(6, [forward, ifBlocked([right])]), press, loop(12, [forward, ifBlocked([right])]), collect, loop(6, [forward])]
+        case "ch9_stage6": [loop(17, [ifBlocked([left]), forward]), press, loop(14, [ifBlocked([left]), forward]), collect, loop(6, [forward])]
+        case "ch9_stage7": [loop(7, [ifBlocked([right]), forward]), press, loop(6, [ifBlocked([left]), ifClear([forward])]), collect, loop(3, [ifClear([forward])])]
+        case "ch10_stage2": [loop(3, [forward, ifBlocked([right])]), press, loop(5, [forward, ifBlocked([right])]), loop(9, [ifBlocked([left]), forward]), collect, loop(3, [forward])]
+        case "ch10_stage3": [loop(9, [ifBlocked([right]), forward]), loop(9, [ifClear([forward]), ifBlocked([left])]), collect, loop(4, [ifClear([forward])])]
+        case "ch10_stage4": [loop(13, [ifBlocked([right]), forward]), press, loop(8, [ifBlocked([right]), forward]), loop(3, [forward, ifClear([collect]), ifBlocked([left])]), loop(4, [ifClear([forward])])]
+        case "ch10_stage5": [loop(8, [forward, ifBlocked([right])]), collect, loop(5, [forward]), press, loop(8, [forward, ifBlocked([right])]), loop(3, [forward, ifClear([collect]), ifBlocked([left])]), loop(4, [forward])]
+        case "ch10_stage6": [loop(8, [forward, ifBlocked([right])]), collect, loop(4, [ifClear([forward])]), press, loop(4, [ifBlocked([right]), forward]), press, loop(2, [ifClear([forward])]), collect, loop(7, [ifBlocked([left]), ifClear([forward])]), collect, loop(3, [ifClear([forward])])]
         // 함수 스테이지 — 함수 몸통을 한 번 만들고 여러 번 부름
         case "ch4_stage1": [function([loop(3, [forward]), left, loop(3, [forward]), left, loop(3, [forward])]), loop(2, [call, right]), loop(2, [call])]
         case "ch4_stage2": [function([loop(2, [forward]), left, loop(3, [forward]), right, loop(3, [forward])]), loop(2, [call, right]), loop(2, [call])]
@@ -94,10 +155,9 @@ struct StageSolutionTests {
         }
     }
 
-    /// 새 챕터 한 곳의 모든 스테이지
-    private func newStages(in chapter: Int) -> [Stage] {
-        StageLoader.loadChapter(chapter, stageCount: ChapterCatalog.chapter(chapter)?.stageCount ?? 0)
-    }
+    /// 별 3개 기준이 기준 풀이의 블럭 수와 똑같아야 하는 함수 스테이지 (챕터 11~15도 같은 규칙)
+    private static let functionStages: Set = ["ch4_stage1", "ch4_stage2", "ch4_stage3", "ch4_stage4", "ch4_stage5",
+                                              "ch4_stage6", "ch4_stage7", "ch6_stage7", "ch10_stage1"]
 
     /// 앱에서 실제로 만들 수 있는 블럭인지 검사 — 팔레트, 중첩 규칙, 반복 횟수 1 이상, 함수는 하나만
     /// - Returns: 규칙을 어긴 내용 (없으면 빈 배열)
@@ -136,10 +196,11 @@ struct StageSolutionTests {
         return vm
     }
 
-    @Test("챕터 11~15마다 모든 스테이지를 기준 풀이로 별 3개 클리어함", arguments: 11...15)
-    func everyNewStage_clearsWithThreeStars(chapter: Int) async throws {
-        let stages = newStages(in: chapter)  // 챕터별 매개변수 테스트 — 실패하면 어느 챕터인지 결과에 바로 보임
-        #expect(stages.count == 7)
+    @Test("챕터마다 모든 스테이지를 기준 풀이로 별 3개 클리어함", arguments: ChapterCatalog.all.map(\.number))
+    func everyStage_clearsWithThreeStars(chapter: Int) async throws {
+        let count = try #require(ChapterCatalog.chapter(chapter)).stageCount
+        let stages = StageLoader.loadChapter(chapter, stageCount: count)  // 챕터별 매개변수 테스트 — 실패하면 어느 챕터인지 결과에 바로 보임
+        #expect(stages.count == count)
         for stage in stages {
             guard let solution = Self.solution(for: stage.id) else {
                 Issue.record("\(stage.id): 기준 풀이가 없음")
@@ -151,8 +212,10 @@ struct StageSolutionTests {
             let vm = try await run(solution, on: stage)
             #expect(vm.gameState == .success, "\(stage.id): 클리어하지 못함 (\(vm.failureMessage))")
             #expect(vm.clearedStars == 3, "\(stage.id): 별 \(vm.clearedStars)개")
-            #expect(vm.totalBlockCount == stage.starThresholds.threeStar,
-                    "\(stage.id): 풀이 \(vm.totalBlockCount)개인데 별 3개 기준은 \(stage.starThresholds.threeStar)개")
+            if chapter >= 11 || Self.functionStages.contains(stage.id) {
+                #expect(vm.totalBlockCount == stage.starThresholds.threeStar,
+                        "\(stage.id): 풀이 \(vm.totalBlockCount)개인데 별 3개 기준은 \(stage.starThresholds.threeStar)개")
+            }
         }
     }
 
@@ -171,22 +234,5 @@ struct StageSolutionTests {
         // 반복 횟수는 위쪽 제한이 없음 — 0회만 잘못
         #expect(ruleViolations(in: [Self.loop(50, [Self.forward])], stage: stage).isEmpty)
         #expect(!ruleViolations(in: [Self.loop(0, [Self.forward])], stage: stage).isEmpty)
-    }
-
-    @Test("함수 스테이지마다 기준 풀이로 별 3개 클리어함",
-          arguments: ["ch4_stage1", "ch4_stage2", "ch4_stage3", "ch4_stage4", "ch4_stage5", "ch4_stage6", "ch4_stage7",
-                      "ch6_stage7", "ch10_stage1"])
-    func functionStages_clearWithThreeStars(stageID: String) async throws {
-        let parts = stageID.dropFirst(2).split(separator: "_stage").compactMap { Int($0) }
-        let stage = try #require(StageLoader.load(chapter: parts[0], stage: parts[1]))
-        let solution = try #require(Self.solution(for: stage.id))
-        #expect(ruleViolations(in: solution, stage: stage).isEmpty,
-                "\(stage.id): 앱에서 만들 수 없는 풀이 \(ruleViolations(in: solution, stage: stage))")
-
-        let vm = try await run(solution, on: stage)
-        #expect(vm.gameState == .success, "\(stage.id): 클리어하지 못함 (\(vm.failureMessage))")
-        #expect(vm.clearedStars == 3, "\(stage.id): 별 \(vm.clearedStars)개")
-        #expect(vm.totalBlockCount == stage.starThresholds.threeStar,
-                "\(stage.id): 풀이 \(vm.totalBlockCount)개인데 별 3개 기준은 \(stage.starThresholds.threeStar)개")
     }
 }

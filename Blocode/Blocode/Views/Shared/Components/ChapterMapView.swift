@@ -103,11 +103,7 @@ struct ChapterMapView: View {
                     onOpen(chapter.number)
                 } else if !unlocked {
                     // 잠긴 챕터: 전용 잠금 사운드 + 해금 조건 팝업 표시
-                    SoundService.shared.play(.lockButton)
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        lockInfo = LockInfo(message: vm.lockMessage(for: chapter),
-                                            accentColor: chapter.color)
-                    }
+                    $lockInfo.present(vm.lockHint(for: chapter))
                 }
             } label: { isPressed in
                 cardArea(chapter, unlocked: unlocked, isPressed: isPressed)

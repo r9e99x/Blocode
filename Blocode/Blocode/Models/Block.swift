@@ -10,8 +10,8 @@ import Foundation
 // MARK: - IfCondition
 /// if 블럭의 조건 타입 — 앞 칸 상태를 기준으로 자식 블럭 실행 여부 결정
 nonisolated enum IfCondition: String, Codable {
-    case pathClear   = "pathClear"    // 앞 칸이 이동 가능하면 자식 블럭 실행 (기본값)
-    case pathBlocked = "pathBlocked"  // 앞 칸이 막혀있으면 자식 블럭 실행
+    case pathClear   = "pathClear"    // 앞 칸이 이동 가능하면 자식 블럭 실행
+    case pathBlocked = "pathBlocked"  // 앞 칸이 막혀있으면 자식 블럭 실행 (새로 놓은 if 블럭의 기본값)
 
     /// 조건 설명 텍스트 (블럭 행에 표시)
     var displayName: String {

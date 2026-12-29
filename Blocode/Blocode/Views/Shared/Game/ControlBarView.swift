@@ -10,7 +10,7 @@
 import SwiftUI
 
 // MARK: - ControlBarView
-/// 게임 화면 하단 컨트롤 바 — 리셋 / 실행 / 설정 버튼 3개
+/// 게임 화면 하단 컨트롤 바 — 리셋 / 실행 / 한 칸씩 / 설정 버튼
 /// GameViewModel을 통해 게임 상태를 제어
 struct ControlBarView: View {
 

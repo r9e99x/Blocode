@@ -120,10 +120,7 @@ struct PhoneChapterSheet: View {
         let isSelected = stage.stageNumber == selected?.stageNumber
         return PressableButton {
             if locked {
-                SoundService.shared.play(.lockButton)
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    lockInfo = LockInfo(message: vm.lockMessage(for: stage), accentColor: chapterColor)
-                }
+                $lockInfo.present(vm.lockHint(for: stage))
             } else {
                 SoundService.shared.play(.buttonTap)
                 selectedStage = stage.stageNumber

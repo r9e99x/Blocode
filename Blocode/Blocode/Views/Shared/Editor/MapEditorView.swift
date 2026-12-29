@@ -16,7 +16,6 @@ struct MapEditorView: View {
     @State private var editor: MapEditorViewModel
 
     private let onClose: () -> Void
-    private let onSaved: ((CustomMap) -> Void)?
     /// 자체 뒤로가기 버튼 표시 여부 (맥은 툴바 버튼을 쓸 수 있도록 끌 수 있음)
     private let showsOwnBackButton: Bool
 
@@ -30,12 +29,10 @@ struct MapEditorView: View {
     /// - Parameter editingID: 이미 저장된 맵을 고칠 때 그 맵의 번호 (없거나 손상된 맵이면 새 맵으로 열림)
     init(editingID: UUID? = nil, service: CustomMapService? = nil,
          showsOwnBackButton: Bool = true,
-         onSaved: ((CustomMap) -> Void)? = nil,
          onClose: @escaping () -> Void) {
         // 맵 찾기와 저장소 연결은 ViewModel이 담당 — @State가 첫 객체를 계속 들고 있음 (다시 불려도 메모리 조회뿐이라 가벼움)
         _editor = State(initialValue: MapEditorViewModel.open(id: editingID, service: service))
         self.showsOwnBackButton = showsOwnBackButton
-        self.onSaved = onSaved
         self.onClose = onClose
     }
 
@@ -390,7 +387,7 @@ struct MapEditorView: View {
     }
 
     private func save() {
-        if let saved = editor.saveAndNotify() { onSaved?(saved) }
+        editor.saveAndNotify()
     }
 
     /// 확인을 통과한 맵만 테스트 플레이 — 통과하지 못하면 문제 목록이 안내 줄에 보임

@@ -157,12 +157,8 @@ struct PhoneHomeView: View {
                     stageInfo(stage)
                     Spacer(minLength: 0)
                 }
-                HomeContinueButton(next: vm.nextStage, isFirstTime: vm.isFirstTime) {
-                    if let next = vm.nextStage {
-                        open(.stage(chapter: next.chapter, number: next.stage))
-                    } else {
-                        showChapters()
-                    }
+                HomeContinueButton(stage: stage, isFirstTime: vm.isFirstTime) {
+                    open(.stage(chapter: stage.chapter, number: stage.stageNumber))
                 }
             } else {
                 allCleared
@@ -178,13 +174,13 @@ struct PhoneHomeView: View {
     private func stageInfo(_ stage: Stage) -> some View {
         let chapter = ChapterCatalog.chapter(stage.chapter)
         return VStack(alignment: .leading, spacing: 5) {
-            Text(vm.isFirstTime ? "FIRST STAGE" : "NEXT STAGE")
+            Text(vm.nextStageCaption)
                 .font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary).tracking(1.2)
             HStack(spacing: 6) {
                 RoundedRectangle(cornerRadius: 3)
                     .fill(chapter?.color ?? .accentColor)
                     .frame(width: 10, height: 10)
-                Text("챕터 \(stage.chapter) · \(chapter?.title ?? "")")
+                Text(chapter?.label ?? "")
                     .font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
             }
             Text(stage.name)

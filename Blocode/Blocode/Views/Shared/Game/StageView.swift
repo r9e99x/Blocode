@@ -8,6 +8,15 @@
 import SwiftUI
 import SpriteKit
 
+// MARK: - LazyGame
+/// GameViewModel을 처음 쓸 때 만드는 상자
+/// @State의 첫 값은 부모가 화면을 다시 만들 때마다 새로 계산됐다가 버려짐 — 바로 만들면 그때마다 저장해 둔 코드까지 다시 읽었음
+private final class LazyGame {
+    private let make: () -> GameViewModel
+    private(set) lazy var viewModel = make()
+    init(_ make: @escaping () -> GameViewModel) { self.make = make }
+}
+
 // MARK: - StageView
 /// 스테이지 게임 화면
 /// 상단 네비게이션 + 맵(SpriteKit) + 스테이지 정보 + 코드 패널로 구성
@@ -16,15 +25,16 @@ struct StageView: View {
     /// 현재 스테이지 데이터 — 원본은 ViewModel이 보유 (로딩 책임도 VM)
     private var stage: Stage { viewModel.stage }
 
-    @State private var viewModel: GameViewModel  // 게임 로직 ViewModel
+    /// 게임 로직 ViewModel — 처음 화면을 그릴 때 한 번만 만들어짐
+    private var viewModel: GameViewModel { game.viewModel }
+    @State private var game: LazyGame
     @State private var scene: GameScene?               // SpriteKit 씬 참조
 
     /// 루트 NavigationStack 경로 — 뒤로가기 및 다음 스테이지 이동에 사용
     @Binding var navPath: NavigationPath
 
     /// "챕터 목록으로" 복귀 시 호출할 커스텀 동작 (옵셔널)
-    /// 기본값 nil이면 기존처럼 navPath를 리셋하고 .chapterSelect를 push (iOS 동작 그대로 유지)
-    /// 맥 사이드바 셸처럼 별도의 네비게이션 스택을 쓰는 컨텍스트에서 다른 복귀 동작을 주입할 때 사용
+    /// 셸마다 챕터 화면을 여는 방법이 달라서(탭·사이드바) 셸이 넣어 줌 — nil이면 한 화면 뒤로
     var onReturnToChapterList: (() -> Void)? = nil
 
     /// 자체 뒤로가기 버튼(스테이지 이름 옆 사각형 버튼) 표시 여부
@@ -66,7 +76,7 @@ struct StageView: View {
         self._navPath = navPath
         self.showsOwnBackButton = showsOwnBackButton
         self.onReturnToChapterList = onReturnToChapterList
-        _viewModel = State(initialValue: GameViewModel(chapter: chapter, stageNumber: number))
+        _game = State(initialValue: LazyGame { GameViewModel(chapter: chapter, stageNumber: number) })
     }
 
     /// Stage를 직접 받음 — 일일·랜덤 퍼즐(PuzzlePlayView가 만들어 넘김), 내 맵, 에디터 테스트 플레이, 프리뷰
@@ -82,7 +92,7 @@ struct StageView: View {
         self.onExit = onExit
         self.onCleared = onCleared
         self.onNewPuzzle = onNewPuzzle
-        _viewModel = State(initialValue: GameViewModel(stage: stage))
+        _game = State(initialValue: LazyGame { GameViewModel(stage: stage) })
     }
 
     // MARK: - Body (로딩 성공/실패 분기)
@@ -741,7 +751,7 @@ struct StageView: View {
         }
     }
 
-    /// 챕터 선택 화면으로 이동 — onReturnToChapterList가 주입되면(맥 사이드바 셸) 그쪽 동작 사용
+    /// 챕터 목록으로 — 세 셸이 넣어 준 동작(onReturnToChapterList)을 씀
     private func returnToChapterList() {
         if let onNewPuzzle {
             onNewPuzzle()  // 랜덤 퍼즐은 한 판 더
@@ -750,8 +760,7 @@ struct StageView: View {
         } else if let onReturnToChapterList {
             onReturnToChapterList()
         } else {
-            navPath = NavigationPath()
-            navPath.append(AppRoute.chapterSelect)
+            exitStage()
         }
     }
 

@@ -437,8 +437,8 @@ struct NotificationRoutingTests {
         var path = NavigationPath()
         path.pop()  // 빈 스택에서도 안전
         #expect(path.isEmpty)
-        path.append(AppRoute.chapterSelect)
-        path.append(AppRoute.library)
+        path.append(AppRoute.dailyPuzzle(20261229))
+        path.append(AppRoute.newRandomPuzzle())
         path.pop()
         #expect(path.count == 1)
     }

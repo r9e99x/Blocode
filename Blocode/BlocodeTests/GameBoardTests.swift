@@ -300,6 +300,30 @@ struct GameBoardRenderingTests {
         #expect(vm.gameState == .idle)
     }
 
+    @Test("포탈로 이동하면 도착 칸에 나타날 때까지 다음 블럭을 기다림 — 안 기다리면 맵을 가로질러 미끄러져 보임")
+    func portal_waitsBeforeNextBlock() async {
+        // 0 시작 / 1↔3 포탈 / 5 골
+        let map = MapData(grid: [[1, 1, 0, 1, 1, 1]], start: Position(x: 0, y: 0), startDirection: .right, goal: Position(x: 5, y: 0),
+                          portals: [PortalPair(a: Position(x: 1, y: 0), b: Position(x: 3, y: 0))])
+        let gate = AnimationGate()
+        let stage = Stage(id: "unittest_\(UUID().uuidString)", chapter: 0, stageNumber: 0, name: "Rendering",
+                          mapData: map, starThresholds: StarThresholds(threeStar: 99, twoStar: 99))
+        let vm = GameViewModel(stage: stage, progress: .makeForTesting(), executionSpeed: { 4 },
+                               sleep: { await gate.sleep($0) })
+        let renderer = RecordingRenderer()
+        vm.renderer = renderer
+        vm.codeBlocks = [Block(type: .moveForward), Block(type: .moveForward), Block(type: .moveForward)]
+        vm.run()
+        await gate.yield(until: { gate.waitingCount == 1 })  // 포탈 칸으로 걸어가는 중
+        gate.releaseAll()
+        await gate.yield(until: { gate.waitingCount == 1 })  // 순간이동하는 중
+
+        #expect(renderer.events == [.moved, .teleported])
+        await gate.runToEnd(vm)
+        #expect(renderer.events == [.moved, .teleported, .moved, .moved])
+        #expect(vm.gameState == .success)
+    }
+
     @Test("진짜 GameScene도 VM과 같은 상태를 유지하고 리셋·크기 변경에 안전함")
     func gameScene_followsBoard() async throws {
         let vm = makeViewModel(map: gimmickMap)

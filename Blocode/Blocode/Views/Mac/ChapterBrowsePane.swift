@@ -5,7 +5,7 @@
 //  Created by 조준희 on 7/16/26.
 //
 
-// 맥 전용 챕터 화면 (아이폰은 ChapterView, 아이패드는 PadChapterView 사용)
+// 맥 전용 챕터 화면 (아이폰은 PhoneChapterSheet, 아이패드는 PadChapterView 사용)
 #if os(macOS)
 import SwiftUI
 
@@ -148,10 +148,7 @@ struct ChapterBrowsePane: View {
         let isSelected = stage.stageNumber == selected?.stageNumber
         return PressableButton {
             if locked {
-                SoundService.shared.play(.lockButton)
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    lockInfo = LockInfo(message: vm.lockMessage(for: stage), accentColor: chapterColor)
-                }
+                $lockInfo.present(vm.lockHint(for: stage))
             } else {
                 SoundService.shared.play(.buttonTap)
                 selectedStage = stage.stageNumber

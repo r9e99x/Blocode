@@ -25,7 +25,7 @@ struct BlocodeApp: App {
 
     // MARK: - 온보딩 표시 여부
     /// 앱 최초 설치 시 false → 온보딩 표시 후 true로 저장
-    @AppStorage(SettingsService.hasSeenOnboardingKey) private var hasSeenOnboarding = false
+    @AppStorage(SettingsService.hasSeenOnboardingKey, store: UITestMode.defaults) private var hasSeenOnboarding = false
 
     /// 저장된 기록을 불러오지 못한 채 켜졌으면 안내 카드를 보여 줌 — 확인을 누르면 닫힘
     @State private var showsLoadFailedNotice = ProgressService.shared.failedToLoad
@@ -45,10 +45,10 @@ struct BlocodeApp: App {
                 if hasSeenOnboarding {
                     #if os(macOS)
                     // macOS 전용 최상위 화면 — 좌측 고정 사이드바 + 우측 콘텐츠 전환
-                    // (iOS/iPadOS는 이 분기를 전혀 컴파일하지 않음 — ContentView는 완전히 그대로 유지)
+                    // (iOS/iPadOS는 이 분기를 전혀 컴파일하지 않음)
                     SidebarShell()
                     #else
-                    // 온보딩 완료 → 홈 화면: 아이패드는 탭 막대 셸, 아이폰은 NavigationStack 홈
+                    // 온보딩 완료 → 홈 화면: 아이패드와 아이폰은 서로 다른 탭 막대 셸
                     // (셸을 여기서 골라서, 아이패드에서 쓰지 않는 아이폰 홈의 ViewModel·상태가 만들어지지 않게 함)
                     if isPadIdiom {
                         PadShell()

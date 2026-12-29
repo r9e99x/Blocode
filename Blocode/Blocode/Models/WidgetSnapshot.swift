@@ -22,8 +22,11 @@ nonisolated struct WidgetSnapshot: Codable, Equatable {
     var nextStageLabel: String?   // 이어서 할 스테이지 "4-2" (모두 깼으면 nil)
     var nextStageName: String?    // 그 스테이지 이름
     var nextChapterTitle: String? // 그 챕터 이름
-    var dailyUnlocked: Bool       // 오늘의 퍼즐이 열렸는지 (챕터 3 완료)
+    var dailyUnlocked: Bool       // 오늘의 퍼즐이 열렸는지 (dailyRequiredChapter 완료)
     var dailyClearedDate: Date?   // 오늘의 퍼즐을 마지막으로 푼 날 (그날의 시작 시각)
+
+    /// 오늘의·랜덤 퍼즐이 열리는 챕터 — 앱의 잠금 규칙(UnlockableFeature)과 위젯의 잠금 안내가 함께 씀
+    static let dailyRequiredChapter = 3
 
     // MARK: - 저장소
 

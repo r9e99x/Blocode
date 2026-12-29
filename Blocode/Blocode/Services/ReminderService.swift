@@ -144,6 +144,7 @@ final class ReminderService {
     /// 설정과 진행 상태에 맞춰 알림을 다시 예약 — 꺼져 있거나 권한이 없으면 예약을 모두 지움
     /// (앞의 refresh가 끝나기 전에 알림을 끄면, 지운 뒤에 앞의 것이 다시 예약해 꺼 둔 알림이 울릴 수 있었음)
     func refresh() async {
+        guard !UITestMode.isOn else { return }  // 화면 테스트가 쓰던 사람의 예약된 알림을 지우지 않게
         latestRefresh += 1
         let turn = latestRefresh
         await center.cancel(ids: Self.identifiers)

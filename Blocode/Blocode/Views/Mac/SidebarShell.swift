@@ -118,10 +118,7 @@ struct SidebarShell: View {
                 SoundService.shared.play(.buttonTap)
                 selection = item
             } else {
-                SoundService.shared.play(.lockButton)
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    lockInfo = LockInfo(message: chapterSelectVM.lockMessage(for: chapter), accentColor: chapter.color)
-                }
+                $lockInfo.present(chapterSelectVM.lockHint(for: chapter))
             }
         default:
             SoundService.shared.play(.buttonTap)  // iOS 버튼들과 동일하게 탭 효과음

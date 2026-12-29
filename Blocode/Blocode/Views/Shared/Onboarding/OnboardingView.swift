@@ -275,7 +275,6 @@ struct OnboardingView: View {
 
     // MARK: - 슬라이드 일러스트
 
-    // ① 환영 일러스트 — 앱 아이콘 + 장식 별
     /// 슬라이드 일러스트 종류에 맞는 그림
     @ViewBuilder
     private func illustration(for kind: OnboardingPage.Illustration) -> some View {
@@ -288,6 +287,7 @@ struct OnboardingView: View {
         }
     }
 
+    // ① 환영 일러스트 — 앱 아이콘 + 장식 별
     private var welcomeIllustration: some View {
         ZStack {
             // 장식 원형 배경

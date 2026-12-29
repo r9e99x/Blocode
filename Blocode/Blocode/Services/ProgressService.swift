@@ -40,7 +40,7 @@ struct StageResult {
 final class ProgressService {
 
     // MARK: 싱글톤
-    static let shared = ProgressService()
+    static let shared = ProgressService(isStoredInMemoryOnly: UITestMode.isOn, defaults: UITestMode.defaults)
 
     /// 저장 오류 로그 — print 대신 os.Logger 사용 (릴리즈 빌드에서도 Console.app에서 필터링 가능)
     private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Blocode",
@@ -424,7 +424,7 @@ enum UnlockableFeature {
     /// 모든 스테이지를 클리어해야 하는 챕터 번호
     var requiredChapter: Int {
         switch self {
-        case .dailyPuzzle: 3
+        case .dailyPuzzle: WidgetSnapshot.dailyRequiredChapter  // 위젯의 잠금 안내와 같은 값
         case .customMaps: 5
         }
     }

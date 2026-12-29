@@ -35,7 +35,6 @@ final class CustomMapListViewModel {
     }
 
     /// 화면에 보여 줄 목록 — 저장소의 맵을 읽을 때마다 가공 (읽기 추적으로 저장·삭제가 바로 반영됨)
-    /// shortcut: 화면이 다시 그려질 때마다 맵 JSON을 다시 풀어 씀, 내 맵이 수백 개로 늘어 목록이 버벅이면 maps가 바뀔 때만 다시 만드는 캐시로
     /// 저장된 맵이 바뀔 때만 다시 만듦 — 예전엔 화면을 그릴 때마다 모든 맵의 JSON을 디코딩했음
     var rows: [Row] {
         let maps = service.maps  // 관찰 대상 — 저장·삭제하면 화면이 다시 그려짐

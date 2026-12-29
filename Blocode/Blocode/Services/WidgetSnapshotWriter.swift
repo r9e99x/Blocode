@@ -35,9 +35,9 @@ enum WidgetSnapshotWriter {
     }
 
     /// 요약을 저장하고, 바뀌었으면 위젯을 새로 그림
-    /// 기록을 불러오지 못한 채 켜졌으면 위젯의 진짜 숫자를 0으로 덮지 않도록 그대로 둠
+    /// 기록을 불러오지 못한 채 켜졌거나 화면 테스트 중이면 위젯의 진짜 숫자를 0으로 덮지 않도록 그대로 둠
     static func update() {
-        guard !ProgressService.shared.failedToLoad else { return }
+        guard !ProgressService.shared.failedToLoad, !UITestMode.isOn else { return }
         if makeSnapshot().save() {
             WidgetCenter.shared.reloadAllTimelines()
         }

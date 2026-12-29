@@ -8,9 +8,9 @@
 import SwiftUI
 
 // MARK: - GameRouteDestination
-/// 게임·에디터 화면으로 가는 경로의 목적지 — 아이폰 홈(ContentView)·아이패드 셸(PadShell)·맥 셸(SidebarShell)이 함께 씀
+/// 게임·에디터 화면으로 가는 경로의 목적지 — 아이폰 셸(ContentView)·아이패드 셸(PadShell)·맥 셸(SidebarShell)이 함께 씀
 /// (예전엔 두 화면에 같은 연결 코드가 따로 있어서 한쪽만 고치면 어긋났음)
-/// 목록·보관함처럼 셸마다 모양이 다른 화면은 각 셸이 직접 처리하므로 여기서는 빈 화면
+/// default를 쓰지 않아서, 경로를 새로 만들면 여기서 컴파일 오류가 나 빠뜨릴 수 없음
 struct GameRouteDestination: View {
 
     let route: AppRoute
@@ -18,7 +18,7 @@ struct GameRouteDestination: View {
     /// 화면을 올린 내비게이션 스택 — 뒤로 가기와 다음 스테이지 이동에 사용
     @Binding var navPath: NavigationPath
 
-    /// 스테이지 클리어 뒤 "챕터 목록으로" 동작 — nil이면 StageView 기본 동작 (아이폰: 챕터 선택 화면으로)
+    /// 스테이지 클리어 뒤 "챕터 목록으로" 동작 — nil이면 한 화면 뒤로
     var onReturnToChapterList: (() -> Void)? = nil
 
     /// 게임 화면 자체 뒤로가기 버튼 사용 여부 — 맥은 툴바 버튼을 따로 두고,
@@ -63,11 +63,6 @@ struct GameRouteDestination: View {
                 #if os(macOS)
                 .navigationBarBackButtonHidden(true)
                 #endif
-
-        case .chapterSelect, .chapter, .customMaps, .library:
-            // 셸마다 모양이 다른 화면 — 각 셸이 직접 처리
-            // (default를 쓰지 않아서, 경로를 새로 만들면 여기서 컴파일 오류가 나 빠뜨릴 수 없음)
-            EmptyView()
         }
     }
 }

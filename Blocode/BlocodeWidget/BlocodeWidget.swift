@@ -143,19 +143,22 @@ struct BlocodeWidgetView: View {
                 title: snapshot.nextStageName ?? "챕터 둘러보기")
     }
 
+    /// 퍼즐이 잠겨 있을 때의 안내 — 오늘의·랜덤 퍼즐 공용
+    private static let dailyLockText = "챕터 \(WidgetSnapshot.dailyRequiredChapter) 완료 시"
+
     /// 오늘의 퍼즐 반 칸 — 잠김 / 완료 / 도전
     private var dailyCard: some View {
-        let status = !snapshot.dailyUnlocked ? "챕터 3 완료 시" : (dailyCleared ? "완료" : "도전")
+        let status = !snapshot.dailyUnlocked ? Self.dailyLockText : (dailyCleared ? "완료" : "도전")
         return halfCard(icon: snapshot.dailyUnlocked ? (dailyCleared ? "checkmark.seal.fill" : "sparkles") : "lock.fill",
                         iconColor: snapshot.dailyUnlocked ? Self.gold : .secondary,
                         status: status, title: "오늘의 퍼즐")
     }
 
-    /// 랜덤 퍼즐 반 칸 — 오늘의 퍼즐과 같이 챕터 3을 깨면 열림 (홈의 퍼즐 카드와 같은 아이콘)
+    /// 랜덤 퍼즐 반 칸 — 오늘의 퍼즐과 같은 챕터를 깨면 열림 (홈의 퍼즐 카드와 같은 아이콘)
     private var randomCard: some View {
         halfCard(icon: snapshot.dailyUnlocked ? "dice.fill" : "lock.fill",
                  iconColor: snapshot.dailyUnlocked ? Self.mint : .secondary,
-                 status: snapshot.dailyUnlocked ? "연습용" : "챕터 3 완료 시", title: "랜덤 퍼즐")
+                 status: snapshot.dailyUnlocked ? "연습용" : Self.dailyLockText, title: "랜덤 퍼즐")
     }
 
     /// 반 칸 카드 — 위: 아이콘 + 상태 글자 / 아래: 제목 (폭이 좁아 위아래로 쌓음)

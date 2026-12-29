@@ -20,9 +20,17 @@ extension ProgressService {
         ProgressService(isStoredInMemoryOnly: true, defaults: defaults)
     }
 
+    /// 읽기 전용 저장소를 모아 두는 폴더 — 테스트를 돌릴 때마다 지난번 것을 비움 (열려 있는 동안엔 지울 수 없어 쌓이기만 했음)
+    private static let readOnlyFolder: URL = {
+        let folder = FileManager.default.temporaryDirectory.appendingPathComponent("readonly-stores")
+        try? FileManager.default.removeItem(at: folder)
+        try? FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        return folder
+    }()
+
     /// 저장이 항상 실패하는 저장소 — 1-1을 별 1개로 깬 기록과 "남는 맵"이 든 파일을 읽기 전용으로 엶
     static func makeReadOnly(defaults: UserDefaults = isolatedDefaults()) throws -> ProgressService {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("readonly-\(UUID().uuidString).store")
+        let url = readOnlyFolder.appendingPathComponent("\(UUID().uuidString).store")
         let writable = ProgressService(configuration: ModelConfiguration(schema: AppDatabase.schema, url: url), defaults: isolatedDefaults())
         writable.recordClear(stageId: "ch1_stage1", stars: 1, blockCount: 9)
         writable.modelContainer.mainContext.insert(CustomMap(name: "남는 맵", mapJSON: Data(), paletteRaw: [], threeStar: 1, twoStar: 1))

@@ -259,12 +259,12 @@ struct SettingsView: View {
                 VStack(spacing: 0) {
                     ForEach(vm.chapters.enumerated(), id: \.element.id) { index, chapter in
                         settingsRow(
-                            title: "챕터 \(chapter.number) · \(chapter.title)",
+                            title: chapter.label,
                             subtitle: "1~\(chapter.number)챕터 전체 스테이지 3별 처리"
                         ) {
                             Button("해금") {
                                 vm.devUnlock(throughChapter: chapter.number)
-                                devUnlockedLabel = "챕터 \(chapter.number) · \(chapter.title)"
+                                devUnlockedLabel = chapter.label
                             }
                             .font(.system(size: 14, weight: .semibold))
                             .foregroundStyle(toggleTint)

@@ -72,6 +72,13 @@ struct WidgetSnapshotTests {
         #expect(value.dailyClearedDate == nil)
     }
 
+    @Test("위젯 고르는 화면의 예시와 잠금 안내가 실제 콘텐츠와 맞음")
+    func fixedNumbersMatchCatalog() {
+        #expect(WidgetSnapshot.placeholder.totalStars == ChapterCatalog.totalStars)
+        #expect(WidgetSnapshot.placeholder.chapterCount == ChapterCatalog.all.count)
+        #expect(UnlockableFeature.dailyPuzzle.requiredChapter == WidgetSnapshot.dailyRequiredChapter)
+    }
+
     @Test("요약은 JSON으로 저장·복원해도 같음")
     func roundTripsThroughJSON() throws {
         let data = try JSONEncoder().encode(WidgetSnapshot.placeholder)

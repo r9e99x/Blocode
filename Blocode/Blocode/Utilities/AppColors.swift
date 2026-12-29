@@ -105,7 +105,7 @@ extension Color {
     static let darkInk = Color(red: 42/255, green: 37/255, blue: 32/255)
     /// 3D 아래 뒷면 #beb59f (그림자 효과)
     static let bevelBottomBack = Color(red: 190/255, green: 181/255, blue: 159/255)
-    /// 강조 민트그린 #27b894 — 실행 버튼 / 클리어 강조
+    /// 강조 민트그린 #45b894 — 실행 버튼 / 클리어 강조
     static let accentMint = Color(red: 0.27, green: 0.72, blue: 0.58)
     /// 실행 버튼 비활성/실행 중 색 — 따뜻한 회색 (라이트/다크 동일 고정값, iOS 컨트롤 바·맥 상단바 공용)
     static let runButtonInactiveGray = Color(red: 0.72, green: 0.70, blue: 0.67)

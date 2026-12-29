@@ -126,10 +126,10 @@ struct ChapterSelectViewModelTests {
     }
 
     @Test("잠금 문구에 필요한 별 수가 들어감")
-    func lockMessage_mentionsRequiredStars() {
+    func lockHint_mentionsRequiredStars() {
         let vm = ChapterSelectViewModel(progress: .makeForTesting())
         let second = vm.chapters[1]
-        #expect(vm.lockMessage(for: second).contains("별 \(second.requiredStarsFromPrev)개"))
+        #expect(vm.lockHint(for: second).message.contains("별 \(second.requiredStarsFromPrev)개"))
     }
 }
 
@@ -191,11 +191,11 @@ struct ChapterViewModelTests {
     }
 
     @Test("잠금 문구 — 마지막 스테이지만 다른 안내")
-    func lockMessage_differsForFinalStage() throws {
+    func lockHint_differsForFinalStage() throws {
         let vm = ChapterViewModel(chapter: 1, progress: .makeForTesting())
         let last = try #require(vm.stages.last)
-        #expect(vm.lockMessage(for: vm.stages[1]).contains("이전 스테이지"))
-        #expect(vm.lockMessage(for: last).contains("앞 스테이지를 모두"))
+        #expect(vm.lockHint(for: vm.stages[1]).message.contains("이전 스테이지"))
+        #expect(vm.lockHint(for: last).message.contains("앞 스테이지를 모두"))
     }
 }
 

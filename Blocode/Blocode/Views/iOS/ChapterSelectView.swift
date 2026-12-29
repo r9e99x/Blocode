@@ -13,11 +13,9 @@ import SwiftUI
 /// 모든 챕터를 지그재그 맵 형태로 표시하는 화면
 struct ChapterSelectView: View {
 
-    @Binding var navPath: NavigationPath  // 뒤로가기 및 다음 화면 이동용
+    @Binding var navPath: NavigationPath  // 고른 스테이지를 올릴 스택
     /// 아래 시트로 열린 챕터 — 지도에서 장을 누르거나, 클리어 뒤 "챕터 목록으로"로 셸이 채움 (nil이면 시트 닫힘)
     @Binding var presentedChapter: Int?
-    /// 오른쪽 위 홈 버튼 — 탭 막대 셸(챕터 탭 첫 화면)에선 탭으로 이동하므로 숨김
-    var showsHomeButton = true
 
     /// 챕터 선택 화면 상태/로직 — 챕터 목록·잠금·별점 계산은 ViewModel이 담당 (MVVM)
     @State private var vm = ChapterSelectViewModel()
@@ -116,18 +114,6 @@ struct ChapterSelectView: View {
             .animation(.easeInOut(duration: 0.18), value: isCompact)
 
             Spacer()
-
-            // 홈 버튼 — NavigationStack에서 한 단계 뒤로
-            if showsHomeButton {
-                Button {
-                    SoundService.shared.play(.buttonTap)
-                    navPath.pop()
-                } label: {
-                    CardIconLabel(icon: "house", fontSize: 14, background: .cardBackground, shadowOpacity: 0.08, shadowY: 2)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("홈")
-            }
         }
         // 와이드 화면에선 헤더 콘텐츠도 맵과 같은 680pt로 제한해 정렬 유지 (아이폰 영향 없음)
         .frame(maxWidth: 680)

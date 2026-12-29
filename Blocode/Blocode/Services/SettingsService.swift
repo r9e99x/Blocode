@@ -15,7 +15,7 @@ import Observation
 final class SettingsService {
 
     // 앱 전역에서 단일 인스턴스로 사용
-    static let shared = SettingsService()
+    static let shared = SettingsService(defaults: UITestMode.defaults)
 
     /// 설정값 저장소 — 화면에 쓰이지 않으므로 관찰하지 않음
     @ObservationIgnored private let defaults: UserDefaults

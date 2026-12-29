@@ -644,6 +644,8 @@ final class GameViewModel {
         if isRunActive, board.enterPortal() != nil {
             render(.teleported)
             SoundService.shared.play(.portal)
+            // 사라졌다가 도착 칸에 나타날 때까지 대기 — 바로 다음 블럭을 실행하면 맵을 가로질러 미끄러져 보임
+            await waitForAnimation(0.25)
         }
         return true
     }

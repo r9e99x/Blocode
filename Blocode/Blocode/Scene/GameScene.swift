@@ -262,7 +262,7 @@ class GameScene: SKScene, GameBoardRendering {
                 let pos = Position(x: col, y: row)
 
                 // 문(게이트) 타일인지 확인 — grid 원본은 항상 벽(0)이고, 열렸으면 바닥처럼 통행 가능
-                // (mapData.switches가 nil인 기존 35개 스테이지는 isGateTile이 항상 false라 아래 로직 전부 무해)
+                // (스위치가 없는 스테이지는 isGateTile이 항상 false)
                 let isGateTile = mapData.switches?.contains(where: { $0.gateAt == pos }) ?? false
                 let isOpenGate = isGateTile && board.openedGates.contains(pos)
                 let isFloor = mapData.grid[row][col] == TileType.floor.rawValue || isOpenGate
@@ -328,9 +328,7 @@ class GameScene: SKScene, GameBoardRendering {
         mapLayer.addChild(character)
 
         // 캐릭터를 현재 위치에 배치 (애니메이션 없음)
-        placeCharacter(originX: originX, originY: originY,
-                       rows: rows, cellSize: cellSize,
-                       tileSize: tileSize, animated: false)
+        updateCharacterTransform(animated: false)
     }
 
     // MARK: - 노드 생성
@@ -367,48 +365,28 @@ class GameScene: SKScene, GameBoardRendering {
     }
 
     /// 3D 블럭 노드 생성 — 위 뒷면(밝게) + 앞면 + 아래 뒷면(어둡게)
-    /// topColor: 위 뒷면 직접 지정 (nil이면 color + white 오버레이로 자동 계산)
-    /// botColor: 아래 뒷면 직접 지정 (nil이면 color + black 오버레이로 자동 계산)
     private func make3DBlockNode(at position: CGPoint, size: CGFloat, radius: CGFloat,
                                   color: SKColor, topDepth: CGFloat, botDepth: CGFloat,
-                                  baseZ: CGFloat, topColor: SKColor? = nil, botColor: SKColor? = nil) -> SKNode {
+                                  baseZ: CGFloat, topColor: SKColor, botColor: SKColor) -> SKNode {
         // 컨테이너 노드로 묶어서 한 번에 이동/회전 가능하게 설정
         let container = SKNode()
         container.position = position
         container.zPosition = baseZ
 
-        // ① 위 뒷면 — topColor 직접 지정 or color + white 0.28 오버레이
+        // ① 위 뒷면
         let topBack = SKShapeNode(rectOf: CGSize(width: size, height: size), cornerRadius: radius)
         topBack.strokeColor = .clear
         topBack.position    = CGPoint(x: 0, y: topDepth)  // 앞면보다 위에 위치
         topBack.zPosition   = 0
-        if let topColor {
-            topBack.fillColor = topColor
-        } else {
-            topBack.fillColor = color
-            // 흰색 오버레이로 밝게 표현
-            let topOverlay = SKShapeNode(rectOf: CGSize(width: size, height: size), cornerRadius: radius)
-            topOverlay.fillColor   = SKColor(white: 1.0, alpha: 0.28)
-            topOverlay.strokeColor = .clear
-            topBack.addChild(topOverlay)
-        }
+        topBack.fillColor   = topColor
         container.addChild(topBack)
 
-        // ② 아래 뒷면 — botColor 직접 지정 or color + black 0.28 오버레이
+        // ② 아래 뒷면
         let botBack = SKShapeNode(rectOf: CGSize(width: size, height: size), cornerRadius: radius)
         botBack.strokeColor = .clear
         botBack.position    = CGPoint(x: 0, y: -(topDepth + botDepth))  // 앞면보다 아래에 위치
         botBack.zPosition   = 0
-        if let botColor {
-            botBack.fillColor = botColor
-        } else {
-            botBack.fillColor = color
-            // 검정 오버레이로 어둡게 표현 (그림자 효과)
-            let botOverlay = SKShapeNode(rectOf: CGSize(width: size, height: size), cornerRadius: radius)
-            botOverlay.fillColor   = SKColor(white: 0.0, alpha: 0.28)
-            botOverlay.strokeColor = .clear
-            botBack.addChild(botOverlay)
-        }
+        botBack.fillColor   = botColor
         container.addChild(botBack)
 
         // ③ 앞면 — color, y: -topDepth (위 뒷면이 앞면 위로 살짝 보이도록)
@@ -556,28 +534,18 @@ class GameScene: SKScene, GameBoardRendering {
 
     // MARK: - 캐릭터 이동
 
-    /// 현재 characterPosition과 characterDirection에 맞게 캐릭터 노드 위치/각도 업데이트
-    /// - Parameter animated: true이면 부드러운 이동 애니메이션 적용
-    private func updateCharacterTransform(animated: Bool) {
-        // 노드를 만들 때의 배치 기준 (크기가 바뀌는 중이면 묶음 배율이 화면 크기를 맞춰 줌)
-        guard let layout = builtLayout else { return }
-        let rows = mapData.height
-
-        placeCharacter(originX: layout.originX, originY: layout.originY,
-                       rows: rows, cellSize: layout.cellSize,
-                       tileSize: layout.tileSize, animated: animated)
+    /// 캐릭터가 지금 있는 칸의 씬 좌표
+    /// 노드를 만들 때의 배치 기준 (크기가 바뀌는 중이면 묶음 배율이 화면 크기를 맞춰 줌) — 아직 맵을 안 만들었으면 nil
+    private var characterPoint: CGPoint? {
+        guard let layout = builtLayout else { return nil }
+        return CGPoint(x: layout.originX + CGFloat(board.position.x) * layout.cellSize + layout.tileSize / 2,
+                       y: layout.originY + CGFloat(mapData.height - 1 - board.position.y) * layout.cellSize + layout.tileSize / 2)
     }
 
-    /// 캐릭터 노드를 현재 position과 direction에 맞게 배치
-    private func placeCharacter(originX: CGFloat, originY: CGFloat,
-                                 rows: Int, cellSize: CGFloat,
-                                 tileSize: CGFloat, animated: Bool) {
-        guard let character = characterNode else { return }
-
-        // 타일 좌표를 씬 좌표로 변환
-        let x = originX + CGFloat(board.position.x) * cellSize + tileSize / 2
-        let y = originY + CGFloat(rows - 1 - board.position.y) * cellSize + tileSize / 2
-        let targetPos   = CGPoint(x: x, y: y)
+    /// 캐릭터 노드를 지금 칸과 방향에 맞게 배치
+    /// - Parameter animated: true이면 부드러운 이동 애니메이션 적용
+    private func updateCharacterTransform(animated: Bool) {
+        guard let character = characterNode, let targetPos = characterPoint else { return }
         let targetAngle = rotationAngle(for: board.direction)
 
         if animated {
@@ -625,6 +593,9 @@ class GameScene: SKScene, GameBoardRendering {
             // 열린 문 칸만 벽→바닥으로 바꿔 그림 (예전엔 맵 전체를 다시 만들었음)
             refreshGates()
         case .reset:
+            // 순간이동 도중이면 멈춤 — 두면 되돌아가는 중에 포탈 도착 칸으로 튐
+            characterNode?.removeAction(forKey: Self.teleportKey)
+            characterNode?.alpha = 1
             // 기믹 상태가 있었으면 보석 재등장·문 닫힘을 그 칸만 복원하고, 캐릭터는 부드럽게 시작점으로
             if hadGimmickChanges {
                 refreshGates()
@@ -679,18 +650,16 @@ class GameScene: SKScene, GameBoardRendering {
         mapLayer.insertChild(new, at: index)
     }
 
-    /// 포탈 이동 — 캐릭터를 현재 칸으로 즉시 재배치 (짧은 페이드 효과로 순간이동 느낌)
+    /// 포탈 이동 — 들어간 칸에서 사라졌다가 도착 칸에서 나타남 (GameViewModel이 이 시간만큼 기다린 뒤 다음 블럭을 실행)
     private func teleportCharacter() {
-        guard let character = characterNode, let layout = builtLayout else { return }
-
-        let rows = mapData.height
-        let x = layout.originX + CGFloat(board.position.x) * layout.cellSize + layout.tileSize / 2
-        let y = layout.originY + CGFloat(rows - 1 - board.position.y) * layout.cellSize + layout.tileSize / 2
-
+        guard let character = characterNode, let point = characterPoint else { return }
         character.run(.sequence([
-            .fadeOut(withDuration: 0.12),
-            .move(to: CGPoint(x: x, y: y), duration: 0),
-            .fadeIn(withDuration: 0.12)
-        ]))
+            .fadeOut(withDuration: 0.12 / animationSpeed),
+            .move(to: point, duration: 0),
+            .fadeIn(withDuration: 0.12 / animationSpeed)
+        ]), withKey: Self.teleportKey)
     }
+
+    /// 순간이동 연출을 멈출 때 찾는 이름
+    private static let teleportKey = "teleport"
 }

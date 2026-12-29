@@ -108,13 +108,12 @@ final class ChapterViewModel {
         return "스테이지 \(stage.stageNumber) \(stage.name), \(state)"
     }
 
-    /// 잠긴 스테이지의 해금 조건 안내 문구
+    /// 잠긴 스테이지의 해금 조건 안내 문구와 강조할 챕터
     /// (종합=마지막 스테이지는 "앞 스테이지 전부 클리어", 그 외는 "직전 스테이지 클리어")
-    func lockMessage(for stage: Stage) -> String {
-        if stage.stageNumber == stages.count {
-            return "앞 스테이지를 모두 클리어하면\n도전할 수 있어요"
-        } else {
-            return "이전 스테이지를 먼저\n클리어하면 열려요"
-        }
+    func lockHint(for stage: Stage) -> (message: String, chapter: ChapterInfo?) {
+        let message = stage.stageNumber == stages.count
+            ? "앞 스테이지를 모두 클리어하면\n도전할 수 있어요"
+            : "이전 스테이지를 먼저\n클리어하면 열려요"
+        return (message, chapterInfo)
     }
 }

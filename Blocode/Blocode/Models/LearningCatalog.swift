@@ -8,7 +8,7 @@
 import Foundation
 
 // MARK: - LearningCatalog
-/// 학습 보관함의 모든 카드 — 블럭 개념 12장(이 파일), 초급 29장(+Beginner), 중급 23장(+Intermediate), 고급 23장(+Advanced)
+/// 학습 보관함의 모든 카드 — 블럭 개념(이 파일), 초급(+Beginner), 중급(+Intermediate), 고급(+Advanced)
 /// 카드를 늘릴 땐 그 단계 파일의 갈래(코딩·CS) 배열 끝에 이어 붙이면 됨 (id는 겹치면 안 됨 — 테스트가 확인)
 enum LearningCatalog {
 

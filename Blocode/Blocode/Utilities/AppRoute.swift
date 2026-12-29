@@ -9,23 +9,14 @@ import SwiftUI  // NavigationPath 도우미 때문에 필요 (경로 열거형 �
 
 // MARK: - AppRoute
 /// NavigationStack의 경로를 타입 안전하게 표현하는 열거형
-/// ContentView의 NavigationStack에 등록하고, 하위 뷰에서 append/removeLast로 이동 제어
+/// 세 셸(ContentView·PadShell·SidebarShell)의 스택에 등록하고, 목적지 화면은 GameRouteDestination이 만듦
+/// (챕터 지도·내 맵·개념 카드는 탭과 사이드바로 옮겨 다녀서 경로가 없음)
 enum AppRoute: Hashable {
-    /// 챕터 선택 화면 (모든 챕터 목록 표시)
-    case chapterSelect
-
-    /// 특정 챕터의 스테이지 목록 화면
-    /// - Parameter: 챕터 번호 (Int)
-    case chapter(Int)
-
     /// 게임 스테이지 화면 (챕터 번호와 스테이지 번호로 식별)
     /// - Parameters:
     ///   - chapter: 챕터 번호
     ///   - number: 스테이지 번호
     case stage(chapter: Int, number: Int)
-
-    /// 내 맵 목록 화면 (사용자가 만든 맵)
-    case customMaps
 
     /// 내 맵 플레이 화면 — 저장된 맵의 번호
     case customMapPlay(UUID)
@@ -38,9 +29,6 @@ enum AppRoute: Hashable {
 
     /// 랜덤 퍼즐 — 씨앗으로 식별
     case randomPuzzle(UInt64)
-
-    /// 학습 보관함 (개념 카드 모음)
-    case library
 
     /// 새 랜덤 퍼즐 경로 — 부를 때마다 다른 씨앗 (홈 카드와 클리어 화면 "한 판 더"가 함께 씀)
     static func newRandomPuzzle() -> AppRoute {

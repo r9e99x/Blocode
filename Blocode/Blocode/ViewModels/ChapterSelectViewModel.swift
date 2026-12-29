@@ -56,9 +56,9 @@ final class ChapterSelectViewModel {
         return max(1, min(3, Int(Double(earned) / Double(maxStars) * 3 + 0.5)))
     }
 
-    /// 잠긴 챕터의 해금 조건 안내 문구 (B안: 별 합 AND 종합 클리어)
-    func lockMessage(for chapter: ChapterInfo) -> String {
-        "이전 챕터에서 별 \(chapter.requiredStarsFromPrev)개를 모으고\n종합 스테이지를 클리어하면 열려요"
+    /// 잠긴 챕터의 해금 조건 안내 문구 (B안: 별 합 AND 종합 클리어)와 강조할 챕터
+    func lockHint(for chapter: ChapterInfo) -> (message: String, chapter: ChapterInfo?) {
+        ("이전 챕터에서 별 \(chapter.requiredStarsFromPrev)개를 모으고\n종합 스테이지를 클리어하면 열려요", chapter)
     }
 
     /// VoiceOver가 읽는 챕터 이름 — "챕터 1 기본기, 스테이지 6개 중 6개 완료" / "챕터 5 …, 잠김" (챕터 카드·칩·사이드바 공용)

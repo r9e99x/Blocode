@@ -37,7 +37,6 @@ enum CodeRenderer {
     /// 렌더링 결과 — 보조 함수 정의들과 본문을 합친 전체 프로그램 텍스트
     static func render(_ blocks: [Block], language: CodeLanguage) -> String {
         var helpers: [String] = []      // 위에 정의할 보조 함수(함수 블럭) 코드
-        var counter = 0                 // 보조 함수 이름 번호 — 등장 순서대로 1부터
 
         // 본문 들여쓰기 단계 — Python·Swift는 맨 위 줄에서 바로 시작, C·C++은 main 안, Java는 클래스 > main 안
         let bodyDepth = switch language {
@@ -46,7 +45,7 @@ enum CodeRenderer {
         case .java:           2
         }
         let body = renderList(blocks, language: language, depth: bodyDepth, loopDepth: 0,
-                              helpers: &helpers, counter: &counter)
+                              helpers: &helpers)
         let lines = body.isEmpty ? [String(repeating: "    ", count: bodyDepth) + pass(language)] : body
         let text = lines.joined(separator: "\n")
         let helperText = helpers.joined(separator: "\n\n")
@@ -71,7 +70,7 @@ enum CodeRenderer {
 
     /// 블럭 목록 → 들여쓴 줄들 (depth는 들여쓰기 단계, loopDepth는 지금까지 겹친 반복 수)
     private static func renderList(_ blocks: [Block], language: CodeLanguage, depth: Int, loopDepth: Int,
-                                   helpers: inout [String], counter: inout Int) -> [String] {
+                                   helpers: inout [String]) -> [String] {
         var lines: [String] = []
         let pad = String(repeating: "    ", count: depth)
 
@@ -80,28 +79,25 @@ enum CodeRenderer {
             case .repeatBlock:
                 let variable = loopVariable(loopDepth)
                 let inner = renderList(block.children ?? [], language: language, depth: depth + 1,
-                                       loopDepth: loopDepth + 1, helpers: &helpers, counter: &counter)
+                                       loopDepth: loopDepth + 1, helpers: &helpers)
                 lines.append(pad + loopHeader(count: block.repeatCount ?? 2, variable: variable, language: language))
                 lines.append(contentsOf: inner.isEmpty ? [pad + "    " + pass(language)] : inner)
                 if let closing = closingBrace(language) { lines.append(pad + closing) }
 
             case .ifBlock:
                 let inner = renderList(block.children ?? [], language: language, depth: depth + 1,
-                                       loopDepth: loopDepth, helpers: &helpers, counter: &counter)
+                                       loopDepth: loopDepth, helpers: &helpers)
                 lines.append(pad + ifHeader(block.ifCondition ?? .pathBlocked, language: language))
                 lines.append(contentsOf: inner.isEmpty ? [pad + "    " + pass(language)] : inner)
                 if let closing = closingBrace(language) { lines.append(pad + closing) }
 
             case .functionBlock:
-                counter += 1
-                let name = "step\(counter)"
                 // 함수 안쪽은 새 함수 본문이라 반복 변수도 처음부터 다시 센다 (Java는 클래스 안이라 한 단계 더 안쪽)
                 let inner = renderList(block.children ?? [], language: language, depth: language == .java ? 2 : 1,
-                                       loopDepth: 0, helpers: &helpers, counter: &counter)
-                helpers.append(function(named: name, body: inner, language: language))
+                                       loopDepth: 0, helpers: &helpers)
+                helpers.append(function(named: functionName, body: inner, language: language))
 
             case .callFunction:
-                // 함수는 코드에 하나만 둘 수 있어 언제나 첫 번째 함수 이름을 부름
                 lines.append(pad + call(functionName, language: language))
 
             default:
@@ -173,8 +169,7 @@ enum CodeRenderer {
     /// 호출 한 줄 — 세미콜론은 Python·Swift만 없음
     private static func call(_ name: String, language: CodeLanguage) -> String {
         let hasSemicolon = !(language == .python || language == .swift)
-        let text = name.hasSuffix(")") ? name : name + "()"
-        return text + (hasSemicolon ? ";" : "")
+        return name + "()" + (hasSemicolon ? ";" : "")
     }
 
     /// 반복 변수 이름 — 겹칠 때마다 i, j, k, l...

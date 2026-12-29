@@ -8,8 +8,9 @@
 import Foundation
 
 // MARK: - Achievement
-/// 업적 배지 15개 — 이름·조건 설명·아이콘·목표 수
-/// 얻었는지는 진행 기록을 모은 수치(AchievementStats)로 판정하고, 한 번 얻으면 ProgressService가 저장해 둠
+/// 업적 배지 — 이름·조건 설명·아이콘·목표 수
+/// 얻었는지는 진행 기록을 모은 수치(AchievementStats)로 판정하고, 한 번 얻으면 AchievementStore가 저장해 둠
+/// 케이스 이름이 저장되는 값이라 바꾸면 안 됨 — 챕터를 늘려 전체 수가 달라져도 chapters15·stars312는 그대로 둘 것
 /// (그래서 연속 일수가 끊겨도 이미 얻은 연속 배지는 사라지지 않음)
 nonisolated enum Achievement: String, CaseIterable, Identifiable, Codable {
     case firstClear
@@ -32,7 +33,7 @@ nonisolated enum Achievement: String, CaseIterable, Identifiable, Codable {
         case .chapters15: "모든 챕터"
         case .stars50: "별 50개"
         case .stars150: "별 150개"
-        case .stars312: "별 312개"
+        case .stars312: "별 \(ChapterCatalog.totalStars)개"
         case .streak3: "사흘 연속"
         case .streak7: "일주일 연속"
         case .streak30: "한 달 연속"
@@ -50,10 +51,10 @@ nonisolated enum Achievement: String, CaseIterable, Identifiable, Codable {
         case .firstClear: "스테이지를 처음으로 클리어해요"
         case .chapters1: "챕터 하나의 모든 스테이지를 클리어해요"
         case .chapters5: "챕터 다섯 개를 모두 클리어해요"
-        case .chapters15: "15개 챕터를 모두 클리어해요"
+        case .chapters15: "\(ChapterCatalog.all.count)개 챕터를 모두 클리어해요"
         case .stars50: "별을 50개 모아요"
         case .stars150: "별을 150개 모아요"
-        case .stars312: "별을 312개 모아요"
+        case .stars312: "별을 \(ChapterCatalog.totalStars)개 모아요"
         case .streak3: "3일 연속으로 스테이지를 클리어해요"
         case .streak7: "7일 연속으로 스테이지를 클리어해요"
         case .streak30: "30일 연속으로 스테이지를 클리어해요"
@@ -112,16 +113,16 @@ nonisolated enum Achievement: String, CaseIterable, Identifiable, Codable {
 nonisolated struct AchievementStats {
     var clearedStages = 0              // 깬 챕터 스테이지 수
     var completedChapters = 0          // 모두 깬 챕터 수
-    var chapterCount = 15
+    var chapterCount = ChapterCatalog.all.count
     var earnedStars = 0
-    var totalStars = 312
+    var totalStars = ChapterCatalog.totalStars
     var streak = 0                     // 지금 연속 일수
     var functionChapterThreeStars = 0  // 4장에서 별 3개 받은 스테이지 수
     var functionChapterStageCount = 7
     var dailyClears = 0                // 푼 오늘의 퍼즐 수 (날짜별)
     var customMaps = 0                 // 만든 나만의 맵 수
     var threeStarStages = 0            // 별 3개 받은 챕터 스테이지 수
-    var stageCount = 104
+    var stageCount = ChapterCatalog.all.reduce(0) { $0 + $1.stageCount }
 }
 
 // MARK: - AchievementStatus

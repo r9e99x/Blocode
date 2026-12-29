@@ -5,7 +5,7 @@
 //  Created by 조준희 on 11/24/26.
 //
 
-// 아이패드 전용 챕터 화면 — 맥은 ChapterBrowsePane(3칸), 아이폰은 ChapterView를 그대로 씀
+// 아이패드 전용 챕터 화면 — 맥은 ChapterBrowsePane(3칸), 아이폰은 PhoneChapterSheet(아래 시트)
 #if os(iOS)
 import SwiftUI
 
@@ -123,10 +123,7 @@ struct PadChapterView: View {
         let isCurrent = chapter.number == chapterNumber
         return Button {
             guard unlocked else {
-                SoundService.shared.play(.lockButton)
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    lockInfo = LockInfo(message: chapterSelectVM.lockMessage(for: chapter), accentColor: chapter.color)
-                }
+                $lockInfo.present(chapterSelectVM.lockHint(for: chapter))
                 return
             }
             guard !isCurrent else { return }
@@ -216,10 +213,7 @@ struct PadChapterView: View {
         let isSelected = stage.stageNumber == selectedStage
         return PressableButton {
             if locked {
-                SoundService.shared.play(.lockButton)
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    lockInfo = LockInfo(message: vm.lockMessage(for: stage), accentColor: chapterColor)
-                }
+                $lockInfo.present(vm.lockHint(for: stage))
             } else {
                 SoundService.shared.play(.buttonTap)
                 selectedStage = stage.stageNumber

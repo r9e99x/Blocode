@@ -3,7 +3,7 @@
 //  BlocodeTests
 //
 //  GameViewModel의 실행 엔진(이동/회전/반복/조건문/함수/기믹)을 작은 커스텀 맵으로 직접 검증.
-//  실제 69개 스테이지 JSON은 StageDataIntegrityTests에서 구조적으로 검증하고,
+//  실제 스테이지 JSON은 StageDataIntegrityTests에서 구조적으로 검증하고,
 //  여기서는 화면 없이 엔진 로직 자체가 정확한지에 집중한다.
 //
 //  클리어 기록은 메모리 저장소에만 남으므로 실제 진행도와 연속 일수에 영향이 없다.

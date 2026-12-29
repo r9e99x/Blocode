@@ -19,7 +19,7 @@ struct DailyPuzzleInfo: Equatable {
 }
 
 // MARK: - HomeViewModel
-/// 홈 화면(ContentView)의 상태/로직을 담당하는 ViewModel
+/// 홈 화면(아이폰·아이패드·맥)의 상태/로직을 담당하는 ViewModel
 /// 진행도(ProgressService)를 읽어 통계·다음 스테이지·동적 문구를 가공한다.
 ///
 /// 계산 속성이 ProgressService·NotificationRouter(둘 다 @Observable)를 읽으므로,
@@ -114,7 +114,6 @@ final class HomeViewModel {
         return .dailyPuzzle(dailyPuzzle.key)
     }
 
-    /// "11월 12일 목요일" 모양의 날짜 글자 변환기 — 만드는 비용이 커서 한 번만 만들어 재사용
     /// 홈 카드 날짜 글자 형식 — 예: "11월 12일 목요일" (한국어, 주입된 달력·시간대 기준)
     /// 예전엔 공유 DateFormatter의 달력을 매번 바꿔 끼웠는데, 값 타입인 FormatStyle은 공유 상태가 없음
     /// (Date.FormatStyle의 한국어 기본 형식은 "11. 12. 목요일"이라 글자 틀을 직접 지정)
@@ -143,7 +142,10 @@ final class HomeViewModel {
         progress.nextStage()  // 챕터 잠금까지 반영 (ChapterCatalog 기준)
     }
 
-    /// 이어서 할 스테이지의 내용 — 아이패드 홈 "다음 스테이지" 카드(이름·미리보기 맵)에 사용, 모두 완료면 nil
+    /// 이어서 할 스테이지 카드 위쪽의 작은 글자 (세 홈 공용)
+    var nextStageCaption: String { isFirstTime ? "FIRST STAGE" : "NEXT STAGE" }
+
+    /// 이어서 할 스테이지의 내용 — 홈 "다음 스테이지" 카드(이름·미리보기 맵)에 사용, 모두 완료면 nil
     /// (StageLoader가 불러온 스테이지를 기억해 두므로 다시 그릴 때마다 파일을 읽지 않음)
     var nextStageDetail: Stage? {
         guard let next = nextStage else { return nil }

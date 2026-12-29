@@ -5,7 +5,7 @@
 //  Created by 조준희 on 11/24/26.
 //
 
-// 맥 전용 홈 — 한 화면에 다 보이는 대시보드 (아이폰은 ContentView, 아이패드는 PadHomeView)
+// 맥 전용 홈 — 한 화면에 다 보이는 대시보드 (아이폰은 PhoneHomeView, 아이패드는 PadHomeView)
 // 버튼·카드·색은 아이폰·아이패드와 같은 공용 부품을 그대로 씀 — 배치만 맥에 맞춤
 #if os(macOS)
 import SwiftUI
@@ -70,7 +70,7 @@ struct MacHomeView: View {
                     VStack(alignment: .leading, spacing: 14) {
                         stageInfo(stage)
                         Spacer(minLength: 0)
-                        continueButtons
+                        continueButtons(stage)
                     }
                 }
             } else {
@@ -96,9 +96,9 @@ struct MacHomeView: View {
                 }
                 .frame(width: 36, height: 36)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(vm.isFirstTime ? "FIRST STAGE" : "NEXT STAGE")
+                    Text(vm.nextStageCaption)
                         .font(.system(size: 10, weight: .semibold)).foregroundStyle(.secondary).tracking(1.2)
-                    Text("챕터 \(stage.chapter) · \(chapter?.title ?? "")")
+                    Text(chapter?.label ?? "")
                         .font(.system(size: 12, weight: .medium)).foregroundStyle(.secondary)
                 }
             }
@@ -115,14 +115,10 @@ struct MacHomeView: View {
     }
 
     /// 이어서 하기 + 챕터 둘러보기 (아이폰·아이패드 홈과 같은 3D 버튼)
-    private var continueButtons: some View {
+    private func continueButtons(_ stage: Stage) -> some View {
         VStack(spacing: 10) {
-            HomeContinueButton(next: vm.nextStage, isFirstTime: vm.isFirstTime) {
-                if let next = vm.nextStage {
-                    onOpen(.stage(chapter: next.chapter, number: next.stage))
-                } else {
-                    onShowChapter(nil)
-                }
+            HomeContinueButton(stage: stage, isFirstTime: vm.isFirstTime) {
+                onOpen(.stage(chapter: stage.chapter, number: stage.stageNumber))
             }
             HomeBrowseButton { onShowChapter(nil) }
         }
@@ -206,10 +202,7 @@ struct MacHomeView: View {
                 SoundService.shared.play(.buttonTap)
                 onShowChapter(chapter.number)
             } else {
-                SoundService.shared.play(.lockButton)
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    lockInfo = LockInfo(message: chapterSelectVM.lockMessage(for: chapter), accentColor: chapter.color)
-                }
+                $lockInfo.present(chapterSelectVM.lockHint(for: chapter))
             }
         } label: {
             VStack(alignment: .leading, spacing: 10) {
