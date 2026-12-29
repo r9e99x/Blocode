@@ -30,6 +30,24 @@ var isPadIdiom: Bool {
     #endif
 }
 
+// MARK: - 떠 있는 화면 닫기
+/// 떠 있는 시트·전체 화면·알림창을 모두 닫음 — 알림이나 위젯으로 이동할 때 새 화면이 그 뒤에 가려지지 않게
+/// 시트를 여는 상태값은 화면마다 따로 있어서, 하나씩 닫는 대신 창의 맨 아래 화면에서 한 번에 닫음 (SwiftUI가 각 상태값도 닫힘으로 맞춰 줌)
+/// 다 닫힌 뒤에 끝남 — 닫으면서 탭과 스택까지 바꾸면 새 화면이 하얗게 비어 버려서(iOS 26), 옮기는 쪽이 기다렸다가 옮김
+func dismissPresentedScreens() async {
+    #if os(iOS)
+    for case let scene as UIWindowScene in UIApplication.shared.connectedScenes {
+        for window in scene.windows {
+            // 떠 있는 게 없을 때 부르면 완료 신호가 오지 않을 수 있어 먼저 확인
+            guard let root = window.rootViewController, root.presentedViewController != nil else { continue }
+            await withCheckedContinuation { closed in
+                root.dismiss(animated: false) { closed.resume() }
+            }
+        }
+    }
+    #endif
+}
+
 // MARK: - 플랫폼 호환 View 헬퍼
 // iOS 전용 API를 macOS에서도 컴파일되도록 감싸는 얇은 래퍼 모음
 // (iOS 동작은 기존과 동일하게 유지하고, macOS에서는 대체 동작 또는 no-op 적용)

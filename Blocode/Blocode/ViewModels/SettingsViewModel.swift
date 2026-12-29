@@ -91,11 +91,16 @@ final class SettingsViewModel {
         }
     }
 
+    /// 진행 중인 알림 켜기 — 끝나기 전에 끄면 취소 (안 그러면 끈 뒤에 켜기가 끝나 켜진 상태로 남음)
+    @ObservationIgnored private var enableTask: Task<Void, Never>?
+
     /// 알림 켜기/끄기 — 켤 때 권한을 묻고, 거부되면 꺼진 채로 두고 안내 상태를 켬
     func setReminderEnabled(_ enabled: Bool) {
+        enableTask?.cancel()
         if enabled {
-            Task {
+            enableTask = Task {
                 let permission = await reminder.enable()
+                guard !Task.isCancelled else { return }
                 // 알림 켜짐 여부는 설정 저장소가 바꾸고, 거부 안내는 이 값이 바꿔서 둘 다 자동으로 화면에 반영됨
                 reminderDenied = (permission != .authorized)
             }

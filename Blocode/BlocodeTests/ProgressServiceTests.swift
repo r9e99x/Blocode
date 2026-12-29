@@ -275,7 +275,7 @@ struct ProgressServiceTests {
         #expect(progress.streak == 4)
         // 백그라운드에 있는 동안 하루가 더 지난 것과 같은 상태
         defaults.set(startOfDay(daysAgo: 2), forKey: lastClearDateKey)
-        progress.refreshStreak()
+        progress.refreshToday()
         #expect(progress.streak == 0)
     }
 

@@ -24,13 +24,21 @@ final class FakeNotificationCenter: NotificationScheduling {
     private(set) var pending: [String: (body: String, date: Date)] = [:]
     private(set) var cancelCount = 0
     private(set) var requestCount = 0
+    /// 권한을 확인하는 동안 끼어드는 일 — "기다리는 사이 사용자가 끔"을 재현, 한 번만 실행
+    var duringPermission: (() async -> Void)?
 
     init(permission: NotificationPermission = .authorized, grantsRequest: Bool = true) {
         permissionState = permission
         self.grantsRequest = grantsRequest
     }
 
-    func permission() async -> NotificationPermission { permissionState }
+    func permission() async -> NotificationPermission {
+        if let action = duringPermission {
+            duringPermission = nil
+            await action()
+        }
+        return permissionState
+    }
 
     func requestPermission() async -> Bool {
         requestCount += 1
@@ -215,7 +223,35 @@ struct ReminderServiceTests {
         #expect(hour == 8)
     }
 
+    @Test("다시 예약하는 도중에 끄면 예약이 남지 않음")
+    func disabledDuringRefreshSchedulesNothing() async {
+        let f = makeFixture(enabled: true)
+        f.center.duringPermission = {
+            f.settings.reminderEnabled = false
+            await f.service.refresh()
+        }
+        await f.service.refresh()
+        #expect(f.center.pending.isEmpty)
+    }
+
     // MARK: - 켜기
+
+    @Test("켜자마자 끄면 꺼진 채로 남음")
+    func disablingWhileEnabling() async {
+        let f = makeFixture(enabled: false)
+        let vm = SettingsViewModel(settings: f.settings, progress: f.progress, reminder: f.service)
+        var turnedOff = false
+        f.center.duringPermission = {
+            vm.setReminderEnabled(false)
+            turnedOff = true
+        }
+        vm.setReminderEnabled(true)
+        while !turnedOff { await Task.yield() }
+        for _ in 0..<50 { await Task.yield() }  // 켜기 작업의 나머지가 끝나게 함
+        #expect(!vm.reminderEnabled)
+        #expect(!vm.reminderDenied)
+        #expect(f.center.pending.isEmpty)
+    }
 
     @Test("처음 켜면 권한을 묻고 허용되면 켜져서 예약됨")
     func enableAsksPermission() async {

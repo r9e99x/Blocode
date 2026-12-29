@@ -130,7 +130,21 @@ final class GameViewModel {
     /// 걸린 시간 측정 시작 시각 — VM 생성(스테이지 화면 진입) 시 기록, retry()/fullReset()에서 다시 기록
     /// (생각하는 시간까지 포함해야 "걸린 시간"이라는 이름과 맞음 — 실행 시간만 재던 기존 방식 수정)
     /// ContinuousClock: 기기 시계를 바꾸거나 시간대가 바뀌어도 흐른 시간만 정확히 셈 (Date는 벽시계라 영향을 받음)
-    @ObservationIgnored private var startTime = ContinuousClock.now
+    @ObservationIgnored private var startTime: ContinuousClock.Instant
+    /// 앱을 내린 시각 — 다시 올라오면 그동안을 걸린 시간에서 뺌 (화면에 떠 있으면 nil)
+    @ObservationIgnored private var pausedAt: ContinuousClock.Instant?
+    /// 지금 시각 — 테스트는 직접 움직이는 시계를 주입
+    @ObservationIgnored private let now: () -> ContinuousClock.Instant
+
+    /// 앱을 내리거나 다시 올렸을 때 — 내려 둔 동안은 걸린 시간에 넣지 않음
+    func setTimerPaused(_ paused: Bool) {
+        if paused {
+            pausedAt = pausedAt ?? now()
+        } else if let pausedAt {
+            startTime += now() - pausedAt
+            self.pausedAt = nil
+        }
+    }
 
     // MARK: - 초기화
 
@@ -141,7 +155,10 @@ final class GameViewModel {
          progress: ProgressService? = nil,
          executionSpeed: (() -> Double)? = nil,
          sleep: @escaping (Double) async -> Void = GameViewModel.realSleep,
-         customMapCount: (() -> Int)? = nil) {
+         customMapCount: (() -> Int)? = nil,
+         now: @escaping () -> ContinuousClock.Instant = { .now }) {
+        self.now = now
+        self.startTime = now()
         self.customMapCount = customMapCount ?? { CustomMapService.shared.maps.count }
         self.stage = stage
         self.board = GameBoard(map: stage.mapData)
@@ -180,6 +197,8 @@ final class GameViewModel {
     /// 챕터/스테이지 번호로 ViewModel 초기화 (프로덕션)
     /// 데이터 소스(StageLoader) 접근은 View가 아닌 ViewModel의 책임
     init(chapter: Int, stageNumber: Int) {
+        self.now = { .now }
+        self.startTime = .now
         self.customMapCount = { CustomMapService.shared.maps.count }
         self.progress = .shared
         self.executionSpeedProvider = { SettingsService.shared.executionSpeed }
@@ -456,7 +475,7 @@ final class GameViewModel {
         reset()
         codeBlocks = []    // 블럭 목록 초기화
         attemptCount = 0   // 도전 횟수 초기화
-        startTime = .now   // 걸린 시간도 처음부터 다시 측정
+        startTime = now()  // 걸린 시간도 처음부터 다시 측정
     }
 
     /// 클리어 화면 "다시 도전" — 블럭은 유지한 채 캐릭터·도전 횟수·걸린 시간만 새 판으로 초기화
@@ -464,7 +483,7 @@ final class GameViewModel {
     func retry() {
         reset()
         attemptCount = 0
-        startTime = .now
+        startTime = now()
     }
 
     // MARK: - 블럭 실행 로직
@@ -663,7 +682,7 @@ final class GameViewModel {
     /// 클리어 성공 처리 — 별점 계산 후 ProgressService에 기록 저장 (메인 액터라 동기 처리)
     private func handleSuccess() {
         // 걸린 시간 확정 — 스테이지 진입(또는 재도전)부터 지금까지
-        elapsedTime = (ContinuousClock.now - startTime) / .seconds(1)  // Duration ÷ 1초 = 초 단위 Double
+        elapsedTime = (now() - startTime) / .seconds(1)  // Duration ÷ 1초 = 초 단위 Double
         // 사용한 블럭 수 기준으로 별점 계산
         var stars = stage.starThresholds.stars(for: totalBlockCount)
         // 보석이 있는 스테이지인데 전부 수집하지 못했으면 별 3개는 주지 않음 (최대 2개)

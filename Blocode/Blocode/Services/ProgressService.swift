@@ -67,6 +67,9 @@ final class ProgressService {
     // (관계형 데이터가 아니고 작아서, 작은 설정성 값은 UserDefaults가 적합)
     private(set) var streak: Int = 0
 
+    /// 오늘(하루의 시작) — 날짜가 바뀌면 refreshToday()가 고쳐서, 이 값을 읽는 홈 화면이 새 날짜로 다시 그려짐
+    private(set) var today = Calendar.current.startOfDay(for: .now)
+
     // UserDefaults 저장 키 (streak 전용)
     private let streakKey        = "blocode_streak"
     private let lastClearDateKey = "blocode_last_clear_date"
@@ -95,7 +98,7 @@ final class ProgressService {
 
         // SwiftData → 메모리 미러 채우기
         reloadMirror()
-        refreshStreak()
+        refreshToday()
     }
 
     /// 컨테이너 만들기 — 저장소를 열지 못하면(파일 손상 등) 앱을 끄지 않고 메모리 저장소로 대신함
@@ -117,10 +120,11 @@ final class ProgressService {
         }
     }
 
-    /// 화면에 보일 연속 일수를 오늘 날짜 기준으로 다시 계산 — 앱을 켤 때와 다시 화면에 올라올 때 부름
+    /// 오늘 날짜와 화면에 보일 연속 일수를 다시 계산 — 앱을 켤 때, 다시 화면에 올라올 때, 켜 둔 채 자정을 넘겼을 때 부름
     /// (앱을 끄지 않고 이틀 넘게 백그라운드에 두면 켤 때 계산한 값이 남아 끊긴 기록이 그대로 보였음)
     /// 끊긴 기록은 다음 클리어 전까지 0으로 표시 — 저장값은 클리어 때만 갱신
-    func refreshStreak() {
+    func refreshToday(now: Date = .now) {
+        today = Calendar.current.startOfDay(for: now)
         streak = isStreakBroken ? 0 : defaults.integer(forKey: streakKey)
     }
 
@@ -133,7 +137,6 @@ final class ProgressService {
     private var isStreakBroken: Bool {
         guard let lastDate = defaults.object(forKey: lastClearDateKey) as? Date else { return false }
         let last = Calendar.current.startOfDay(for: lastDate)
-        let today = Calendar.current.startOfDay(for: Date())
         return (Calendar.current.dateComponents([.day], from: last, to: today).day ?? 0) >= 2
     }
 

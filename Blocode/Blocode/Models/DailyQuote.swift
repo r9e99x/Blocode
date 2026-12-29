@@ -54,6 +54,7 @@ struct DailyQuote: Equatable {
     /// 그날의 문구 — 날짜(연·월·일)가 같으면 같은 문구
     static func quote(for date: Date, calendar: Calendar = .current) -> DailyQuote {
         // 기준일(2026-01-01)부터 센 날짜 번호 — 하루의 시각과 상관없이 같고, 연도가 바뀌어도 하루에 하나씩 이어서 넘어감
+        let calendar = calendar.gregorian  // 불교력·일본력 기기에서도 같은 기준일
         let reference = calendar.date(from: DateComponents(year: 2026, month: 1, day: 1)) ?? date
         let days = calendar.dateComponents([.day], from: reference, to: calendar.startOfDay(for: date)).day ?? 0
         return all[((days % all.count) + all.count) % all.count]  // 기준일 이전 날짜도 안전하게

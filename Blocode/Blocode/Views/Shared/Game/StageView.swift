@@ -51,6 +51,7 @@ struct StageView: View {
     @State private var navigationBarHeight: CGFloat = 0
 
     @Environment(\.colorScheme) private var colorScheme  // 다크/라이트 모드 감지
+    @Environment(\.scenePhase) private var scenePhase    // 앱을 내려 둔 동안 걸린 시간을 멈춤
 
     /// 처음 만나는 블럭 설명 — 한 번에 하나씩 차례로 띄움 (순서와 수집 기록은 ViewModel이 담당)
     @State private var intro = BlockIntroViewModel()
@@ -92,6 +93,8 @@ struct StageView: View {
             stageLoadFailedView
         } else {
             loadedBody
+                // 앱을 내려 둔 시간은 걸린 시간에서 뺌 (loadedBody 안의 긴 수식어 묶음에 더 붙이면 컴파일러가 타입을 못 풂)
+                .onChange(of: scenePhase) { _, phase in viewModel.setTimerPaused(phase == .background) }
         }
     }
 

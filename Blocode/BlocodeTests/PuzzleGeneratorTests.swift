@@ -252,6 +252,43 @@ struct PuzzleGeneratorTests {
     }
 }
 
+// MARK: - 기기 달력과 날짜 변화
+
+@Suite("오늘의 퍼즐과 날짜")
+struct DailyDateTests {
+
+    private func calendar(_ identifier: Calendar.Identifier) -> Calendar {
+        var calendar = Calendar(identifier: identifier)
+        calendar.timeZone = TimeZone(identifier: "Asia/Seoul")!
+        return calendar
+    }
+
+    @Test("기기 달력이 불교력·일본력·이슬람력이어도 같은 퍼즐과 문구",
+          arguments: [Calendar.Identifier.buddhist, .japanese, .islamicUmmAlQura])
+    func sameOnEveryDeviceCalendar(_ identifier: Calendar.Identifier) {
+        let gregorian = calendar(.gregorian)
+        let device = calendar(identifier)
+        let noon = gregorian.date(from: DateComponents(year: 2026, month: 11, day: 12, hour: 12))!
+        #expect(PuzzleGenerator.dailyKey(for: noon, calendar: device) == 20261112)
+        #expect(PuzzleGenerator.dailyStage(forKey: 20261112, calendar: device)?.id == "daily_20261112")
+        #expect(DailyQuote.quote(for: noon, calendar: device) == DailyQuote.quote(for: noon, calendar: gregorian))
+        let home = HomeViewModel(progress: .makeForTesting(), now: { noon }, calendar: device)
+        #expect(home.dailyPuzzle.dateText == "11월 12일 목요일")
+    }
+
+    @Test("켜 둔 채 자정을 넘기면 홈에 신호가 가고 새 퍼즐로 바뀜")
+    func refreshesAfterMidnight() {
+        let progress = ProgressService.makeForTesting()
+        var now = Date.now
+        let home = HomeViewModel(progress: progress, now: { now })
+        let before = home.dailyPuzzle.key
+        let tomorrow = Calendar.current.date(byAdding: .day, value: 1, to: now)!
+        now = tomorrow
+        #expect(observationFires(reading: { _ = home.dailyPuzzle }, when: { progress.refreshToday(now: tomorrow) }))
+        #expect(home.dailyPuzzle.key != before)
+    }
+}
+
 // MARK: - 오늘의 한 줄
 
 @Suite("오늘의 한 줄")

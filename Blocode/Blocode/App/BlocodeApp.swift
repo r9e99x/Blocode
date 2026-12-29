@@ -86,6 +86,12 @@ struct BlocodeApp: App {
                 // 복습 알림 — 설정·클리어 변화를 지켜보며 알아서 다시 예약 (시작하자마자 첫 예약도 함)
                 ReminderService.shared.startObserving()
             }
+            // 켜 둔 채 자정을 넘기면 홈의 오늘의 퍼즐·한 줄 문구·연속 일수를 새 날짜로
+            .task {
+                for await _ in NotificationCenter.default.notifications(named: .NSCalendarDayChanged).map({ _ in }) {
+                    ProgressService.shared.refreshToday()
+                }
+            }
             // 홈 화면으로 나가면 일시정지, 돌아오면 재생 (onAppear는 최초 1회뿐이라 복귀 시 음악이 다시 안 나오던 문제)
             // 재생 시 설정 꺼짐·다른 앱 음악 재생 중 조건은 startBackgroundMusic이 그 순간 기준으로 판단
             // (맥은 다른 앱으로 전환해도 background가 되지 않아 기존처럼 계속 재생)
@@ -96,7 +102,7 @@ struct BlocodeApp: App {
                     WidgetSnapshotWriter.update()  // 홈 화면 위젯이 지금 진행도를 보여 주도록 요약 저장
                 case .active:
                     SoundService.shared.startBackgroundMusic()
-                    ProgressService.shared.refreshStreak()  // 자정을 여러 번 넘겨 돌아왔으면 끊긴 연속 일수를 바로 반영
+                    ProgressService.shared.refreshToday()  // 자정을 넘겨 돌아왔으면 오늘의 퍼즐과 끊긴 연속 일수를 바로 반영
                     // 알림 권한(기기 설정)과 날짜는 지켜볼 수 없어서 활성화될 때만 다시 계산 — 나머지 변화는 ReminderService가 직접 지켜봄
                     Task { await ReminderService.shared.refresh() }
                 default:          break

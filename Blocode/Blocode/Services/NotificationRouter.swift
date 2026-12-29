@@ -57,11 +57,14 @@ final class ReminderNotificationDelegate: NSObject, UNUserNotificationCenterDele
         userInfo[destinationKey] as? String == dailyPuzzleDestination
     }
 
-    /// 알림을 눌렀을 때 — async 버전(완료 콜백 대신 함수가 끝나면 처리 완료로 봄)
-    /// 시스템이 메인 밖에서 부를 수 있어 nonisolated로 받고, 이동 요청은 메인 액터에서 기록
+    /// 알림을 눌렀을 때 — 이동 요청은 메인 액터에서 기록
+    /// async 버전으로 바꾸면 안 됨: 완료 신호가 백그라운드 스레드에서 불려, 앱이 뒤에 있을 때 알림을 누르면 UIKit이 앱을 종료시킴
     nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter,
-                                            didReceive response: UNNotificationResponse) async {
-        guard Self.opensDailyPuzzle(response.notification.request.content.userInfo) else { return }
-        await NotificationRouter.shared.requestDailyPuzzle()
+                                            didReceive response: UNNotificationResponse,
+                                            withCompletionHandler completionHandler: @escaping () -> Void) {
+        if Self.opensDailyPuzzle(response.notification.request.content.userInfo) {
+            Task { @MainActor in NotificationRouter.shared.requestDailyPuzzle() }
+        }
+        completionHandler()  // 시스템이 부른 메인 스레드에서 바로 알림
     }
 }

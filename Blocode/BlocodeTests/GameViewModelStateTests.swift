@@ -25,7 +25,7 @@ struct GameViewModelStateTests {
     }
 
     /// 같은 맵이지만 애니메이션 대기를 테스트가 직접 풀어 주는 ViewModel — "이동 도중" 상태를 시간에 기대지 않고 만듦
-    private func makeGatedFixture() -> (vm: GameViewModel, gate: AnimationGate) {
+    private func makeGatedFixture(now: @escaping () -> ContinuousClock.Instant = { .now }) -> (vm: GameViewModel, gate: AnimationGate) {
         let gate = AnimationGate()
         let mapData = MapData(grid: [[0, 1, 0], [0, 1, 0], [0, 1, 0]],
                               start: Position(x: 1, y: 2), startDirection: .up, goal: Position(x: 1, y: 0))
@@ -33,7 +33,7 @@ struct GameViewModelStateTests {
                           name: "State Test", mapData: mapData,
                           starThresholds: StarThresholds(threeStar: 99, twoStar: 99))
         let vm = GameViewModel(stage: stage, progress: .makeForTesting(), executionSpeed: { 1 },
-                               sleep: { await gate.sleep($0) })
+                               sleep: { await gate.sleep($0) }, now: now)
         return (vm, gate)
     }
 
@@ -59,13 +59,30 @@ struct GameViewModelStateTests {
 
     @Test("걸린 시간은 실행 시간이 아니라 화면 진입부터 잼 (B3)")
     func elapsedTime_countsFromStageEntry() async throws {
-        let vm = makeFixture()
-        try await Task.sleep(for: .seconds(1))  // 1초 동안 "고민"
+        var now = ContinuousClock.now
+        let (vm, gate) = makeGatedFixture(now: { now })
+        now += .seconds(40)  // 40초 동안 "고민"
         vm.codeBlocks = [Block(type: .moveForward), Block(type: .moveForward)]
-        vm.run()  // 실행 자체는 약 0.6초
-        try await waitUntilFinished(vm)
+        vm.run()
+        await gate.runToEnd(vm)
         #expect(vm.gameState == .success)
-        #expect(vm.elapsedTime >= 1.0)  // 예전 방식이면 실행 시간(약 0.6초)만 나왔음
+        #expect(vm.elapsedTime == 40)  // 예전 방식이면 실행 시간만 나왔음
+    }
+
+    @Test("앱을 내려 둔 시간은 걸린 시간에 넣지 않음")
+    func elapsedTime_skipsBackground() async throws {
+        var now = ContinuousClock.now
+        let (vm, gate) = makeGatedFixture(now: { now })
+        now += .seconds(10)
+        vm.setTimerPaused(true)
+        now += .seconds(3600)  // 한 시간 내려 둠
+        vm.setTimerPaused(false)
+        vm.setTimerPaused(false)  // 올라올 때 신호가 두 번 와도(비활성 → 활성) 한 번만 뺌
+        now += .seconds(5)
+        vm.codeBlocks = [Block(type: .moveForward), Block(type: .moveForward)]
+        vm.run()
+        await gate.runToEnd(vm)
+        #expect(vm.elapsedTime == 15)
     }
 
     @Test("실행 중 리셋하면 실패로 바뀌지 않고 멈춤 (B8 — 화면 이탈 시 onDisappear가 하는 일)")

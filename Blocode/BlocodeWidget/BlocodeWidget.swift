@@ -10,10 +10,10 @@ import SwiftUI
 
 // MARK: - 타임라인
 
-/// 위젯 한 장면 — 그리는 시각 + 앱이 저장해 둔 진행 요약
+/// 위젯 한 장면 — 그리는 시각 + 앱이 저장해 둔 진행 요약 (앱을 아직 안 열어 요약이 없으면 nil)
 struct BlocodeEntry: TimelineEntry {
     let date: Date
-    let snapshot: WidgetSnapshot
+    let snapshot: WidgetSnapshot?
 }
 
 /// 앱이 App Group에 저장한 요약을 읽어 지금과 다음 자정 두 장면을 만듦
@@ -25,12 +25,12 @@ struct BlocodeProvider: TimelineProvider {
     }
 
     func getSnapshot(in context: Context, completion: @escaping (BlocodeEntry) -> Void) {
-        // 위젯 고르는 화면에서는 저장된 값이 없어도 예시 값으로 보여 줌
-        completion(BlocodeEntry(date: .now, snapshot: WidgetSnapshot.load() ?? .placeholder))
+        // 위젯 고르는 화면에서만 저장된 값이 없을 때 예시 값으로 보여 줌
+        completion(BlocodeEntry(date: .now, snapshot: WidgetSnapshot.load() ?? (context.isPreview ? .placeholder : nil)))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<BlocodeEntry>) -> Void) {
-        let snapshot = WidgetSnapshot.load() ?? .placeholder
+        let snapshot = WidgetSnapshot.load()  // 없으면 안내 화면 — 앱을 한 번 열었다 나가면 앱이 새로 고침을 요청
         let calendar = Calendar.current
         let now = Date.now
         let midnight = calendar.startOfDay(for: calendar.date(byAdding: .day, value: 1, to: now) ?? now)
@@ -48,8 +48,14 @@ struct BlocodeWidget: Widget {
 
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: kind, provider: BlocodeProvider()) { entry in
-            BlocodeWidgetView(entry: entry)
-                .containerBackground(Color("WidgetBackground"), for: .widget)
+            Group {
+                if let snapshot = entry.snapshot {
+                    BlocodeWidgetView(date: entry.date, snapshot: snapshot)
+                } else {
+                    EmptyWidgetView()
+                }
+            }
+            .containerBackground(Color("WidgetBackground"), for: .widget)
         }
         .configurationDisplayName("Blocode")
         .description("연속 학습 일수와 이어서 할 스테이지, 오늘의·랜덤 퍼즐을 보여 줘요.")
@@ -61,17 +67,17 @@ struct BlocodeWidget: Widget {
 
 /// 크기별 화면 — 작은: 연속·별 / 중간: + 이어서 하기·오늘의 퍼즐 / 잠금 화면: 연속 일수
 struct BlocodeWidgetView: View {
-    let entry: BlocodeEntry
+    let date: Date
+    let snapshot: WidgetSnapshot
     @Environment(\.widgetFamily) private var family
 
     // 앱과 같은 강조 색 (AppColors의 statFlameOrange·starGold·accentMint 값)
-    private static let flame = Color(red: 1.0, green: 0.55, blue: 0.30)
+    static let flame = Color(red: 1.0, green: 0.55, blue: 0.30)
     private static let gold = Color(red: 0.95, green: 0.72, blue: 0.28)
     private static let mint = Color(red: 0.27, green: 0.72, blue: 0.58)
 
-    private var snapshot: WidgetSnapshot { entry.snapshot }
-    private var streak: Int { snapshot.streak(on: entry.date) }
-    private var dailyCleared: Bool { snapshot.isDailyCleared(on: entry.date) }
+    private var streak: Int { snapshot.streak(on: date) }
+    private var dailyCleared: Bool { snapshot.isDailyCleared(on: date) }
 
     var body: some View {
         switch family {
@@ -230,6 +236,38 @@ struct BlocodeWidgetView: View {
     }
 }
 
+/// 앱을 아직 한 번도 안 열어 보여 줄 기록이 없을 때 — 가짜 숫자 대신 안내 (누르면 앱이 열림)
+struct EmptyWidgetView: View {
+    @Environment(\.widgetFamily) private var family
+
+    var body: some View {
+        switch family {
+        case .accessoryCircular:
+            ZStack {
+                AccessoryWidgetBackground()
+                Image(systemName: "flame.fill").font(.system(size: 20))
+            }
+            .accessibilityLabel("Blocode 열기")
+        case .accessoryRectangular:
+            message
+        default:
+            VStack(spacing: 8) {
+                Image(systemName: "flame.fill")
+                    .font(.system(size: 22))
+                    .foregroundStyle(BlocodeWidgetView.flame)
+                message
+                    .multilineTextAlignment(.center)
+            }
+        }
+    }
+
+    private var message: some View {
+        Text("앱을 한 번 열면\n기록이 여기에 보여요")
+            .font(.system(size: 13, weight: .medium))
+            .minimumScaleFactor(0.8)
+    }
+}
+
 // MARK: - Preview
 
 #Preview(as: .systemSmall) {
@@ -242,4 +280,10 @@ struct BlocodeWidgetView: View {
     BlocodeWidget()
 } timeline: {
     BlocodeEntry(date: .now, snapshot: .placeholder)
+}
+
+#Preview("기록 없음", as: .systemSmall) {
+    BlocodeWidget()
+} timeline: {
+    BlocodeEntry(date: .now, snapshot: nil)
 }

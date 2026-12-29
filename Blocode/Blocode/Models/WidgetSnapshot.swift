@@ -23,7 +23,7 @@ nonisolated struct WidgetSnapshot: Codable, Equatable {
     var nextStageName: String?    // 그 스테이지 이름
     var nextChapterTitle: String? // 그 챕터 이름
     var dailyUnlocked: Bool       // 오늘의 퍼즐이 열렸는지 (챕터 3 완료)
-    var dailyClearedDate: Date?   // 오늘의 퍼즐을 마지막으로 푼 시각
+    var dailyClearedDate: Date?   // 오늘의 퍼즐을 마지막으로 푼 날 (그날의 시작 시각)
 
     // MARK: - 저장소
 
@@ -31,7 +31,7 @@ nonisolated struct WidgetSnapshot: Codable, Equatable {
     static let appGroup = "group.com.r9e99x.Blocode"
     private static let storageKey = "widgetSnapshot"
 
-    /// 위젯 미리보기·저장된 요약이 없을 때 쓰는 값
+    /// 위젯 고르는 화면과 미리보기에 쓰는 예시 값
     static let placeholder = WidgetSnapshot(streak: 3, lastClearDate: .now, earnedStars: 42, totalStars: 312,
                                             completedChapters: 2, chapterCount: 15,
                                             nextStageLabel: "3-4", nextStageName: "세 갈래", nextChapterTitle: "조건문",

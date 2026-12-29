@@ -120,6 +120,15 @@ nonisolated enum PuzzleKind {
     }
 }
 
+extension Calendar {
+    /// 시간대는 그대로 두고 그레고리력으로 바꾼 달력 — 기기 달력을 불교력·일본력으로 바꿔 둔 사람도 같은 연·월·일 숫자를 쓰게
+    nonisolated var gregorian: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = timeZone
+        return calendar
+    }
+}
+
 // MARK: - PuzzleGenerator
 /// 일일 퍼즐과 랜덤 퍼즐을 만드는 규칙
 /// 미로를 파서 시작과 목표를 가장 멀리 두고, 테마에 맞는 기믹을 놓은 뒤 MapValidator·MapSolver로
@@ -139,8 +148,9 @@ nonisolated enum PuzzleGenerator {
     // MARK: - 일일 퍼즐
 
     /// 날짜를 숫자 하나로 (예: 20261112) — 일일 퍼즐의 씨앗이자 ID에 들어감
+    /// 기기 달력이 불교력(2569년)·일본력이어도 같은 퍼즐이 나오게 늘 그레고리력으로 셈
     static func dailyKey(for date: Date, calendar: Calendar = .current) -> Int {
-        let parts = calendar.dateComponents([.year, .month, .day], from: date)
+        let parts = calendar.gregorian.dateComponents([.year, .month, .day], from: date)
         return (parts.year ?? 0) * 10_000 + (parts.month ?? 0) * 100 + (parts.day ?? 0)
     }
 
@@ -165,7 +175,7 @@ nonisolated enum PuzzleGenerator {
     /// 날짜 숫자(yyyyMMdd)로 그날의 퍼즐 — 숫자가 날짜가 아니면 nil (플레이 화면이 자정을 넘겨도 같은 퍼즐을 유지하려고 사용)
     static func dailyStage(forKey key: Int, calendar: Calendar = .current) -> Stage? {
         let components = DateComponents(year: key / 10_000, month: key / 100 % 100, day: key % 100, hour: 12)
-        guard let date = calendar.date(from: components), dailyKey(for: date, calendar: calendar) == key else { return nil }
+        guard let date = calendar.gregorian.date(from: components), dailyKey(for: date, calendar: calendar) == key else { return nil }
         return dailyStage(for: date, calendar: calendar)
     }
 

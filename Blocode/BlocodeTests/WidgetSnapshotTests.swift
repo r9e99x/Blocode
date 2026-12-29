@@ -44,6 +44,20 @@ struct WidgetSnapshotTests {
         #expect(!snapshot(lastClear: nil, dailyCleared: nil).isDailyCleared(on: day(0), calendar: calendar))
     }
 
+    @Test("같은 날이면 앱을 언제 내려도 요약이 같음 — 다르면 위젯을 매번 다시 그림")
+    func snapshotIsStableWithinDay() {
+        let progress = ProgressService.makeForTesting()
+        progress.devUnlock(throughChapter: 3, chapters: ChapterCatalog.all)
+        let now = Calendar.current.startOfDay(for: .now).addingTimeInterval(9 * 3600)
+        let key = HomeViewModel(progress: progress, now: { now }).dailyPuzzle.key
+        progress.recordClear(stageId: "\(PuzzleGenerator.dailyIDPrefix)\(key)", stars: 3, blockCount: 5)
+
+        let morning = WidgetSnapshotWriter.makeSnapshot(progress: progress, now: now)
+        let later = WidgetSnapshotWriter.makeSnapshot(progress: progress, now: now.addingTimeInterval(3600))
+        #expect(morning.isDailyCleared(on: now))
+        #expect(morning == later)
+    }
+
     @Test("요약은 JSON으로 저장·복원해도 같음")
     func roundTripsThroughJSON() throws {
         let data = try JSONEncoder().encode(WidgetSnapshot.placeholder)

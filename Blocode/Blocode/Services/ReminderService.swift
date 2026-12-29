@@ -138,30 +138,39 @@ final class ReminderService {
 
     // MARK: - 예약
 
+    /// 가장 최근에 시작한 refresh의 번호 — 기다리는 사이 새 refresh가 시작됐으면 앞의 것은 멈춤
+    private var latestRefresh = 0
+
     /// 설정과 진행 상태에 맞춰 알림을 다시 예약 — 꺼져 있거나 권한이 없으면 예약을 모두 지움
+    /// (앞의 refresh가 끝나기 전에 알림을 끄면, 지운 뒤에 앞의 것이 다시 예약해 꺼 둔 알림이 울릴 수 있었음)
     func refresh() async {
+        latestRefresh += 1
+        let turn = latestRefresh
         await center.cancel(ids: Self.identifiers)
         // 일일 퍼즐이 아직 잠겨 있으면 알릴 내용이 없으므로 예약하지 않음
         guard settings.reminderEnabled, progress.isUnlocked(.dailyPuzzle),
-              await center.permission() == .authorized else { return }
+              await center.permission() == .authorized, turn == latestRefresh else { return }
 
         let current = now()
         let dates = Self.fireDates(now: current, minutes: settings.reminderMinutes,
                                    clearedToday: progress.hasCleared(on: current, calendar: calendar),
                                    calendar: calendar)
         for (index, date) in dates.enumerated() {
+            guard turn == latestRefresh else { return }
             let body = Self.message(streak: index == 0 ? progress.streak : 0)
             await center.schedule(id: Self.identifiers[index], body: body, at: date, calendar: calendar)
         }
     }
 
     /// 복습 알림 켜기 — 필요하면 권한을 묻고, 허용되면 켜고 예약, 거부되면 꺼 둠
+    /// 권한을 기다리는 사이 취소됐으면(바로 다시 끔) 설정을 건드리지 않음
     @discardableResult
     func enable() async -> NotificationPermission {
         var permission = await center.permission()
         if permission == .notDetermined {
             permission = await center.requestPermission() ? .authorized : .denied
         }
+        guard !Task.isCancelled else { return permission }
         settings.reminderEnabled = (permission == .authorized)
         await refresh()
         return permission

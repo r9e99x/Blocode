@@ -45,7 +45,7 @@ final class HomeViewModel {
         self.progress = progress
         self.router = router
         self.now = now
-        self.calendar = calendar
+        self.calendar = calendar.gregorian  // 퍼즐 번호와 카드의 "11월 12일"이 기기 달력 종류에 따라 달라지지 않게
     }
 
     // MARK: - 파생 값 (뷰가 표시용으로 사용)
@@ -89,6 +89,7 @@ final class HomeViewModel {
 
     /// 홈 "오늘의 퍼즐" 카드에 보여 줄 정보
     var dailyPuzzle: DailyPuzzleInfo {
+        _ = progress.today  // 읽어 두면 자정을 넘겼을 때 화면이 다시 그려짐 (시계는 지켜볼 수 없는 값)
         let date = now()
         let key = PuzzleGenerator.dailyKey(for: date, calendar: calendar)
         let theme = PuzzleGenerator.theme(forWeekday: calendar.component(.weekday, from: date))
@@ -150,7 +151,10 @@ final class HomeViewModel {
     }
 
     /// 오늘의 한 줄 — 날짜마다 바뀜
-    var dailyQuote: DailyQuote { DailyQuote.quote(for: now(), calendar: calendar) }
+    var dailyQuote: DailyQuote {
+        _ = progress.today  // 자정을 넘기면 새 문구로 (dailyPuzzle과 같은 이유)
+        return DailyQuote.quote(for: now(), calendar: calendar)
+    }
 
     /// 진행 상황에 따라 달라지는 서브타이틀 문구
     var dynamicSubtitle: String {

@@ -30,7 +30,8 @@ enum WidgetSnapshotWriter {
             nextStageName: nextStage?.name,
             nextChapterTitle: next.flatMap { ChapterCatalog.chapter($0.chapter)?.title },
             dailyUnlocked: home.isUnlocked(.dailyPuzzle),
-            dailyClearedDate: home.dailyPuzzle.isCleared ? now : nil
+            // 지금 시각이 아니라 그날의 시작 — 시각을 넣으면 앱을 내릴 때마다 값이 달라져 위젯을 매번 다시 그렸음
+            dailyClearedDate: home.dailyPuzzle.isCleared ? Calendar.current.startOfDay(for: now) : nil
         )
     }
 
