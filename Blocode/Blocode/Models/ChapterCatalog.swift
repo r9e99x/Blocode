@@ -65,6 +65,9 @@ nonisolated enum ChapterCatalog {  // nonisolated: 고정 데이터라 메인 �
                     requiredStarsFromPrev: 14),      // 챕터 14 최대 21개 중 14개 (67%)
     ]
 
+    /// 전체 별 수 — 모든 챕터를 별 3개로 깼을 때 (홈·설정·업적·위젯이 함께 씀)
+    static let totalStars = all.reduce(0) { $0 + $1.maxStars }
+
     /// 챕터 번호로 메타데이터 조회 (없으면 nil)
     static func chapter(_ number: Int) -> ChapterInfo? {
         all.first { $0.number == number }

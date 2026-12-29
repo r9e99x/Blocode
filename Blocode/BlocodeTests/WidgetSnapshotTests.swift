@@ -58,6 +58,20 @@ struct WidgetSnapshotTests {
         #expect(morning == later)
     }
 
+    @Test("위젯 요약과 홈 화면의 숫자·다음 스테이지가 같음")
+    func snapshotMatchesHome() {
+        let progress = ProgressService.makeForTesting()
+        progress.devUnlock(throughChapter: 3, chapters: ChapterCatalog.all)
+        let home = HomeViewModel(progress: progress)
+        let value = WidgetSnapshotWriter.makeSnapshot(progress: progress)
+        #expect(value.earnedStars == home.earnedStars && value.totalStars == home.totalPossibleStars)
+        #expect(value.completedChapters == 3 && value.chapterCount == home.chapterCount)
+        #expect(value.nextStageLabel == "4-1")
+        #expect(value.nextStageName != nil && value.nextStageName == home.nextStageDetail?.name)
+        #expect(value.dailyUnlocked)
+        #expect(value.dailyClearedDate == nil)
+    }
+
     @Test("요약은 JSON으로 저장·복원해도 같음")
     func roundTripsThroughJSON() throws {
         let data = try JSONEncoder().encode(WidgetSnapshot.placeholder)

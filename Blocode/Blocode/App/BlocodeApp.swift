@@ -19,8 +19,7 @@ struct BlocodeApp: App {
     ///  동일한 컨테이너/스토어를 공유 → 데이터 불일치 방지)
     ///
     /// iCloud 동기화: 현재 비활성. Apple Developer 등록이 필요한 기능이라
-    /// 등록 완료 후 ProgressService의 ModelConfiguration에 CloudKit을
-    /// 연결하면 활성화됨 (설정 화면의 "iCloud 동기화" 행도 그때 다시 추가할 것).
+    /// 등록 완료 후 연결할 것 — 할 일은 ProgressService 설명에 적어 둠 (설정 화면의 "iCloud 동기화" 행도 그때 다시 추가).
     ///
     /// 유저가 만든 맵(CustomMap)도 이 컨테이너에 저장됨. 기본 스테이지는 계속 JSON(Resources/Stages)으로 관리.
 

@@ -143,8 +143,7 @@ final class SettingsViewModel {
 
     /// 모은 별 / 전체 별
     var starSummary: String {
-        let total = chapters.reduce(0) { $0 + $1.maxStars }
-        return "\(progress.totalEarnedStars(chapters: chapters))/\(total)"
+        "\(progress.totalEarnedStars(chapters: chapters))/\(ChapterCatalog.totalStars)"
     }
 
     /// 연속 학습 일수

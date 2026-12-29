@@ -17,11 +17,11 @@ struct AchievementTests {
     @Test("처음엔 배지가 없고, 첫 클리어로 '첫 걸음'만 새로 열림 — 같은 배지는 다시 안 나옴")
     func firstClearUnlocksOnce() {
         let progress = ProgressService.makeForTesting()
-        #expect(progress.evaluateAchievements(customMapCount: 0).isEmpty)
+        #expect(progress.achievements.evaluate(progress.achievementStats(customMapCount: 0)).isEmpty)
         progress.recordClear(stageId: "ch1_stage1", stars: 2, blockCount: 5)
-        #expect(progress.evaluateAchievements(customMapCount: 0).contains(.firstClear))
-        #expect(!progress.evaluateAchievements(customMapCount: 0).contains(.firstClear))
-        let status = progress.achievementStatuses(customMapCount: 0).first { $0.achievement == .firstClear }
+        #expect(progress.achievements.evaluate(progress.achievementStats(customMapCount: 0)).contains(.firstClear))
+        #expect(!progress.achievements.evaluate(progress.achievementStats(customMapCount: 0)).contains(.firstClear))
+        let status = progress.achievements.statuses(progress.achievementStats(customMapCount: 0)).first { $0.achievement == .firstClear }
         #expect(status?.isUnlocked == true)
     }
 
@@ -29,7 +29,7 @@ struct AchievementTests {
     func throughChapterFive() {
         let progress = ProgressService.makeForTesting()
         progress.devUnlock(throughChapter: 5, chapters: ChapterCatalog.all)
-        let newOnes = Set(progress.evaluateAchievements(customMapCount: 0))
+        let newOnes = Set(progress.achievements.evaluate(progress.achievementStats(customMapCount: 0)))
         #expect(newOnes.isSuperset(of: [.firstClear, .chapters1, .chapters5, .stars50, .functionMaster]))
         #expect(newOnes.isDisjoint(with: [.chapters15, .stars312, .perfectionist, .stars150]))
     }
@@ -38,7 +38,7 @@ struct AchievementTests {
     func everythingCleared() {
         let progress = ProgressService.makeForTesting()
         progress.devUnlock(throughChapter: ChapterCatalog.all.count, chapters: ChapterCatalog.all)
-        let newOnes = Set(progress.evaluateAchievements(customMapCount: 0))
+        let newOnes = Set(progress.achievements.evaluate(progress.achievementStats(customMapCount: 0)))
         #expect(newOnes.isSuperset(of: [.chapters15, .stars150, .stars312, .perfectionist]))
     }
 
@@ -46,11 +46,11 @@ struct AchievementTests {
     func dailyAndMapBadges() {
         let progress = ProgressService.makeForTesting()
         progress.recordClear(stageId: "\(PuzzleGenerator.dailyIDPrefix)20261201", stars: 3, blockCount: 10)
-        let newOnes = progress.evaluateAchievements(customMapCount: 1)
+        let newOnes = progress.achievements.evaluate(progress.achievementStats(customMapCount: 1))
         #expect(newOnes.contains(.dailyFirst))
         #expect(newOnes.contains(.firstMap))
         #expect(!newOnes.contains(.daily7))
-        let daily7 = progress.achievementStatuses(customMapCount: 1).first { $0.achievement == .daily7 }
+        let daily7 = progress.achievements.statuses(progress.achievementStats(customMapCount: 1)).first { $0.achievement == .daily7 }
         #expect(daily7?.current == 1 && daily7?.goal == 7)
     }
 
@@ -58,9 +58,9 @@ struct AchievementTests {
     func resetClearsBadges() {
         let progress = ProgressService.makeForTesting()
         progress.recordClear(stageId: "ch1_stage1", stars: 3, blockCount: 4)
-        progress.evaluateAchievements(customMapCount: 0)
+        progress.achievements.evaluate(progress.achievementStats(customMapCount: 0))
         progress.resetAll()
-        #expect(progress.achievementStatuses(customMapCount: 0).allSatisfy { !$0.isUnlocked })
+        #expect(progress.achievements.statuses(progress.achievementStats(customMapCount: 0)).allSatisfy { !$0.isUnlocked })
     }
 
     @Test("스테이지를 깨면 클리어 화면용 새 배지가 채워지고, 다음 실행 때 비워짐")
@@ -109,7 +109,7 @@ struct AchievementTests {
     func progressIsCapped() {
         let progress = ProgressService.makeForTesting()
         progress.devUnlock(throughChapter: 3, chapters: ChapterCatalog.all)
-        let first = progress.achievementStatuses(customMapCount: 0).first { $0.achievement == .firstClear }
+        let first = progress.achievements.statuses(progress.achievementStats(customMapCount: 0)).first { $0.achievement == .firstClear }
         #expect(first?.current == 1 && first?.goal == 1)
     }
 }

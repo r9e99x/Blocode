@@ -11,35 +11,32 @@ import SwiftData
 // MARK: - StageProgress
 /// 유저의 스테이지 진행 상황을 저장하는 SwiftData 모델 (진행도의 원본 = source of truth)
 /// ProgressService가 이 모델을 읽고 쓰며, 뷰에는 StageResult 미러로 전달함.
-/// 앱이 종료되어도 유지되며, Apple Developer 등록 후 iCloud(CloudKit) 동기화 연동 예정.
+/// 앱이 종료되어도 유지되며, Apple Developer 등록 후 iCloud(CloudKit) 동기화 연동 예정
+/// → CloudKit은 모든 속성에 기본값이 있고 유니크 제약이 없어야 연결됨 (CustomMap도 같음)
 ///
 /// 참고 — 기본 스테이지는 JSON(Resources/Stages)으로 관리하고,
 ///   유저가 만든 맵은 별도의 @Model(CustomMap)로 같은 ModelContainer에 저장함.
 @Model
 final class StageProgress {
     /// 스테이지 고유 ID (예: "ch1_stage1") — ProgressService와 동일한 키 형식 사용
-    var stageId: String
+    var stageId: String = ""
 
     /// 클리어 여부 — true이면 해당 스테이지를 한 번 이상 완료한 상태
-    var isCleared: Bool
+    var isCleared: Bool = false
 
     /// 획득한 별 수 (0~3) — 0은 미클리어, 1~3은 클리어 후 블럭 수 기준
-    var stars: Int
+    var stars: Int = 0
 
     /// 지금까지 사용한 블럭 수 최소 기록 — 별점 계산의 기준값
-    var bestBlockCount: Int
+    var bestBlockCount: Int = 0
 
     /// 마지막으로 플레이한 날짜 — 진행 통계에 활용 예정
-    var lastPlayedAt: Date
+    var lastPlayedAt: Date = Date()
 
     // MARK: - 초기화
-    /// 새 스테이지 진행 기록 생성 (모든 값 초기 상태로 설정)
+    /// 새 스테이지 진행 기록 생성 — 나머지 값은 위의 기본값(미클리어)으로 시작
     init(stageId: String) {
         self.stageId = stageId
-        self.isCleared = false       // 미클리어 상태
-        self.stars = 0               // 별 없음
-        self.bestBlockCount = 0      // 블럭 기록 없음
-        self.lastPlayedAt = Date()   // 현재 시각으로 초기화
     }
 
     // MARK: - 업데이트

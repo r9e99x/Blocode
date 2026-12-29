@@ -41,7 +41,7 @@ struct CodeDraftTests {
         let first = GameViewModel(stage: stage(id: "ch1_stage1"), progress: progress)
         first.addBlock(.moveForward)
         first.fullReset()
-        #expect(progress.draft(for: "ch1_stage1") == nil)
+        #expect(progress.solutions.draft(for: "ch1_stage1") == nil)
         #expect(GameViewModel(stage: stage(id: "ch1_stage1"), progress: progress).codeBlocks.isEmpty)
     }
 
@@ -52,17 +52,17 @@ struct CodeDraftTests {
                    "\(CustomMap.stageIDPrefix)abc"] {
             let vm = GameViewModel(stage: stage(id: id), progress: progress)
             vm.addBlock(.moveForward)
-            #expect(progress.draft(for: id) == nil, "\(id)")
+            #expect(progress.solutions.draft(for: id) == nil, "\(id)")
         }
     }
 
     @Test("지금 팔레트에 없는 블럭이 든 저장 코드는 버림")
     func draftWithRemovedBlockIsDropped() {
         let progress = ProgressService.makeForTesting()
-        progress.saveDraft([Block(type: .ifBlock, children: [Block(type: .moveForward)])], for: "ch1_stage1")
+        progress.solutions.saveDraft([Block(type: .ifBlock, children: [Block(type: .moveForward)])], for: "ch1_stage1")
         let vm = GameViewModel(stage: stage(id: "ch1_stage1"), progress: progress)
         #expect(vm.codeBlocks.isEmpty)
-        #expect(progress.draft(for: "ch1_stage1") == nil)
+        #expect(progress.solutions.draft(for: "ch1_stage1") == nil)
     }
 
     @Test("클리어하면 그 풀이가 최고 풀이로 저장됨")
@@ -74,7 +74,7 @@ struct CodeDraftTests {
         vm.run()
         try await waitWhileRunning(vm)
         #expect(vm.gameState == .success)
-        let best = try #require(progress.bestSolution(for: "ch1_stage1"))
+        let best = try #require(progress.solutions.bestSolution(for: "ch1_stage1"))
         #expect(best.blockCount == 1)
         #expect(best.stars == 3)
         #expect(best.blocks.map(\.type) == [.repeatBlock])
@@ -84,15 +84,15 @@ struct CodeDraftTests {
     func bestSolutionKeepsBetterOne() {
         let progress = ProgressService.makeForTesting()
         let id = "ch1_stage1"
-        progress.recordSolution([Block(type: .moveForward)], blockCount: 5, stars: 2, for: id)
-        progress.recordSolution([Block(type: .turnLeft)], blockCount: 7, stars: 2, for: id)      // 블럭이 더 많음 — 그대로
-        #expect(progress.bestSolution(for: id)?.blockCount == 5)
-        progress.recordSolution([Block(type: .repeatBlock)], blockCount: 5, stars: 2, for: id)   // 같은 블럭 수 — 최근으로
-        #expect(progress.bestSolution(for: id)?.blocks.first?.type == .repeatBlock)
-        progress.recordSolution([Block(type: .turnLeft)], blockCount: 9, stars: 3, for: id)      // 별이 더 많음 — 바뀜
-        #expect(progress.bestSolution(for: id)?.stars == 3)
-        progress.recordSolution([Block(type: .moveForward)], blockCount: 1, stars: 2, for: id)   // 블럭은 적어도 별이 적음 — 그대로
-        #expect(progress.bestSolution(for: id)?.blockCount == 9)
+        progress.solutions.recordSolution([Block(type: .moveForward)], blockCount: 5, stars: 2, for: id)
+        progress.solutions.recordSolution([Block(type: .turnLeft)], blockCount: 7, stars: 2, for: id)      // 블럭이 더 많음 — 그대로
+        #expect(progress.solutions.bestSolution(for: id)?.blockCount == 5)
+        progress.solutions.recordSolution([Block(type: .repeatBlock)], blockCount: 5, stars: 2, for: id)   // 같은 블럭 수 — 최근으로
+        #expect(progress.solutions.bestSolution(for: id)?.blocks.first?.type == .repeatBlock)
+        progress.solutions.recordSolution([Block(type: .turnLeft)], blockCount: 9, stars: 3, for: id)      // 별이 더 많음 — 바뀜
+        #expect(progress.solutions.bestSolution(for: id)?.stars == 3)
+        progress.solutions.recordSolution([Block(type: .moveForward)], blockCount: 1, stars: 2, for: id)   // 블럭은 적어도 별이 적음 — 그대로
+        #expect(progress.solutions.bestSolution(for: id)?.blockCount == 9)
     }
 
     @Test("오늘의 퍼즐은 최고 풀이를 남기지 않음")
@@ -105,18 +105,18 @@ struct CodeDraftTests {
         vm.run()
         try await waitWhileRunning(vm)
         #expect(vm.gameState == .success)
-        #expect(progress.bestSolution(for: id) == nil)
+        #expect(progress.solutions.bestSolution(for: id) == nil)
     }
 
     @Test("진행도 초기화하면 저장된 코드도 모두 지워짐")
     func resetAllRemovesDrafts() {
         let progress = ProgressService.makeForTesting()
-        progress.saveDraft([Block(type: .moveForward)], for: "ch1_stage1")
-        progress.saveDraft([Block(type: .turnLeft)], for: "ch2_stage3")
-        progress.recordSolution([Block(type: .moveForward)], blockCount: 1, stars: 3, for: "ch1_stage1")
+        progress.solutions.saveDraft([Block(type: .moveForward)], for: "ch1_stage1")
+        progress.solutions.saveDraft([Block(type: .turnLeft)], for: "ch2_stage3")
+        progress.solutions.recordSolution([Block(type: .moveForward)], blockCount: 1, stars: 3, for: "ch1_stage1")
         progress.resetAll()
-        #expect(progress.bestSolution(for: "ch1_stage1") == nil)  // 최고 풀이도 함께
-        #expect(progress.draft(for: "ch1_stage1") == nil)
-        #expect(progress.draft(for: "ch2_stage3") == nil)
+        #expect(progress.solutions.bestSolution(for: "ch1_stage1") == nil)  // 최고 풀이도 함께
+        #expect(progress.solutions.draft(for: "ch1_stage1") == nil)
+        #expect(progress.solutions.draft(for: "ch2_stage3") == nil)
     }
 }

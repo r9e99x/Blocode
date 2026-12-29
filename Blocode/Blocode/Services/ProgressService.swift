@@ -25,16 +25,17 @@ struct StageResult {
 /// 화면은 직접 쓰지 않고 각 ViewModel이 주입받아 사용 (앱은 `shared`, 테스트는 메모리 저장소)
 ///
 /// 설계 메모:
-/// - 저장소는 SwiftData이지만, 외부 공개 API는 기존(UserDefaults 시절)과 100% 동일하게 유지함
+/// - 맡은 일은 진행 기록·연속 일수·잠금 규칙. 저장소 열기는 AppDatabase, 놓아 둔 코드와 최고 풀이는 SolutionStore,
+///   배지는 AchievementStore가 맡고, 초기화 때 함께 비우려고 여기서 들고 있음
 /// - SwiftData 모델 변화를 뷰가 즉시 감지하도록, 메모리 미러(`results`)를
 ///   관찰 대상(@Observable)으로 두고 쓰기 후 매번 다시 채움(=동기 읽기 API 유지)
 /// - 화면은 ViewModel을 거쳐 `results`·`streak`를 읽고, Observation이 그 읽기를 추적해 자동 갱신
 /// - 모든 호출은 메인 스레드 가정(뷰 body / MainActor.run / 설정 화면) →
 ///   SwiftData `mainContext`를 안전하게 사용
 ///
-/// iCloud 동기화: 현재 의도적으로 비활성(CloudKit 미연결). Apple Developer
-/// 등록이 필요한 기능이라, 등록 완료 후 ModelConfiguration에 CloudKit
-/// 컨테이너를 연결하면 별도 코드 변경 없이 동기화가 활성화됨.
+/// iCloud 동기화: 현재 의도적으로 비활성(CloudKit 미연결, Apple Developer 등록 필요). 모델은 CloudKit 조건을 맞춰 둠.
+/// 켤 때 할 일: ModelConfiguration에 CloudKit 컨테이너 연결 + 다른 기기 기록이 들어오면 reloadMirror 다시 부르기
+/// + 두 기기에서 같은 스테이지를 깨면 기록이 두 줄이 될 수 있으니(유니크 제약을 못 씀) 더 좋은 쪽으로 합치기
 @Observable
 final class ProgressService {
 
@@ -42,7 +43,6 @@ final class ProgressService {
     static let shared = ProgressService()
 
     /// 저장 오류 로그 — print 대신 os.Logger 사용 (릴리즈 빌드에서도 Console.app에서 필터링 가능)
-    /// static: 저장소를 만드는 도중(init 안, 모든 속성이 정해지기 전)에도 로그를 남길 수 있게 함
     private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Blocode",
                                        category: "ProgressService")
 
@@ -77,6 +77,11 @@ final class ProgressService {
     /// streak 저장소 — 테스트는 격리된 UserDefaults를 주입
     private let defaults: UserDefaults
 
+    /// 스테이지마다 놓아 둔 코드와 내 최고 풀이
+    let solutions: SolutionStore
+    /// 얻은 업적 배지
+    let achievements: AchievementStore
+
     // MARK: 초기화
 
     /// 초기화 시 SwiftData 컨테이너를 생성하고 저장된 진행도를 미러로 로드
@@ -84,40 +89,22 @@ final class ProgressService {
     init(isStoredInMemoryOnly: Bool = false, configuration: ModelConfiguration? = nil,
          defaults: UserDefaults = .standard) {
         self.defaults = defaults
-        // 진행도와 사용자 맵 모델을 한 스키마로 컨테이너 생성 (진행도 초기화는 StageProgress만 지움)
-        let schema = Schema([StageProgress.self, CustomMap.self])
+        solutions = SolutionStore(defaults: defaults)
+        achievements = AchievementStore(defaults: defaults)
+        // 진행도와 사용자 맵이 한 컨테이너를 씀 (진행도 초기화는 StageProgress만 지움)
         let config = configuration ?? ModelConfiguration(
-            schema: schema,
+            schema: AppDatabase.schema,
             isStoredInMemoryOnly: isStoredInMemoryOnly  // 기본값 false = 영구 저장 (앱 종료 후에도 유지)
             // 주의: iCloud 동기화 시 여기에 cloudKitDatabase 옵션 추가 예정
             //       (Apple Developer 등록 필요 → 현재는 비활성)
         )
-        let opened = Self.makeContainer(schema: schema, configuration: config)
+        let opened = AppDatabase.makeContainer(configuration: config)
         modelContainer = opened.container
         failedToLoad = opened.usedFallback
 
         // SwiftData → 메모리 미러 채우기
         reloadMirror()
         refreshToday()
-    }
-
-    /// 컨테이너 만들기 — 저장소를 열지 못하면(파일 손상 등) 앱을 끄지 않고 메모리 저장소로 대신함
-    /// 원래 저장소 파일은 건드리지 않아 다음 실행에서 다시 열어 봄 (예전엔 fatalError라 켜자마자 꺼지고 계속 실행할 수 없었음)
-    /// 대신 이번 실행의 기록은 앱을 끄면 사라짐 — usedFallback으로 알 수 있음
-    static func makeContainer(schema: Schema, configuration: ModelConfiguration)
-        -> (container: ModelContainer, usedFallback: Bool) {
-        do {
-            return (try ModelContainer(for: schema, configurations: [configuration]), false)
-        } catch {
-            logger.error("진행도 저장소를 열지 못해 메모리 저장소로 실행: \(String(describing: error), privacy: .public)")
-            do {
-                let memory = ModelConfiguration(schema: schema, isStoredInMemoryOnly: true)
-                return (try ModelContainer(for: schema, configurations: [memory]), true)
-            } catch {
-                // 메모리 저장소까지 만들 수 없으면 실행할 방법이 없음 (사실상 일어나지 않는 경우)
-                fatalError("메모리 저장소도 만들 수 없음: \(error)")
-            }
-        }
     }
 
     /// 오늘 날짜와 화면에 보일 연속 일수를 다시 계산 — 앱을 켤 때, 다시 화면에 올라올 때, 켜 둔 채 자정을 넘겼을 때 부름
@@ -380,66 +367,7 @@ final class ProgressService {
         }
     }
 
-    // MARK: - 스테이지별 마지막 코드 (자동 저장)
-    // 게임 화면을 나갔다 와도 놓아 둔 블럭이 그대로 남도록 스테이지마다 JSON으로 저장
-    // (SwiftData 모델에 칸을 늘리면 기존 저장소 이전이 필요해서, 작은 값인 이 기록은 UserDefaults에 둠)
-
-    private let draftKeyPrefix = "blocode_draft_"
-
-    /// 저장해 둔 마지막 코드 — 없거나 읽을 수 없으면 nil
-    func draft(for stageID: String) -> [Block]? {
-        guard let data = defaults.data(forKey: draftKeyPrefix + stageID) else { return nil }
-        return try? JSONDecoder().decode([Block].self, from: data)
-    }
-
-    /// 마지막 코드 저장 — 빈 코드면 기록을 지움
-    func saveDraft(_ blocks: [Block], for stageID: String) {
-        let key = draftKeyPrefix + stageID
-        guard !blocks.isEmpty, let data = try? JSONEncoder().encode(blocks) else {
-            defaults.removeObject(forKey: key)
-            return
-        }
-        defaults.set(data, forKey: key)
-    }
-
-    // MARK: - 스테이지별 내 최고 풀이
-    // 클리어한 풀이 중 가장 좋은 것(별이 많고, 같으면 블럭이 적은 것)을 저장 — 챕터 화면의 "내 풀이 보기"가 보여 줌
-
-    private let bestKeyPrefix = "blocode_best_"
-
-    /// 저장해 둔 최고 풀이 — 아직 깬 적이 없거나 읽을 수 없으면 nil
-    func bestSolution(for stageID: String) -> BestSolution? {
-        guard let data = defaults.data(forKey: bestKeyPrefix + stageID) else { return nil }
-        return try? JSONDecoder().decode(BestSolution.self, from: data)
-    }
-
-    /// 클리어한 풀이 기록 — 별이 더 많거나, 별이 같고 블럭이 같거나 적으면 바꿔 넣음 (같은 블럭 수면 최근 풀이)
-    func recordSolution(_ blocks: [Block], blockCount: Int, stars: Int, for stageID: String) {
-        if let old = bestSolution(for: stageID),
-           old.stars > stars || (old.stars == stars && old.blockCount < blockCount) { return }
-        guard let data = try? JSONEncoder().encode(BestSolution(blocks: blocks, blockCount: blockCount, stars: stars))
-        else { return }
-        defaults.set(data, forKey: bestKeyPrefix + stageID)
-    }
-
-    /// 저장해 둔 코드와 최고 풀이를 모두 지움 — 진행도 초기화 때 함께
-    private func removeAllDrafts() {
-        for key in defaults.dictionaryRepresentation().keys
-        where key.hasPrefix(draftKeyPrefix) || key.hasPrefix(bestKeyPrefix) {
-            defaults.removeObject(forKey: key)
-        }
-    }
-
-    // MARK: - 업적 배지
-    // 판정은 진행 기록으로 그때그때 계산하고, 한 번 얻은 배지와 날짜만 저장 — 연속 일수가 끊겨도 얻은 배지는 유지
-
-    private let achievementsKey = "blocode_achievements"
-
-    /// 얻은 배지와 얻은 시각 (배지 원시값 → 시각)
-    private var unlockedAchievements: [String: Date] {
-        get { defaults.dictionary(forKey: achievementsKey) as? [String: Date] ?? [:] }
-        set { defaults.set(newValue, forKey: achievementsKey) }
-    }
+    // MARK: - 업적 수치
 
     /// 업적 판정용 수치 — 챕터 스테이지·오늘의 퍼즐 기록과 연속 일수, 만든 맵 수
     func achievementStats(customMapCount: Int) -> AchievementStats {
@@ -452,7 +380,7 @@ final class ProgressService {
             completedChapters: completedChapterCount(chapters: chapters),
             chapterCount: chapters.count,
             earnedStars: totalEarnedStars(chapters: chapters),
-            totalStars: chapters.reduce(0) { $0 + $1.maxStars },
+            totalStars: ChapterCatalog.totalStars,
             streak: streak,
             functionChapterThreeStars: functionIDs.filter { stars(for: $0) == 3 }.count,
             functionChapterStageCount: functionIDs.count,
@@ -461,29 +389,6 @@ final class ProgressService {
             threeStarStages: stageIDs.filter { stars(for: $0) == 3 }.count,
             stageCount: stageIDs.count
         )
-    }
-
-    /// 새로 조건을 채운 배지를 저장하고 돌려줌 — 클리어 화면이 "새 배지" 알림에 씀 (이미 얻은 배지는 다시 안 나옴)
-    @discardableResult
-    func evaluateAchievements(customMapCount: Int, now: Date = .now) -> [Achievement] {
-        let stats = achievementStats(customMapCount: customMapCount)
-        var unlocked = unlockedAchievements
-        let newOnes = Achievement.allCases.filter { unlocked[$0.rawValue] == nil && $0.isMet(stats) }
-        guard !newOnes.isEmpty else { return [] }
-        for achievement in newOnes { unlocked[achievement.rawValue] = now }
-        unlockedAchievements = unlocked
-        return newOnes
-    }
-
-    /// 업적 화면용 — 배지마다 진행 수치와 얻은 시각
-    func achievementStatuses(customMapCount: Int) -> [AchievementStatus] {
-        let stats = achievementStats(customMapCount: customMapCount)
-        let unlocked = unlockedAchievements
-        return Achievement.allCases.map { achievement in
-            let value = achievement.progress(stats)
-            return AchievementStatus(achievement: achievement, current: min(value.current, value.goal),
-                                     goal: value.goal, unlockedAt: unlocked[achievement.rawValue])
-        }
     }
 
     // MARK: - 진행도 초기화 (설정 화면 / 테스트 편의)
@@ -504,18 +409,10 @@ final class ProgressService {
         }
         // 메모리 미러 비우기 → 관찰 대상 변경으로 뷰 자동 갱신
         results = [:]
-        removeAllDrafts()  // 스테이지에 놓아 둔 코드와 최고 풀이도 함께 비움
-        defaults.removeObject(forKey: achievementsKey)  // 얻은 배지도 함께
+        solutions.removeAll()     // 스테이지에 놓아 둔 코드와 최고 풀이도 함께 비움
+        achievements.removeAll()  // 얻은 배지도 함께
         return true
     }
-}
-
-// MARK: - BestSolution
-/// 스테이지의 내 최고 풀이 — 블럭과 그때의 블럭 수·별
-nonisolated struct BestSolution: Codable {
-    let blocks: [Block]
-    let blockCount: Int
-    let stars: Int
 }
 
 // MARK: - UnlockableFeature

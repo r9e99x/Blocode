@@ -14,24 +14,23 @@ import WidgetKit
 @MainActor
 enum WidgetSnapshotWriter {
 
-    /// 지금 진행도로 요약을 만듦 — 계산은 홈 화면과 같은 HomeViewModel을 그대로 씀
+    /// 지금 진행도로 요약을 만듦 — 홈 화면과 같은 ProgressService 계산을 씀
     static func makeSnapshot(progress: ProgressService = .shared, now: Date = .now) -> WidgetSnapshot {
-        let home = HomeViewModel(progress: progress, now: { now })
-        let next = home.nextStage
-        let nextStage = home.nextStageDetail
+        let next = progress.nextStage()
+        let dailyID = "\(PuzzleGenerator.dailyIDPrefix)\(PuzzleGenerator.dailyKey(for: now))"
         return WidgetSnapshot(
             streak: progress.streak,
             lastClearDate: progress.lastClearDate,
-            earnedStars: home.earnedStars,
-            totalStars: home.totalPossibleStars,
-            completedChapters: home.completedChapters,
-            chapterCount: home.chapterCount,
+            earnedStars: progress.totalEarnedStars(),
+            totalStars: ChapterCatalog.totalStars,
+            completedChapters: progress.completedChapterCount(),
+            chapterCount: ChapterCatalog.all.count,
             nextStageLabel: next.map { "\($0.chapter)-\($0.stage)" },
-            nextStageName: nextStage?.name,
+            nextStageName: next.flatMap { StageLoader.load(chapter: $0.chapter, stage: $0.stage)?.name },
             nextChapterTitle: next.flatMap { ChapterCatalog.chapter($0.chapter)?.title },
-            dailyUnlocked: home.isUnlocked(.dailyPuzzle),
+            dailyUnlocked: progress.isUnlocked(.dailyPuzzle),
             // 지금 시각이 아니라 그날의 시작 — 시각을 넣으면 앱을 내릴 때마다 값이 달라져 위젯을 매번 다시 그렸음
-            dailyClearedDate: home.dailyPuzzle.isCleared ? Calendar.current.startOfDay(for: now) : nil
+            dailyClearedDate: progress.isCleared(dailyID) ? Calendar.current.startOfDay(for: now) : nil
         )
     }
 

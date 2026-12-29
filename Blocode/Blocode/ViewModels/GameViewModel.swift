@@ -34,7 +34,7 @@ final class GameViewModel {
     /// 쓰기를 열어 둔 이유: 테스트와 프리뷰가 초기 블럭을 넣는 데 사용 (화면은 편집 함수로만 변경)
     var codeBlocks: [Block] = [] {
         // 챕터 스테이지면 바뀔 때마다 저장 — 나갔다 와도 이어서 함 (오늘의·랜덤 퍼즐, 내 맵은 저장 안 함)
-        didSet { if savesDraft { progress.saveDraft(codeBlocks, for: stage.id) } }
+        didSet { if savesDraft { progress.solutions.saveDraft(codeBlocks, for: stage.id) } }
     }
 
     /// 코드를 자동 저장하는 스테이지인지 — 진행도를 남기는 스테이지 중 오늘의 퍼즐은 매일 바뀌어 제외
@@ -172,10 +172,10 @@ final class GameViewModel {
     /// 저장해 둔 마지막 코드로 시작 — 저장하지 않는 스테이지거나 기록이 없으면 빈 코드 그대로
     /// 스테이지를 고쳐서 지금 팔레트에 없는 블럭이 들어 있으면 버림 (예: 함수 재설계 전 4장 코드의 "만약에")
     private func restoreDraft() {
-        guard savesDraft, let saved = progress.draft(for: stage.id) else { return }
+        guard savesDraft, let saved = progress.solutions.draft(for: stage.id) else { return }
         let palette = Set(stage.paletteBlocks)
         guard Self.allTypes(in: saved).isSubset(of: palette) else {
-            progress.saveDraft([], for: stage.id)
+            progress.solutions.saveDraft([], for: stage.id)
             return
         }
         codeBlocks = saved
@@ -692,7 +692,7 @@ final class GameViewModel {
         }
         clearedStars = stars
         // 챕터 스테이지면 이 풀이를 최고 풀이 후보로 기록 (챕터 화면 "내 풀이 보기")
-        if savesDraft { progress.recordSolution(codeBlocks, blockCount: totalBlockCount, stars: stars, for: stage.id) }
+        if savesDraft { progress.solutions.recordSolution(codeBlocks, blockCount: totalBlockCount, stars: stars, for: stage.id) }
         currentBlockPath = nil
         callBlockPath = nil
         gameState = .success
@@ -706,7 +706,7 @@ final class GameViewModel {
                 blockCount: totalBlockCount
             )
             // 기록을 남긴 뒤 업적 판정 — 새로 얻은 배지는 클리어 화면이 알림으로 보여 줌
-            newAchievements = progress.evaluateAchievements(customMapCount: customMapCount())
+            newAchievements = progress.achievements.evaluate(progress.achievementStats(customMapCount: customMapCount()))
         }
     }
 

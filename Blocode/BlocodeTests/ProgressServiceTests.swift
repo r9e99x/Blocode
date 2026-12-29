@@ -22,13 +22,12 @@ extension ProgressService {
 
     /// 저장이 항상 실패하는 저장소 — 1-1을 별 1개로 깬 기록과 "남는 맵"이 든 파일을 읽기 전용으로 엶
     static func makeReadOnly(defaults: UserDefaults = isolatedDefaults()) throws -> ProgressService {
-        let schema = Schema([StageProgress.self, CustomMap.self])
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("readonly-\(UUID().uuidString).store")
-        let writable = ProgressService(configuration: ModelConfiguration(schema: schema, url: url), defaults: isolatedDefaults())
+        let writable = ProgressService(configuration: ModelConfiguration(schema: AppDatabase.schema, url: url), defaults: isolatedDefaults())
         writable.recordClear(stageId: "ch1_stage1", stars: 1, blockCount: 9)
         writable.modelContainer.mainContext.insert(CustomMap(name: "남는 맵", mapJSON: Data(), paletteRaw: [], threeStar: 1, twoStar: 1))
         try writable.modelContainer.mainContext.save()
-        return ProgressService(configuration: ModelConfiguration(schema: schema, url: url, allowsSave: false), defaults: defaults)
+        return ProgressService(configuration: ModelConfiguration(schema: AppDatabase.schema, url: url, allowsSave: false), defaults: defaults)
     }
 }
 
@@ -126,13 +125,12 @@ struct ProgressServiceTests {
 
     @Test("저장소를 열 수 없으면 앱을 끄지 않고 메모리 저장소로 대신함")
     func unopenableStoreFallsBackToMemory() throws {
-        let schema = Schema([StageProgress.self, CustomMap.self])
         // 데이터베이스가 아닌 내용으로 채운 손상된 저장소 파일 — 열기가 반드시 실패함
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("broken-\(UUID().uuidString).store")
         try Data("이건 데이터베이스가 아님".utf8).write(to: url)
         defer { try? FileManager.default.removeItem(at: url) }
-        let broken = ModelConfiguration(schema: schema, url: url)
-        let (container, usedFallback) = ProgressService.makeContainer(schema: schema, configuration: broken)
+        let broken = ModelConfiguration(schema: AppDatabase.schema, url: url)
+        let (container, usedFallback) = AppDatabase.makeContainer(configuration: broken)
         #expect(usedFallback)
         // 대신 만든 저장소에도 정상적으로 쓰고 읽을 수 있음
         container.mainContext.insert(StageProgress(stageId: "ch1_stage1"))
@@ -145,8 +143,7 @@ struct ProgressServiceTests {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("broken-\(UUID().uuidString).store")
         try Data("이건 데이터베이스가 아님".utf8).write(to: url)
         defer { try? FileManager.default.removeItem(at: url) }
-        let schema = Schema([StageProgress.self, CustomMap.self])
-        #expect(ProgressService(configuration: ModelConfiguration(schema: schema, url: url), defaults: isolatedDefaults()).failedToLoad)
+        #expect(ProgressService(configuration: ModelConfiguration(schema: AppDatabase.schema, url: url), defaults: isolatedDefaults()).failedToLoad)
         #expect(!ProgressService.makeForTesting().failedToLoad)
     }
 
@@ -166,12 +163,12 @@ struct ProgressServiceTests {
     @Test("초기화에 실패하면 기록·놓아 둔 블럭·배지를 하나도 지우지 않음")
     func failedResetKeepsEverything() throws {
         let progress = try ProgressService.makeReadOnly()
-        progress.saveDraft([Block(type: .moveForward)], for: "ch1_stage1")
-        progress.evaluateAchievements(customMapCount: 0)
+        progress.solutions.saveDraft([Block(type: .moveForward)], for: "ch1_stage1")
+        progress.achievements.evaluate(progress.achievementStats(customMapCount: 0))
         #expect(!progress.resetAll())
         #expect(progress.isCleared("ch1_stage1"))
-        #expect(progress.draft(for: "ch1_stage1")?.count == 1)
-        #expect(progress.achievementStatuses(customMapCount: 0).contains { $0.isUnlocked })
+        #expect(progress.solutions.draft(for: "ch1_stage1")?.count == 1)
+        #expect(progress.achievements.statuses(progress.achievementStats(customMapCount: 0)).contains { $0.isUnlocked })
     }
 
     private let streakKey = "blocode_streak"

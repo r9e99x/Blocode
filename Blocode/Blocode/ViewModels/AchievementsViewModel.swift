@@ -28,9 +28,9 @@ final class AchievementsViewModel {
 
     /// 판정 후 목록 새로 채우기 — 얻은 배지가 앞, 같은 상태끼리는 정의 순서
     func refresh() {
-        let count = customMapCount()
-        progress.evaluateAchievements(customMapCount: count)
-        let all = progress.achievementStatuses(customMapCount: count)
+        let stats = progress.achievementStats(customMapCount: customMapCount())
+        progress.achievements.evaluate(stats)
+        let all = progress.achievements.statuses(stats)
         statuses = all.filter(\.isUnlocked) + all.filter { !$0.isUnlocked }
     }
 }
