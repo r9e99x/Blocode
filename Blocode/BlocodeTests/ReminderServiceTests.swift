@@ -355,6 +355,23 @@ struct NotificationRoutingTests {
         #expect(vm.takePendingDailyPuzzleRoute() == nil)  // 같은 요청으로 두 번 이동하지 않음
     }
 
+    @Test("저장 안 한 에디터가 붙잡고 있으면 이동을 미루고, 놓아 주면 신호와 함께 이동")
+    func editorHoldsRequest() {
+        let progress = ProgressService.makeForTesting()
+        progress.devUnlock(throughChapter: 3, chapters: ChapterCatalog.all)
+        let router = NotificationRouter()
+        let vm = HomeViewModel(progress: progress, router: router, now: { self.fixedNoon() }, calendar: seoulCalendar)
+
+        router.isHeldByEditor = true
+        router.requestDailyPuzzle()
+        #expect(!vm.hasPendingDailyPuzzle)
+        #expect(vm.takePendingDailyPuzzleRoute() == nil)
+        #expect(router.pendingDailyPuzzle)  // 버리지 않고 남겨 둠
+
+        #expect(observationFires(reading: { _ = vm.hasPendingDailyPuzzle }, when: { router.isHeldByEditor = false }))
+        #expect(vm.takePendingDailyPuzzleRoute() == .dailyPuzzle(20261112))
+    }
+
     @Test("일일 퍼즐이 잠겨 있으면 요청은 버려지고 이동하지 않음")
     func lockedDiscardsRequest() {
         let router = NotificationRouter()

@@ -72,9 +72,13 @@ final class MapEditorViewModel {
     // MARK: 상태
 
     private(set) var map: MapData
-    /// 맵 이름 — 이름을 바꾸면 저장 알림은 사라짐 (길이 제한은 limitNameLength())
+    /// 맵 이름 — 이름을 바꾸면 저장 알림은 사라지고 저장 안 한 상태가 됨 (길이 제한은 limitNameLength())
+    /// (입력칸이 같은 글자를 다시 넣기도 해서, 실제로 달라졌을 때만 저장 안 한 상태로 봄)
     var name: String {
-        didSet { notice = nil }
+        didSet {
+            notice = nil
+            if name != oldValue { isDirty = true }
+        }
     }
 
     /// 이름이 최대 길이를 넘으면 잘라 냄 — 화면이 이름이 바뀐 뒤(onChange) 부름

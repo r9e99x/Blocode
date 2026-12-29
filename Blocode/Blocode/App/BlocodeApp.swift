@@ -28,6 +28,9 @@ struct BlocodeApp: App {
     /// 앱 최초 설치 시 false → 온보딩 표시 후 true로 저장
     @AppStorage(SettingsService.hasSeenOnboardingKey) private var hasSeenOnboarding = false
 
+    /// 저장된 기록을 불러오지 못한 채 켜졌으면 안내 카드를 보여 줌 — 확인을 누르면 닫힘
+    @State private var showsLoadFailedNotice = ProgressService.shared.failedToLoad
+
     /// 앱 활성/백그라운드 상태 — 홈 화면으로 나가면 배경음악을 멈추고, 돌아오면 다시 재생하는 데 사용
     @Environment(\.scenePhase) private var scenePhase
 
@@ -59,6 +62,15 @@ struct BlocodeApp: App {
                     OnboardingView {
                         hasSeenOnboarding = true
                     }
+                }
+            }
+            .overlay {
+                if showsLoadFailedNotice {
+                    ConfirmCardOverlay(
+                        icon: "exclamationmark.triangle.fill", title: "기록을 불러오지 못했어요",
+                        message: "지금은 임시로 실행 중이라 새로 깬 기록과 만든 맵이 저장되지 않을 수 있어요. 앱을 완전히 껐다가 다시 켜 주세요.",
+                        accentColor: .switchOrange, primaryTitle: "확인",
+                        onPrimary: { showsLoadFailedNotice = false }, onDismiss: { showsLoadFailedNotice = false })
                 }
             }
             #if os(macOS)

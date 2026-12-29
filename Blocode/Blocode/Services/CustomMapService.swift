@@ -58,10 +58,14 @@ final class CustomMapService {
 
     // MARK: - 읽기
 
-    /// 저장소에서 맵 목록을 다시 읽어 미러를 갱신
+    /// 저장소에서 맵 목록을 다시 읽어 미러를 갱신 — 읽지 못하면 이전 목록을 유지 (만든 맵이 모두 사라진 것처럼 보이지 않게)
     func reload() {
         let descriptor = FetchDescriptor<CustomMap>(sortBy: [SortDescriptor(\.updatedAt, order: .reverse)])
-        maps = (try? context.fetch(descriptor)) ?? []
+        do {
+            maps = try context.fetch(descriptor)
+        } catch {
+            logger.error("맵 목록 읽기 실패: \(String(describing: error), privacy: .public)")
+        }
     }
 
     /// 번호로 맵 찾기
@@ -109,14 +113,22 @@ final class CustomMapService {
     }
 
     /// 맵 삭제
-    func delete(_ map: CustomMap) {
-        context.delete(map)
+    /// - Returns: 지웠으면 true — 실패하면 맵이 목록에 그대로 남음
+    @discardableResult
+    func delete(_ map: CustomMap) -> Bool {
+        let id = map.id
         do {
+            // 번호로 지우는 방식을 씀 — context.delete(map)은 저장에 실패해 되돌려도 다시 읽을 때 그 맵이 빠져서, 앱을 다시 켤 때까지 사라진 것처럼 보임
+            try context.delete(model: CustomMap.self, where: #Predicate { $0.id == id })
             try context.save()
         } catch {
             logger.error("맵 삭제 실패: \(String(describing: error), privacy: .public)")
             context.rollback()
+            reload()
+            return false
         }
-        reload()
+        // 다시 읽지 않고 목록에서 바로 뺌 — 읽기에 실패해 이전 목록이 남으면 지워진 맵을 화면이 건드리게 됨
+        maps.removeAll { $0 === map }
+        return true
     }
 }

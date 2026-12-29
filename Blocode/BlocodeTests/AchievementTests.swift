@@ -79,6 +79,21 @@ struct AchievementTests {
         vm.reset()
     }
 
+    @Test("클리어 기록을 저장하지 못하면 클리어 화면은 그대로 뜨고 안내가 켜짐")
+    func failedSaveShowsNotice() async throws {
+        let stage = try #require(StageLoader.load(chapter: 1, stage: 1))
+        for (progress, isFailing) in [(ProgressService.makeForTesting(), false), (try .makeReadOnly(), true)] {
+            let vm = GameViewModel(stage: stage, progress: progress, executionSpeed: { 1000 }, customMapCount: { 0 })
+            vm.codeBlocks = (0..<4).map { _ in Block(type: .moveForward) }
+            vm.run()
+            try await waitWhileRunning(vm)
+            #expect(vm.gameState == .success)
+            #expect(vm.showsSaveFailedNotice == isFailing)
+            vm.dismissSaveFailedNotice()
+            #expect(!vm.showsSaveFailedNotice)
+        }
+    }
+
     @Test("업적 화면은 얻은 배지를 앞에 놓음")
     func screenListsUnlockedFirst() {
         let progress = ProgressService.makeForTesting()

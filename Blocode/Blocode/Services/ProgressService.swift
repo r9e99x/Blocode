@@ -54,6 +54,10 @@ final class ProgressService {
     /// 메인 스레드 전용 컨텍스트 (모든 호출이 메인이라 안전)
     private var context: ModelContext { modelContainer.mainContext }
 
+    /// 저장된 기록을 불러오지 못한 채 켜졌는지 — 저장소를 열지 못해 메모리 저장소로 대신했거나, 열었지만 읽지 못함
+    /// 앱이 켜질 때 사용자에게 알리는 데 씀 (알리지 않으면 기록이 모두 사라진 것처럼 보임)
+    private(set) var failedToLoad: Bool
+
     // MARK: 관찰 대상 — 뷰가 감지하는 진행도 미러
     /// key: stageId (예: "ch1_stage1"), value: StageResult
     /// SwiftData가 원본(source of truth)이고, 이 딕셔너리는 읽기 가속용 미러
@@ -73,18 +77,21 @@ final class ProgressService {
     // MARK: 초기화
 
     /// 초기화 시 SwiftData 컨테이너를 생성하고 저장된 진행도를 미러로 로드
-    /// 앱은 항상 기본값(영구 저장)인 `shared`를 쓰고, 테스트만 메모리 저장소와 격리된 UserDefaults를 주입
-    init(isStoredInMemoryOnly: Bool = false, defaults: UserDefaults = .standard) {
+    /// 앱은 항상 기본값(영구 저장)인 `shared`를 쓰고, 테스트만 메모리 저장소(또는 직접 만든 저장소 설정)와 격리된 UserDefaults를 주입
+    init(isStoredInMemoryOnly: Bool = false, configuration: ModelConfiguration? = nil,
+         defaults: UserDefaults = .standard) {
         self.defaults = defaults
         // 진행도와 사용자 맵 모델을 한 스키마로 컨테이너 생성 (진행도 초기화는 StageProgress만 지움)
         let schema = Schema([StageProgress.self, CustomMap.self])
-        let config = ModelConfiguration(
+        let config = configuration ?? ModelConfiguration(
             schema: schema,
             isStoredInMemoryOnly: isStoredInMemoryOnly  // 기본값 false = 영구 저장 (앱 종료 후에도 유지)
             // 주의: iCloud 동기화 시 여기에 cloudKitDatabase 옵션 추가 예정
             //       (Apple Developer 등록 필요 → 현재는 비활성)
         )
-        modelContainer = Self.makeContainer(schema: schema, configuration: config).container
+        let opened = Self.makeContainer(schema: schema, configuration: config)
+        modelContainer = opened.container
+        failedToLoad = opened.usedFallback
 
         // SwiftData → 메모리 미러 채우기
         reloadMirror()
@@ -133,9 +140,16 @@ final class ProgressService {
     // MARK: - 미러 동기화
 
     /// SwiftData에 저장된 모든 StageProgress를 읽어 `results` 미러를 재구성
-    /// (쓰기 직후 호출하여 관찰 대상 변경 → 뷰 자동 갱신)
+    /// 읽지 못하면 미러를 그대로 두고 failedToLoad로 알림
     private func reloadMirror() {
-        let all = (try? context.fetch(FetchDescriptor<StageProgress>())) ?? []
+        let all: [StageProgress]
+        do {
+            all = try context.fetch(FetchDescriptor<StageProgress>())
+        } catch {
+            Self.logger.error("진행도 읽기 실패(reloadMirror): \(String(describing: error), privacy: .public)")
+            failedToLoad = true
+            return
+        }
         var dict: [String: StageResult] = [:]
         for p in all {
             dict[p.stageId] = StageResult(
@@ -285,37 +299,40 @@ final class ProgressService {
 
     /// 스테이지 클리어 기록 저장 (별점/블럭수가 기존보다 좋을 때만 갱신)
     /// SwiftData에 upsert(있으면 갱신, 없으면 생성) 후 미러를 다시 채움
-    func recordClear(stageId: String, stars: Int, blockCount: Int) {
-        // 동일 stageId의 기존 기록 조회
-        let descriptor = FetchDescriptor<StageProgress>(
-            predicate: #Predicate { $0.stageId == stageId }
-        )
-        let existing = (try? context.fetch(descriptor))?.first
-
-        let progress: StageProgress
-        if let existing {
-            progress = existing
-        } else {
-            // 신규 기록 생성 후 컨텍스트에 삽입
-            progress = StageProgress(stageId: stageId)
-            context.insert(progress)
-        }
-
-        // 더 좋은 기록(별 최댓값 / 블럭 최솟값)으로만 갱신 — 기존 로직과 동일
-        progress.update(stars: stars, blockCount: blockCount)
-
-        // 변경 사항 영속화 (실패 시 로그 — 진행도 유실 원인 추적용)
+    /// - Returns: 저장됐으면 true — 실패하면 별과 연속 일수를 바꾸지 않고, 클리어 화면이 사용자에게 알림
+    @discardableResult
+    func recordClear(stageId: String, stars: Int, blockCount: Int) -> Bool {
         do {
+            // 동일 stageId의 기존 기록 조회 — 읽지 못했을 때 새로 만들면 같은 스테이지 기록이 두 개가 되므로 여기서 멈춤
+            let descriptor = FetchDescriptor<StageProgress>(
+                predicate: #Predicate { $0.stageId == stageId }
+            )
+            let progress: StageProgress
+            if let existing = try context.fetch(descriptor).first {
+                progress = existing
+            } else {
+                // 신규 기록 생성 후 컨텍스트에 삽입
+                progress = StageProgress(stageId: stageId)
+                context.insert(progress)
+            }
+
+            // 더 좋은 기록(별 최댓값 / 블럭 최솟값)으로만 갱신 — 기존 로직과 동일
+            progress.update(stars: stars, blockCount: blockCount)
             try context.save()
+
+            // 메모리 미러는 바뀐 한 줄만 고침 → 관찰 대상 변경으로 뷰 자동 갱신
+            // (예전엔 저장할 때마다 진행도 전체를 다시 읽어 딕셔너리를 새로 만들었음 — 개발자 해금처럼 연달아 저장하면 매번 전체를 읽었음)
+            results[stageId] = StageResult(isCleared: progress.isCleared, stars: progress.stars,
+                                           bestBlockCount: progress.bestBlockCount)
+            // 연속 일수 갱신
+            updateStreak()
+            return true
         } catch {
             Self.logger.error("진행도 저장 실패(recordClear): \(String(describing: error), privacy: .public)")
+            // 되돌리지 않고 남겨 두면 다음 저장 때 같은 기록이 두 개로 저장됨 (저장 공간이 꽉 찬 디스크에서 확인)
+            context.rollback()
+            return false
         }
-        // 메모리 미러는 바뀐 한 줄만 고침 → 관찰 대상 변경으로 뷰 자동 갱신
-        // (예전엔 저장할 때마다 진행도 전체를 다시 읽어 딕셔너리를 새로 만들었음 — 개발자 해금처럼 연달아 저장하면 매번 전체를 읽었음)
-        results[stageId] = StageResult(isCleared: progress.isCleared, stars: progress.stars,
-                                       bestBlockCount: progress.bestBlockCount)
-        // 연속 일수 갱신
-        updateStreak()
     }
 
     /// 해당 날짜에 스테이지를 하나라도 클리어했는지 — 복습 알림이 오늘 알릴지 정하는 데 사용
@@ -470,18 +487,23 @@ final class ProgressService {
 
     /// 모든 스테이지 클리어 기록 초기화 — SwiftData에서도 전부 삭제
     /// (streak는 기존 동작과 동일하게 건드리지 않음)
-    func resetAll() {
-        // SwiftData의 StageProgress 전체 삭제 (실패 시 로그)
+    /// - Returns: 지웠으면 true — 실패하면 아무것도 지우지 않음 (기록은 남았는데 풀이와 배지만 사라지지 않게)
+    @discardableResult
+    func resetAll() -> Bool {
+        // SwiftData의 StageProgress 전체 삭제
         do {
             try context.delete(model: StageProgress.self)
             try context.save()
         } catch {
             Self.logger.error("진행도 초기화 실패(resetAll): \(String(describing: error), privacy: .public)")
+            context.rollback()
+            return false
         }
         // 메모리 미러 비우기 → 관찰 대상 변경으로 뷰 자동 갱신
         results = [:]
         removeAllDrafts()  // 스테이지에 놓아 둔 코드와 최고 풀이도 함께 비움
         defaults.removeObject(forKey: achievementsKey)  // 얻은 배지도 함께
+        return true
     }
 }
 

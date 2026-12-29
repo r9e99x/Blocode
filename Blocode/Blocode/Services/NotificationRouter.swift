@@ -20,6 +20,9 @@ final class NotificationRouter {
     /// 오늘의 퍼즐을 열라는 요청이 대기 중인지
     private(set) var pendingDailyPuzzle = false
 
+    /// 저장 안 한 맵 에디터가 떠 있어 이동을 미루는 중인지 — 맥은 퍼즐을 열면 에디터가 사라지므로 에디터가 나가기 확인부터 받음
+    var isHeldByEditor = false
+
     func requestDailyPuzzle() {
         pendingDailyPuzzle = true
     }

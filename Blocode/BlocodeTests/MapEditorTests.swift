@@ -506,6 +506,24 @@ struct MapEditorTests {
         _ = progress
     }
 
+    @Test("이름만 바꿔도 저장 안 한 상태가 되고, 같은 이름을 다시 넣으면 그대로")
+    func renameAloneMarksDirty() throws {
+        let (service, progress) = makeService()
+        let editor = makeEditor()
+        editor.name = "첫 맵"
+        #expect(editor.isDirty)
+        let saved = try editor.save(to: service)
+        #expect(!editor.isDirty)
+        editor.name = "첫 맵"
+        #expect(!editor.isDirty)
+
+        let reopened = try #require(MapEditorViewModel(editing: saved))
+        #expect(!reopened.isDirty)
+        reopened.name = "새 이름"
+        #expect(reopened.isDirty)
+        _ = progress
+    }
+
     @Test("이름이 없거나 풀 수 없는 맵은 저장되지 않음")
     func saveRejections() {
         let (service, progress) = makeService()

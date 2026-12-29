@@ -209,6 +209,16 @@ struct StageView: View {
                 .transition(.opacity)
             }
 
+            // MARK: 클리어 기록을 저장하지 못했을 때 — 닫으면 클리어 화면은 그대로 이어짐
+            if viewModel.showsSaveFailedNotice {
+                ConfirmCardOverlay(icon: "exclamationmark.triangle.fill", title: "기록을 저장하지 못했어요",
+                                   message: "이번 기록은 남지 않았어요. 기기의 저장 공간을 확인하고 다시 도전해 주세요.",
+                                   accentColor: .switchOrange, primaryTitle: "확인",
+                                   onPrimary: viewModel.dismissSaveFailedNotice,
+                                   onDismiss: viewModel.dismissSaveFailedNotice)
+                    .transition(.opacity)
+            }
+
             // MARK: 처음 만나는 블럭 설명 — 새 블럭이 처음 나오는 스테이지에서 딱 한 번
             if let item = intro.current {
                 ConfirmCardOverlay(icon: item.block.iconName, title: item.title, message: item.message,
@@ -232,6 +242,7 @@ struct StageView: View {
         }
         .animation(.spring(duration: 0.3), value: viewModel.gameState)
         .animation(.easeInOut(duration: 0.2), value: viewModel.showsSingleFunctionNotice)
+        .animation(.easeInOut(duration: 0.2), value: viewModel.showsSaveFailedNotice)
         .background(Color.appBackground.ignoresSafeArea())
         .onAppear { setupScene() }  // 씬 초기화
         // 실행 중에 화면을 떠나면 실행을 멈춤 — 실행 중엔 설정 버튼이 비활성이라 이 조건은 화면 이탈 때만 걸림

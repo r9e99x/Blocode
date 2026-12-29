@@ -103,12 +103,13 @@ final class HomeViewModel {
     // MARK: - 알림으로 열기
 
     /// 알림을 눌러 생긴 "오늘의 퍼즐 열기" 요청이 대기 중인지 — 화면이 이 값의 변화를 보고 이동을 시도
-    var hasPendingDailyPuzzle: Bool { router.pendingDailyPuzzle }
+    /// 저장 안 한 에디터가 붙잡고 있으면 아직 없는 것으로 봄 (놓아 주면 true로 바뀌어 화면이 그때 이동)
+    var hasPendingDailyPuzzle: Bool { router.pendingDailyPuzzle && !router.isHeldByEditor }
 
     /// 대기 중인 요청을 한 번만 가져가 이동할 경로로 바꿈 — 요청이 없거나 일일 퍼즐이 아직 잠겨 있으면 nil
     /// (잠겨 있을 때도 요청은 버려서, 나중에 풀렸을 때 뜬금없이 이동하지 않게 함)
     func takePendingDailyPuzzleRoute() -> AppRoute? {
-        guard router.consumeDailyPuzzle(), isUnlocked(.dailyPuzzle) else { return nil }
+        guard hasPendingDailyPuzzle, router.consumeDailyPuzzle(), isUnlocked(.dailyPuzzle) else { return nil }
         return .dailyPuzzle(dailyPuzzle.key)
     }
 

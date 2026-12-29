@@ -376,6 +376,16 @@ struct CustomMapServiceTests {
         _ = progress
     }
 
+    @Test("삭제에 실패하면 알리고 맵은 목록에 그대로 남음")
+    func failedDeleteKeepsMap() throws {
+        let progress = try ProgressService.makeReadOnly()
+        let service = CustomMapService(container: progress.modelContainer)
+        let vm = CustomMapListViewModel(service: service)
+        let id = try #require(service.maps.first?.id)
+        #expect(!vm.delete(id: id))
+        #expect(vm.rows.map(\.name) == ["남는 맵"])
+    }
+
     @Test("새 서비스로 다시 읽어도 저장된 맵이 있음")
     func persistsInContainer() throws {
         let (service, progress) = makeService()

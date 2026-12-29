@@ -120,10 +120,13 @@ final class SettingsViewModel {
 
     /// 진행도 초기화 — 온보딩도 다시 보게 함
     /// 앱 진입점이 같은 키를 관찰하므로 화면은 자동으로 온보딩으로 바뀌고, 설정·게임 화면도 함께 사라짐
-    func resetProgress() {
-        progress.resetAll()
+    /// - Returns: 초기화했으면 true — 기록을 지우지 못했으면 나머지도 그대로 두고 false
+    @discardableResult
+    func resetProgress() -> Bool {
+        guard progress.resetAll() else { return false }
         learning.reset()
         settings.resetOnboarding()
+        return true
     }
 
     // MARK: - 개발자 (테스트 편의용 임시 기능, 정식 배포 전 제거 예정)

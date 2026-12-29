@@ -63,6 +63,11 @@ final class GameViewModel {
     /// 이번 클리어로 새로 얻은 업적 배지 — 클리어 화면 "새 배지" 알림 (없으면 빈 배열)
     private(set) var newAchievements: [Achievement] = []
 
+    /// 클리어 기록을 저장하지 못했다는 안내 팝업 표시 여부 — 클리어 화면 위에 뜸
+    private(set) var showsSaveFailedNotice = false
+
+    func dismissSaveFailedNotice() { showsSaveFailedNotice = false }
+
     /// 만든 나만의 맵 수 — "맵 제작자" 배지 판정용 (테스트는 주입, 기본은 공용 저장소)
     @ObservationIgnored private let customMapCount: () -> Int
 
@@ -676,7 +681,7 @@ final class GameViewModel {
 
         // 클리어 기록 저장 (더 좋은 기록이면 갱신) — 사용자 맵과 랜덤 퍼즐은 별·진행도·연속 기록에 남기지 않음
         if stage.recordsProgress {
-            progress.recordClear(
+            showsSaveFailedNotice = !progress.recordClear(
                 stageId: stage.id,
                 stars: stars,
                 blockCount: totalBlockCount

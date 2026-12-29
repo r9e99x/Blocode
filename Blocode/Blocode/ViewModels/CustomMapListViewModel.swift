@@ -59,9 +59,11 @@ final class CustomMapListViewModel {
 
     var isEmpty: Bool { service.maps.isEmpty }
 
-    func delete(id: UUID) {
-        guard let map = service.map(withID: id) else { return }
-        service.delete(map)
+    /// 맵 삭제 — 지우지 못했으면 false (이미 없는 맵은 지워진 것으로 봄)
+    @discardableResult
+    func delete(id: UUID) -> Bool {
+        guard let map = service.map(withID: id) else { return true }
+        return service.delete(map)
     }
 
     // MARK: - 가공

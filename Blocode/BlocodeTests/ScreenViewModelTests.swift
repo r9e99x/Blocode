@@ -205,12 +205,13 @@ struct ChapterViewModelTests {
 struct SettingsViewModelTests {
 
     /// 격리된 저장소로 VM 구성 — 실제 설정·진행도와 소리에 영향 없음
-    private func makeFixture(applyMusicEnabled: @escaping (Bool) -> Void = { _ in })
+    private func makeFixture(progress: ProgressService = .makeForTesting(), applyMusicEnabled: @escaping (Bool) -> Void = { _ in })
     -> (vm: SettingsViewModel, settings: SettingsService, progress: ProgressService, defaults: UserDefaults) {
         let defaults = isolatedDefaults()
         let settings = SettingsService(defaults: defaults)
-        let progress = ProgressService.makeForTesting()
-        let vm = SettingsViewModel(settings: settings, progress: progress, applyMusicEnabled: applyMusicEnabled)
+        // 학습 보관함도 격리 — 넣지 않으면 초기화 테스트가 이 맥에 설치된 실제 앱의 카드 수집을 지움
+        let vm = SettingsViewModel(settings: settings, progress: progress,
+                                   learning: LearningService(defaults: defaults), applyMusicEnabled: applyMusicEnabled)
         return (vm, settings, progress, defaults)
     }
 
@@ -283,9 +284,21 @@ struct SettingsViewModelTests {
         defaults.set(true, forKey: SettingsService.hasSeenOnboardingKey)
         progress.recordClear(stageId: "ch1_stage1", stars: 3, blockCount: 1)
 
-        vm.resetProgress()
+        #expect(vm.resetProgress())
         #expect(progress.results.isEmpty)
         #expect(defaults.bool(forKey: SettingsService.hasSeenOnboardingKey) == false)
+    }
+
+    @Test("기록을 지우지 못하면 온보딩과 카드 수집도 그대로 둠")
+    func failedReset_keepsOnboarding() throws {
+        let (vm, _, progress, defaults) = makeFixture(progress: try .makeReadOnly())
+        defaults.set(true, forKey: SettingsService.hasSeenOnboardingKey)
+        LearningService(defaults: defaults).markSeen(.moveForward)
+
+        #expect(!vm.resetProgress())
+        #expect(progress.isCleared("ch1_stage1"))
+        #expect(defaults.bool(forKey: SettingsService.hasSeenOnboardingKey))
+        #expect(LearningService(defaults: defaults).seenBlocks == [.moveForward])
     }
 
     @Test("개발자 해금 — 지정한 챕터까지만 3별 처리")

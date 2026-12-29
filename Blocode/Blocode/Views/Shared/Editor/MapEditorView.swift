@@ -24,6 +24,8 @@ struct MapEditorView: View {
     @State private var showLeaveConfirm = false
     /// 테스트 플레이 중인 스테이지 — 값이 있으면 게임 화면을 전체 화면으로 띄움
     @State private var testStage: Stage?
+    /// 알림으로 오늘의 퍼즐을 열려는 요청 창구 — @Observable이라 요청이 들어오면 다시 그려짐
+    private let router = NotificationRouter.shared
 
     /// - Parameter editingID: 이미 저장된 맵을 고칠 때 그 맵의 번호 (없거나 손상된 맵이면 새 맵으로 열림)
     init(editingID: UUID? = nil, service: CustomMapService? = nil,
@@ -67,6 +69,15 @@ struct MapEditorView: View {
         }
         // 이름 길이 제한 — 규칙은 ViewModel, 자르는 시점만 화면이 알림 (입력칸이 잘린 글자로 갱신되도록 다음 갱신에서)
         .onChange(of: editor.name) { _, _ in editor.limitNameLength() }
+        #if os(macOS)
+        // 맥은 알림으로 오늘의 퍼즐을 열면 에디터가 사라짐 — 저장 안 한 내용이 있으면 이동을 미루고 나가기 확인부터 받음
+        // (아이폰·아이패드는 퍼즐이 홈 탭에 열리고 에디터는 내 맵 탭에 그대로 남음)
+        .onChange(of: editor.isDirty, initial: true) { _, isDirty in router.isHeldByEditor = isDirty }
+        .onChange(of: router.pendingDailyPuzzle && router.isHeldByEditor) { _, isWaiting in
+            if isWaiting { showLeaveConfirm = true }
+        }
+        .onDisappear { router.isHeldByEditor = false }
+        #endif
         .hideNavigationBar()
     }
 
@@ -351,14 +362,18 @@ struct MapEditorView: View {
         ConfirmCardOverlay(
             icon: "exclamationmark.triangle.fill",
             title: "저장하지 않고 나갈까요?",
-            message: "고친 내용이 저장되지 않아요.",
+            message: router.pendingDailyPuzzle ? "오늘의 퍼즐을 열면 고친 내용이 저장되지 않아요." : "고친 내용이 저장되지 않아요.",
             accentColor: .switchOrange,
             primaryTitle: "나가기",
             onPrimary: {
                 showLeaveConfirm = false
-                onClose()
+                router.isHeldByEditor = false  // 기다리던 퍼즐이 있으면 셸이 이 화면을 퍼즐로 바꿈
+                if !router.pendingDailyPuzzle { onClose() }
             },
-            onDismiss: { showLeaveConfirm = false },
+            onDismiss: {
+                showLeaveConfirm = false
+                router.consumeDailyPuzzle()  // 계속 편집하기로 했으니 기다리던 퍼즐 요청은 버림
+            },
             showsCancel: true
         )
     }

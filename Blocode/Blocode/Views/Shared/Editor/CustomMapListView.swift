@@ -57,6 +57,7 @@ struct CustomMapListView: View {
     let onEdit: (UUID) -> Void
 
     @State private var deleteTarget: CustomMapListViewModel.Row?
+    @State private var showDeleteFailed = false  // 맵을 지우지 못했다는 안내 표시 여부
 
     init(service: CustomMapService? = nil, onBack: (() -> Void)? = nil,
          onNew: @escaping () -> Void, onPlay: @escaping (UUID) -> Void, onEdit: @escaping (UUID) -> Void) {
@@ -80,6 +81,7 @@ struct CustomMapListView: View {
         .background(Color.appBackground.ignoresSafeArea())
         .overlay {
             if let target = deleteTarget { deleteConfirm(target) }
+            if showDeleteFailed { deleteFailedNotice }
         }
         .hideNavigationBar()
     }
@@ -280,11 +282,23 @@ struct CustomMapListView: View {
             accentColor: .failureRed,
             primaryTitle: "삭제",
             onPrimary: {
-                vm.delete(id: row.id)
+                showDeleteFailed = !vm.delete(id: row.id)
                 deleteTarget = nil
             },
             onDismiss: { deleteTarget = nil },
             showsCancel: true
+        )
+    }
+
+    private var deleteFailedNotice: some View {
+        ConfirmCardOverlay(
+            icon: "exclamationmark.triangle.fill",
+            title: "맵을 삭제하지 못했어요",
+            message: "맵은 그대로 남아 있어요. 잠시 후 다시 시도해 주세요.",
+            accentColor: .failureRed,
+            primaryTitle: "확인",
+            onPrimary: { showDeleteFailed = false },
+            onDismiss: { showDeleteFailed = false }
         )
     }
 }

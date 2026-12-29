@@ -19,6 +19,17 @@ extension ProgressService {
     static func makeForTesting(defaults: UserDefaults = isolatedDefaults()) -> ProgressService {
         ProgressService(isStoredInMemoryOnly: true, defaults: defaults)
     }
+
+    /// 저장이 항상 실패하는 저장소 — 1-1을 별 1개로 깬 기록과 "남는 맵"이 든 파일을 읽기 전용으로 엶
+    static func makeReadOnly(defaults: UserDefaults = isolatedDefaults()) throws -> ProgressService {
+        let schema = Schema([StageProgress.self, CustomMap.self])
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("readonly-\(UUID().uuidString).store")
+        let writable = ProgressService(configuration: ModelConfiguration(schema: schema, url: url), defaults: isolatedDefaults())
+        writable.recordClear(stageId: "ch1_stage1", stars: 1, blockCount: 9)
+        writable.modelContainer.mainContext.insert(CustomMap(name: "남는 맵", mapJSON: Data(), paletteRaw: [], threeStar: 1, twoStar: 1))
+        try writable.modelContainer.mainContext.save()
+        return ProgressService(configuration: ModelConfiguration(schema: schema, url: url, allowsSave: false), defaults: defaults)
+    }
 }
 
 /// 실행이 끝날 때까지 기다림 — 여러 테스트 파일이 함께 씀
@@ -127,6 +138,40 @@ struct ProgressServiceTests {
         container.mainContext.insert(StageProgress(stageId: "ch1_stage1"))
         try container.mainContext.save()
         #expect(try container.mainContext.fetch(FetchDescriptor<StageProgress>()).count == 1)
+    }
+
+    @Test("저장소를 열지 못하면 불러오기 실패로 표시하고, 정상 저장소면 표시하지 않음")
+    func failedToLoadIsReported() throws {
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("broken-\(UUID().uuidString).store")
+        try Data("이건 데이터베이스가 아님".utf8).write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let schema = Schema([StageProgress.self, CustomMap.self])
+        #expect(ProgressService(configuration: ModelConfiguration(schema: schema, url: url), defaults: isolatedDefaults()).failedToLoad)
+        #expect(!ProgressService.makeForTesting().failedToLoad)
+    }
+
+    @Test("클리어 저장에 실패하면 알리고, 별과 연속 일수는 그대로 둠")
+    func failedClearIsReported() throws {
+        let progress = try ProgressService.makeReadOnly()
+        #expect(!progress.failedToLoad)
+        #expect(!progress.recordClear(stageId: "ch1_stage1", stars: 3, blockCount: 4))  // 있던 기록 고치기
+        #expect(progress.stars(for: "ch1_stage1") == 1)
+        #expect(!progress.recordClear(stageId: "ch1_stage2", stars: 3, blockCount: 4))  // 새 기록
+        #expect(!progress.isCleared("ch1_stage2"))
+        #expect(progress.streak == 0)
+        #expect(!progress.modelContainer.mainContext.hasChanges)  // 남겨 두면 다음 저장 때 같은 기록이 두 개가 됨
+        #expect(ProgressService.makeForTesting().recordClear(stageId: "ch1_stage1", stars: 3, blockCount: 4))
+    }
+
+    @Test("초기화에 실패하면 기록·놓아 둔 블럭·배지를 하나도 지우지 않음")
+    func failedResetKeepsEverything() throws {
+        let progress = try ProgressService.makeReadOnly()
+        progress.saveDraft([Block(type: .moveForward)], for: "ch1_stage1")
+        progress.evaluateAchievements(customMapCount: 0)
+        #expect(!progress.resetAll())
+        #expect(progress.isCleared("ch1_stage1"))
+        #expect(progress.draft(for: "ch1_stage1")?.count == 1)
+        #expect(progress.achievementStatuses(customMapCount: 0).contains { $0.isUnlocked })
     }
 
     private let streakKey = "blocode_streak"

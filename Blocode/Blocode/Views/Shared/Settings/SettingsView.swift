@@ -25,6 +25,7 @@ struct SettingsView: View {
     @Environment(\.openURL) private var openURL                    // 기기 알림 설정 열기
 
     @State private var showResetAlert   = false  // 진행도 초기화 확인 알럿 표시 여부
+    @State private var showResetFailed  = false  // 초기화하지 못했다는 알럿 표시 여부
     @State private var usesTwoColumns   = false  // 아이패드에서 폭이 넉넉하면 섹션을 2칸으로 (아이폰·맥은 항상 한 줄)
     @State private var devUnlockedLabel: String? = nil  // 개발자 해금 완료 알럿에 표시할 챕터 설명 (nil이면 알럿 숨김)
 
@@ -121,10 +122,17 @@ struct SettingsView: View {
         // 진행도 초기화 확인 알럿
         .alert("진행도 초기화", isPresented: $showResetAlert) {
             // 초기화하면 앱 진입점이 바로 온보딩으로 바뀌며 이 화면도 사라짐
-            Button("초기화", role: .destructive) { vm.resetProgress() }
+            Button("초기화", role: .destructive) { showResetFailed = !vm.resetProgress() }
             Button("취소", role: .cancel) {}
         } message: {
-            Text("모든 별과 클리어 기록이 삭제됩니다.\n이 작업은 되돌릴 수 없습니다.")
+            // 실제로 지워지는 것과 남는 것을 그대로 적음 — SettingsViewModel.resetProgress가 지우는 것이 바뀌면 함께 고칠 것
+            Text("별과 클리어 기록, 놓아 둔 블럭과 내 풀이, 업적 배지, 모은 개념 카드가 모두 삭제되고 되돌릴 수 없어요.\n\n연속 일수와 만든 맵은 남아요. 맵은 챕터\u{00A0}\(UnlockableFeature.customMaps.requiredChapter)를 다시 깨면 열려요.")
+        }
+        // 초기화 실패 알럿
+        .alert("초기화하지 못했어요", isPresented: $showResetFailed) {
+            Button("확인", role: .cancel) {}
+        } message: {
+            Text("기록은 그대로 남아 있어요. 잠시 후 다시 시도해 주세요.")
         }
         // 개발자 해금 완료 알럿
         .alert("해금 완료", isPresented: Binding(
