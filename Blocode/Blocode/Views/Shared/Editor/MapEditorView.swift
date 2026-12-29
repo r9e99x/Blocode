@@ -10,7 +10,7 @@ import SwiftUI
 // MARK: - MapEditorView
 /// 맵 에디터 화면 — 격자, 도구, 안내, 확인·저장을 조립
 /// 아이폰 세로(와 아이패드 세로)는 위에서 아래로 쌓고, 가로로 넓은 화면은 왼쪽 패널과 오른쪽 격자로 나눔
-/// 상태와 규칙은 모두 MapEditorViewModel에 있고 이 화면은 그리기만 함
+/// 편집 상태와 규칙은 MapEditorViewModel에 있음 — 맥에서 알림으로 온 이동을 미루는 규칙만 이 화면에 있음
 struct MapEditorView: View {
 
     @State private var editor: MapEditorViewModel
@@ -30,7 +30,7 @@ struct MapEditorView: View {
     init(editingID: UUID? = nil, service: CustomMapService? = nil,
          showsOwnBackButton: Bool = true,
          onClose: @escaping () -> Void) {
-        // 맵 찾기와 저장소 연결은 ViewModel이 담당 — @State가 첫 객체를 계속 들고 있음 (다시 불려도 메모리 조회뿐이라 가벼움)
+        // 맵 찾기와 저장소 연결은 ViewModel이 담당 — @State가 첫 객체를 계속 들고 있음 (부모가 다시 그릴 때마다 맵을 다시 읽어 만든 객체는 버려짐)
         _editor = State(initialValue: MapEditorViewModel.open(id: editingID, service: service))
         self.showsOwnBackButton = showsOwnBackButton
         self.onClose = onClose

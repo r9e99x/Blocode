@@ -166,29 +166,29 @@ struct SettingsView: View {
     /// 효과음·배경음악 행 — 피드백 섹션과 아이폰 "소리와 알림" 카드가 함께 씀
     @ViewBuilder
     private var feedbackRows: some View {
-                    // 효과음 토글
-                    settingsRow(
-                        icon: "speaker.wave.2.fill",
-                        iconColor: Self.soundIconColor,  // 노란 계열
-                        title: "효과음"
-                    ) {
-                        Toggle("효과음", isOn: $vm.soundEnabled)  // 글자는 숨기고 VoiceOver만 읽음 (아래 스위치도 같음)
-                            .labelsHidden()
-                            .tint(toggleTint)
-                    }
+        // 효과음 토글
+        settingsRow(
+            icon: "speaker.wave.2.fill",
+            iconColor: Self.soundIconColor,  // 노란 계열
+            title: "효과음"
+        ) {
+            Toggle("효과음", isOn: $vm.soundEnabled)  // 글자는 숨기고 VoiceOver만 읽음 (아래 스위치도 같음)
+                .labelsHidden()
+                .tint(toggleTint)
+        }
 
-                    rowDivider
+        rowDivider
 
-                    // 배경음악 토글
-                    settingsRow(
-                        icon: "music.note",
-                        iconColor: Color.decorLavender,  // 보라 계열
-                        title: "배경음악"
-                    ) {
-                        Toggle("배경음악", isOn: $vm.musicEnabled)
-                            .labelsHidden()
-                            .tint(toggleTint)
-                    }
+        // 배경음악 토글
+        settingsRow(
+            icon: "music.note",
+            iconColor: Color.decorLavender,  // 보라 계열
+            title: "배경음악"
+        ) {
+            Toggle("배경음악", isOn: $vm.musicEnabled)
+                .labelsHidden()
+                .tint(toggleTint)
+        }
     }
 
     // MARK: - 복습 알림 섹션
@@ -196,46 +196,46 @@ struct SettingsView: View {
     /// 복습 알림·알림 시간 행 — 알림 섹션과 아이폰 "소리와 알림" 카드가 함께 씀
     @ViewBuilder
     private var reminderRows: some View {
-                    settingsRow(
-                        icon: "bell.fill",
-                        iconColor: Self.reminderIconColor,  // 코랄 계열
-                        title: "복습 알림"
-                    ) {
-                        Toggle("복습 알림", isOn: Binding(get: { vm.reminderEnabled },
-                                                      set: { vm.setReminderEnabled($0) }))
-                            .labelsHidden()
-                            .tint(toggleTint)
-                    }
+        settingsRow(
+            icon: "bell.fill",
+            iconColor: Self.reminderIconColor,  // 코랄 계열
+            title: "복습 알림"
+        ) {
+            Toggle("복습 알림", isOn: Binding(get: { vm.reminderEnabled },
+                                          set: { vm.setReminderEnabled($0) }))
+                .labelsHidden()
+                .tint(toggleTint)
+        }
 
-                    if vm.reminderEnabled {
-                        rowDivider
-                        settingsRow(
-                            icon: "clock.fill",
-                            iconColor: Self.clockIconColor,  // 파랑 계열
-                            title: "알림 시간"
-                        ) {
-                            DatePicker("알림 시간", selection: $vm.reminderTime, displayedComponents: .hourAndMinute)
-                                .labelsHidden()
-                        }
-                    }
+        if vm.reminderEnabled {
+            rowDivider
+            settingsRow(
+                icon: "clock.fill",
+                iconColor: Self.clockIconColor,  // 파랑 계열
+                title: "알림 시간"
+            ) {
+                DatePicker("알림 시간", selection: $vm.reminderTime, displayedComponents: .hourAndMinute)
+                    .labelsHidden()
+            }
+        }
     }
 
     /// 알림 권한이 꺼져 있을 때 안내 + 기기 설정 열기
     @ViewBuilder
     private var reminderDeniedNote: some View {
-            if vm.reminderDenied {
-                HStack(spacing: 8) {
-                    Text("알림이 꺼져 있어요. 기기 설정에서 Blocode 알림을 허용해 주세요.")
-                        .font(.system(size: 12))
-                        .foregroundStyle(Color.failureRed)
-                    if let url = notificationSettingsURL {
-                        Button("설정 열기") { openURL(url) }
-                            .font(.system(size: 12, weight: .semibold))
-                            .buttonStyle(.plain)
-                    }
+        if vm.reminderDenied {
+            HStack(spacing: 8) {
+                Text("알림이 꺼져 있어요. 기기 설정에서 Blocode 알림을 허용해 주세요.")
+                    .font(.system(size: 12))
+                    .foregroundStyle(Color.failureRed)
+                if let url = notificationSettingsURL {
+                    Button("설정 열기") { openURL(url) }
+                        .font(.system(size: 12, weight: .semibold))
+                        .buttonStyle(.plain)
                 }
-                .padding(.horizontal, 4)
             }
+            .padding(.horizontal, 4)
+        }
     }
 
     /// 기기의 알림 설정 화면 주소
@@ -423,8 +423,8 @@ struct SettingsView: View {
                             .font(.system(size: 16))
                     }
                     HStack(spacing: 8) {
-                        ForEach(SettingsViewModel.speedValues.indices, id: \.self) { index in
-                            speedButton(index)
+                        ForEach(SettingsViewModel.speedValues, id: \.self) { value in
+                            speedButton(value)
                         }
                     }
                 }
@@ -435,13 +435,12 @@ struct SettingsView: View {
     }
 
     /// 속도 버튼 하나 — 고른 단계만 3D 앞면
-    private func speedButton(_ index: Int) -> some View {
-        let isSelected = Int(vm.speedIndex) == index
-        let value = SettingsViewModel.speedValues[index]
+    private func speedButton(_ value: Double) -> some View {
+        let isSelected = vm.speed == value
         let title = value == 0.5 ? "0.5×" : "\(Int(value))×"
         return PressableButton {
             SoundService.shared.play(.buttonTap)
-            vm.speedIndex = Double(index)
+            vm.speed = value
         } label: { isPressed in
             if isSelected {
                 SolidThreeDButton(height: 36, cornerRadius: 11, pressedOverlayOpacity: 0, isPressed: isPressed) {

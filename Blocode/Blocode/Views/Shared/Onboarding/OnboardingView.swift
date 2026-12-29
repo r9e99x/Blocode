@@ -86,26 +86,26 @@ struct OnboardingView: View {
                     // MARK: 상단 바 (페이지 카운터 + 건너뛰기)
                     topBar
 
-                // MARK: 슬라이드 콘텐츠
-                #if os(iOS)
-                if isPadIdiom {
-                    // 아이패드: 스와이프 슬라이드 — 다만 TabView(.page)가 컨테이너 크기를 명시적으로 안 주면
-                    // 옆 페이지가 살짝 보이는 버그가 있어서 GeometryReader로 각 페이지 크기를 화면에 정확히 맞춤
-                    GeometryReader { geo in
-                        pageTabView(pageSize: geo.size)
+                    // MARK: 슬라이드 콘텐츠
+                    #if os(iOS)
+                    if isPadIdiom {
+                        // 아이패드: 스와이프 슬라이드 — 다만 TabView(.page)가 컨테이너 크기를 명시적으로 안 주면
+                        // 옆 페이지가 살짝 보이는 버그가 있어서 GeometryReader로 각 페이지 크기를 화면에 정확히 맞춤
+                        GeometryReader { geo in
+                            pageTabView(pageSize: geo.size)
+                        }
+                    } else {
+                        // 아이폰: 페이지 스타일 탭뷰로 스와이프 전환 (크기 지정 없음)
+                        pageTabView(pageSize: nil)
                     }
-                } else {
-                    // 아이폰: 페이지 스타일 탭뷰로 스와이프 전환 (크기 지정 없음)
-                    pageTabView(pageSize: nil)
-                }
-                #else
-                // macOS: 페이지 스타일 TabView 미지원 — 현재 페이지만 표시하고 "다음" 버튼으로 전환
-                pageContent(Self.pages[currentPage])
-                    .id(currentPage)                  // 페이지 전환 시 뷰 교체로 페이드 효과 적용
-                    .transition(.opacity)
-                    .animation(.easeInOut(duration: 0.3), value: currentPage)
-                    .frame(maxHeight: .infinity)
-                #endif
+                    #else
+                    // macOS: 페이지 스타일 TabView 미지원 — 현재 페이지만 표시하고 "다음" 버튼으로 전환
+                    pageContent(Self.pages[currentPage])
+                        .id(currentPage)                  // 페이지 전환 시 뷰 교체로 페이드 효과 적용
+                        .transition(.opacity)
+                        .animation(.easeInOut(duration: 0.3), value: currentPage)
+                        .frame(maxHeight: .infinity)
+                    #endif
 
                     // MARK: 하단 (점 인디케이터 + 버튼)
                     // 아이패드에서 상단바·콘텐츠는 화면 전체 폭을 쓰지만, 버튼까지 그만큼 길어지면

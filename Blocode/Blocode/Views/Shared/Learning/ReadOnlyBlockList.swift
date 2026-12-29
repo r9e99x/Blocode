@@ -24,32 +24,26 @@ struct ReadOnlyBlockList: View {
     }
 
     /// 블럭 한 줄 + (컨테이너면) 안쪽 블럭들
-    private func row(_ block: Block) -> AnyView {
-        // 안쪽 블럭이 다시 row를 부르는 재귀라 타입을 지움
-        AnyView(
-            VStack(alignment: .leading, spacing: 6) {
-                label(block)
-                if let children = block.children {
-                    HStack(alignment: .top, spacing: 10) {
-                        // 컨테이너 범위 — 블럭 색 세로줄
-                        RoundedRectangle(cornerRadius: 1.5)
-                            .fill(block.type.blockColor.opacity(0.5))
-                            .frame(width: 3)
-                        VStack(alignment: .leading, spacing: 6) {
-                            if children.isEmpty {
-                                Text("비어 있음")
-                                    .font(.system(size: 12))
-                                    .foregroundStyle(.secondary)
-                            }
-                            ForEach(children) { child in
-                                row(child)
-                            }
-                        }
+    private func row(_ block: Block) -> some View {
+        VStack(alignment: .leading, spacing: 6) {
+            label(block)
+            if let children = block.children {
+                HStack(alignment: .top, spacing: 10) {
+                    // 컨테이너 범위 — 블럭 색 세로줄
+                    RoundedRectangle(cornerRadius: 1.5)
+                        .fill(block.type.blockColor.opacity(0.5))
+                        .frame(width: 3)
+                    if children.isEmpty {
+                        Text("비어 있음")
+                            .font(.system(size: 12))
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ReadOnlyBlockList(blocks: children)
                     }
-                    .padding(.leading, 12)
                 }
+                .padding(.leading, 12)
             }
-        )
+        }
     }
 
     /// 블럭 앞면 — 아이콘 + 이름, 반복은 횟수, 만약에는 조건을 오른쪽에

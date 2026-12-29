@@ -5,14 +5,11 @@
 //  Created by 조준희 on 7/16/26.
 //
 
-// 맥 챕터 브라우저 + 아이패드 챕터 브라우저가 공용으로 쓰는 스테이지 미리보기 맵 (두 플랫폼 공용이라 Shared/Components에 둠)
-// (코드 자체가 플랫폼 무관 SwiftUI+SpriteKit이라 iOS/macOS 둘 다 컴파일, 아이폰은 이 타입을 아무도 호출하지 않음)
-#if os(macOS) || os(iOS)
 import SwiftUI
 import SpriteKit
 
 // MARK: - StagePreviewMapView
-/// 스테이지 미리보기용 맵 — 실제 게임 화면(StageView.mapView)과 동일한 GameScene을 재사용해
+/// 스테이지 미리보기용 맵 (아이폰·아이패드·맥의 홈과 챕터 화면이 함께 씀) — 실제 게임 화면(StageView.mapView)과 동일한 GameScene을 재사용해
 /// 타일·캐릭터·색상이 완전히 동일하게 보이도록 함 (플레이는 불가, 정적 표시 전용)
 struct StagePreviewMapView: View {
     let stage: Stage
@@ -50,4 +47,3 @@ struct StagePreviewMapView: View {
         scene = newScene
     }
 }
-#endif

@@ -70,7 +70,7 @@ struct HintSheet: View {
 
     private var tipsSection: some View {
         VStack(alignment: .leading, spacing: 10) {
-            ForEach(Array(StageHint.tips(for: stage).enumerated()), id: \.offset) { _, tip in
+            ForEach(StageHint.tips(for: stage).enumerated(), id: \.offset) { _, tip in
                 HStack(alignment: .top, spacing: 10) {
                     Image(systemName: "lightbulb")
                         .font(.system(size: 13, weight: .semibold))
@@ -103,7 +103,7 @@ struct HintSheet: View {
                         .font(.system(size: 13))
                         .foregroundStyle(.secondary)
                     VStack(alignment: .leading, spacing: 6) {
-                        ForEach(Array(StageHint.runs(of: route).enumerated()), id: \.offset) { _, run in
+                        ForEach(StageHint.runs(of: route).enumerated(), id: \.offset) { _, run in
                             routeRow(run.type, count: run.count)
                         }
                     }

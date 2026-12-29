@@ -45,13 +45,11 @@ struct CustomMapThumbnail: View {
 
 // MARK: - CustomMapListView
 /// 내 맵 목록 — 만든 맵을 플레이·수정·삭제하고 새 맵을 만드는 화면
-/// 아이폰은 뒤로가기가 있는 전체 화면, 아이패드·맥은 사이드바 옆 콘텐츠 패널로 쓰임(onBack이 nil)
+/// 아이폰·아이패드는 "내 맵" 탭, 맥은 사이드바 옆 콘텐츠로 쓰임
 struct CustomMapListView: View {
 
     @State private var vm: CustomMapListViewModel
 
-    /// 뒤로가기 — nil이면 뒤로가기 버튼을 그리지 않음 (사이드바 셸에 들어갈 때)
-    let onBack: (() -> Void)?
     let onNew: () -> Void
     let onPlay: (UUID) -> Void
     let onEdit: (UUID) -> Void
@@ -59,11 +57,10 @@ struct CustomMapListView: View {
     @State private var deleteTarget: CustomMapListViewModel.Row?
     @State private var showDeleteFailed = false  // 맵을 지우지 못했다는 안내 표시 여부
 
-    init(service: CustomMapService? = nil, onBack: (() -> Void)? = nil,
+    init(service: CustomMapService? = nil,
          onNew: @escaping () -> Void, onPlay: @escaping (UUID) -> Void, onEdit: @escaping (UUID) -> Void) {
         // 식을 바로 넘겨야 처음 한 번만 만들어짐 (먼저 만들어 넘기면 화면이 다시 만들어질 때마다 버려질 객체가 생김)
         _vm = State(initialValue: CustomMapListViewModel(service: service))
-        self.onBack = onBack
         self.onNew = onNew
         self.onPlay = onPlay
         self.onEdit = onEdit
@@ -90,17 +87,6 @@ struct CustomMapListView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            if let onBack {
-                Button {
-                    SoundService.shared.play(.buttonTap)
-                    onBack()
-                } label: {
-                    CardIconLabel(icon: "chevron.left", fontSize: 15, background: .cardBackground, shadowOpacity: 0.08, shadowY: 2)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-            }
-
             VStack(alignment: .leading, spacing: 2) {
                 Text("직접 만든 퍼즐")
                     .font(.system(size: 13, weight: .medium))

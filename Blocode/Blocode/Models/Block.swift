@@ -105,7 +105,7 @@ nonisolated struct Block: Identifiable, Codable {
     /// repeat / if / function 블럭일 때 사용: 자식 블럭 목록
     var children: [Block]?
 
-    /// if 블럭일 때만 사용: 조건 타입 (기본값 .pathClear)
+    /// if 블럭일 때만 사용: 조건 타입 (기본값 .pathBlocked)
     var ifCondition: IfCondition?
 
     // MARK: - 초기화
@@ -115,8 +115,6 @@ nonisolated struct Block: Identifiable, Codable {
          ifCondition: IfCondition? = nil) {
         self.id = UUID()  // 항상 새로운 고유 ID 생성
         self.type = type
-
-        // 자식 블럭을 갖는 컨테이너 타입 (repeat / if / function)
 
         // repeat 블럭: 기본 반복 횟수 2
         self.repeatCount = (type == .repeatBlock) ? (repeatCount ?? 2) : nil

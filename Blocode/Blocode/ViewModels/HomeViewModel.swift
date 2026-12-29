@@ -35,8 +35,7 @@ final class HomeViewModel {
     private let now: () -> Date
     private let calendar: Calendar
 
-    /// 홈 화면에서 사용할 챕터 목록 (id, stageCount)
-    /// ChapterCatalog(단일 원본)에서 파생 — 진행도 계산 헬퍼가 요구하는 튜플 형태로 변환
+    /// 홈 화면에서 사용할 챕터 목록 — ChapterCatalog가 원본
     let chapters = ChapterCatalog.all
 
     init(progress: ProgressService = .shared, router: NotificationRouter? = nil,

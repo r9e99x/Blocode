@@ -163,14 +163,14 @@ struct ClearOverlayView: View {
     }
     #endif
 
-    /// 아이폰·아이패드 — 앱 배경으로 화면 전체를 덮음
+    /// 아이패드 — 앱 배경으로 화면 전체를 덮음 (아이폰은 phoneSheetBody)
     private var fullScreenBody: some View {
         ZStack(alignment: .top) {
             // 앱 배경색으로 전체 덮기
             Color.appBackground.ignoresSafeArea()
 
             // 별 3개: 특별 레이아웃 / 별 1~2개: 일반 레이아웃
-            // 와이드 화면(아이패드·맥)에선 콘텐츠를 중앙 560pt로 제한 (아이폰 영향 없음)
+            // 넓은 화면에 퍼지지 않게 콘텐츠를 중앙 560pt로 제한
             Group {
                 if stars == 3 {
                     threeStarLayout
@@ -182,8 +182,8 @@ struct ClearOverlayView: View {
             .frame(maxWidth: .infinity)
             .sheet(isPresented: $showCodeView) { CodeViewSheet(blocks: codeBlocks) }
 
-            // 아이패드는 콘텐츠가 가운데 560pt로 좁혀지므로 X버튼만 화면 우상단에 고정 (아이폰은 레이아웃 안의 X버튼 그대로)
-            if isPadIdiom { cornerXButton }
+            // 콘텐츠가 가운데 560pt로 좁혀지므로 X버튼만 화면 우상단에 고정
+            cornerXButton
         }
         .task { await animateIn() }  // 화면 등장 시 순차 애니메이션 시작 — 닫히면 남은 단계는 자동 취소
     }

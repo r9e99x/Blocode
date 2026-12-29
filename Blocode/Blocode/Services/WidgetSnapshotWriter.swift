@@ -11,7 +11,6 @@ import WidgetKit
 // MARK: - WidgetSnapshotWriter
 /// 진행도를 홈 화면 위젯용 요약(WidgetSnapshot)으로 만들어 App Group에 저장하고 위젯을 새로 그리게 함
 /// 앱이 백그라운드로 갈 때 부름 — 위젯은 앱 밖에서만 보이므로 그때 한 번 맞춰 두면 충분
-@MainActor
 enum WidgetSnapshotWriter {
 
     /// 지금 진행도로 요약을 만듦 — 홈 화면과 같은 ProgressService 계산을 씀

@@ -114,6 +114,3 @@ nonisolated struct Stage: Codable, Identifiable {
         )
     }
 }
-
-// 참고: StageLoader(JSON 데이터 접근 계층)는 Services/StageLoader.swift로 이동함
-//       (MVVM — 데이터 소스 접근은 Service 계층 책임)

@@ -17,9 +17,9 @@ final class LearningService {
     /// 앱 전역에서 공유
     static let shared = LearningService(defaults: UITestMode.defaults)
 
-    // 저장소와 키는 화면에 쓰이지 않으므로 관찰하지 않음
-    @ObservationIgnored private let defaults: UserDefaults
-    @ObservationIgnored private let seenKey = "learningSeenBlocks"
+    // 저장소와 키
+    private let defaults: UserDefaults
+    private let seenKey = "learningSeenBlocks"
 
     /// 처음 만난 블럭들 — 이 블럭의 개념 카드가 열림
     private(set) var seenBlocks: Set<BlockType>

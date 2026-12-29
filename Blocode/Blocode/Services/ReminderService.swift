@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import UserNotifications
 
 // MARK: - NotificationPermission
@@ -29,6 +30,10 @@ protocol NotificationScheduling {
 /// UNUserNotificationCenter로 예약하는 실제 구현
 struct SystemNotificationCenter: NotificationScheduling {
 
+    /// 알림 예약 오류 로그
+    private static let logger = Logger(subsystem: Bundle.main.bundleIdentifier ?? "Blocode",
+                                       category: "ReminderService")
+
     func permission() async -> NotificationPermission {
         switch await UNUserNotificationCenter.current().notificationSettings().authorizationStatus {
         case .notDetermined: .notDetermined
@@ -49,7 +54,11 @@ struct SystemNotificationCenter: NotificationScheduling {
         content.userInfo = [ReminderNotificationDelegate.destinationKey: ReminderNotificationDelegate.dailyPuzzleDestination]  // 누르면 오늘의 퍼즐로
         let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
         let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)
-        try? await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        do {
+            try await UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: id, content: content, trigger: trigger))
+        } catch {
+            Self.logger.error("알림 예약 실패(schedule): \(String(describing: error), privacy: .public)")
+        }
     }
 
     func cancel(ids: [String]) async {

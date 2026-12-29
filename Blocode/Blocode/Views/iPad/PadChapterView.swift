@@ -317,23 +317,23 @@ struct PadChapterView: View {
         let locked = vm.isLocked(stage)
         // 깬 스테이지면 오른쪽에 "내 풀이 보기" 정사각 버튼
         return HStack(spacing: 12) {
-        PressableButton {
-            SoundService.shared.play(.buttonTap)
-            onStart(stage.chapter, stage.stageNumber)
-        } label: { isPressed in
-            SolidThreeDButton(height: 60, cornerRadius: 18,
-                              face: locked ? Color.systemGray3Color : Color.slateButtonFace,
-                              pressedOverlayOpacity: 0, isPressed: isPressed) {
-                HStack {
-                    Image(systemName: "play.fill")
-                    Text(vm.isCleared(stage) ? "다시 도전" : "시작하기").fontWeight(.semibold)
+            PressableButton {
+                SoundService.shared.play(.buttonTap)
+                onStart(stage.chapter, stage.stageNumber)
+            } label: { isPressed in
+                SolidThreeDButton(height: 60, cornerRadius: 18,
+                                  face: locked ? Color.systemGray3Color : Color.slateButtonFace,
+                                  pressedOverlayOpacity: 0, isPressed: isPressed) {
+                    HStack {
+                        Image(systemName: "play.fill")
+                        Text(vm.isCleared(stage) ? "다시 도전" : "시작하기").fontWeight(.semibold)
+                    }
+                    .foregroundStyle(.white)
                 }
-                .foregroundStyle(.white)
             }
-        }
-        .disabled(locked)
-        MySolutionButton(solution: vm.bestSolution(stage), stageLabel: "\(stage.chapter)-\(stage.stageNumber)",
-                         stageName: stage.name, height: 60, notice: $lockInfo, accentColor: chapterColor)
+            .disabled(locked)
+            MySolutionButton(solution: vm.bestSolution(stage), stageLabel: "\(stage.chapter)-\(stage.stageNumber)",
+                             stageName: stage.name, height: 60, notice: $lockInfo, accentColor: chapterColor)
         }
     }
 

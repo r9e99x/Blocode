@@ -10,7 +10,7 @@ import SpriteKit
 // MARK: - GameScene
 /// SpriteKit 기반 2D 탑뷰 맵 렌더링 씬
 /// 타일, 캐릭터, 목표 지점을 그리고 캐릭터 이동 애니메이션을 담당
-class GameScene: SKScene, GameBoardRendering {
+final class GameScene: SKScene, GameBoardRendering {
 
     // MARK: - 색상
 

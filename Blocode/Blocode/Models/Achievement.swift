@@ -10,8 +10,8 @@ import Foundation
 // MARK: - Achievement
 /// 업적 배지 — 이름·조건 설명·아이콘·목표 수
 /// 얻었는지는 진행 기록을 모은 수치(AchievementStats)로 판정하고, 한 번 얻으면 AchievementStore가 저장해 둠
-/// 케이스 이름이 저장되는 값이라 바꾸면 안 됨 — 챕터를 늘려 전체 수가 달라져도 chapters15·stars312는 그대로 둘 것
 /// (그래서 연속 일수가 끊겨도 이미 얻은 연속 배지는 사라지지 않음)
+/// 케이스 이름이 저장되는 값이라 바꾸면 안 됨 — 챕터를 늘려 전체 수가 달라져도 chapters15·stars312는 그대로 둘 것
 nonisolated enum Achievement: String, CaseIterable, Identifiable, Codable {
     case firstClear
     case chapters1, chapters5, chapters15
@@ -58,7 +58,7 @@ nonisolated enum Achievement: String, CaseIterable, Identifiable, Codable {
         case .streak3: "3일 연속으로 스테이지를 클리어해요"
         case .streak7: "7일 연속으로 스테이지를 클리어해요"
         case .streak30: "30일 연속으로 스테이지를 클리어해요"
-        case .functionMaster: "4장 \"함수\"의 모든 스테이지에서 별 3개를 받아요"
+        case .functionMaster: "\(ChapterCatalog.functionChapter)장 \"함수\"의 모든 스테이지에서 별 3개를 받아요"
         case .dailyFirst: "오늘의 퍼즐을 처음으로 풀어요"
         case .daily7: "오늘의 퍼즐을 7번 풀어요"
         case .firstMap: "나만의 맵을 처음으로 만들어요"
@@ -117,8 +117,8 @@ nonisolated struct AchievementStats {
     var earnedStars = 0
     var totalStars = ChapterCatalog.totalStars
     var streak = 0                     // 지금 연속 일수
-    var functionChapterThreeStars = 0  // 4장에서 별 3개 받은 스테이지 수
-    var functionChapterStageCount = 7
+    var functionChapterThreeStars = 0  // "함수" 챕터에서 별 3개 받은 스테이지 수
+    var functionChapterStageCount = ChapterCatalog.chapter(ChapterCatalog.functionChapter)?.stageCount ?? 0
     var dailyClears = 0                // 푼 오늘의 퍼즐 수 (날짜별)
     var customMaps = 0                 // 만든 나만의 맵 수
     var threeStarStages = 0            // 별 3개 받은 챕터 스테이지 수

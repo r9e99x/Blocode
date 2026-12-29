@@ -24,8 +24,7 @@ extension Color {
         })
         #else
         // macOS — NSAppearance 기반 다이나믹 프로바이더
-        // 반드시 srgbRed 이니셜라이저 사용 — NSColor(red:green:blue:) 기본형은 Generic(Calibrated) RGB라
-        // iOS의 UIColor(sRGB)와 같은 숫자를 넣어도 실제 렌더링 톤이 달라짐(다크모드 색이 iOS와 미묘하게 어긋나던 원인)
+        // iOS의 UIColor와 같은 sRGB임을 이름으로 분명히 밝힘 — calibratedRed를 쓰면 색 공간이 달라 같은 숫자라도 톤이 어긋남
         return Color(NSColor(name: nil) { appearance in
             appearance.bestMatch(from: [.darkAqua, .aqua]) == .darkAqua
                 ? NSColor(srgbRed: dark.red, green: dark.green, blue: dark.blue, alpha: 1.0)

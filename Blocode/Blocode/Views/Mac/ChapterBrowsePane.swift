@@ -107,7 +107,7 @@ struct ChapterBrowsePane: View {
         let maxStars = max(vm.maxStars, 1)
         return HStack(alignment: .center, spacing: 20) {
             VStack(alignment: .leading, spacing: 4) {
-                Text(String(format: "CHAPTER %02d", chapterNumber))
+                Text("CHAPTER \(chapterNumber, format: .number.precision(.integerLength(2)))")
                     .font(.system(size: 11, weight: .bold)).tracking(1.5)
                     .opacity(0.8)
                 Text(vm.chapterTitle)

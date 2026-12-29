@@ -32,7 +32,7 @@ final class TabNavigator {
     /// 홈 화면 상태 — 잠금 여부와 다음 스테이지 계산도 여기서 읽음
     let homeVM: HomeViewModel
     /// 떠 있는 시트를 모두 닫는 동작 — 테스트는 불렸는지만 기록
-    @ObservationIgnored private let closeSheets: () async -> Void
+    private let closeSheets: () async -> Void
 
     init(homeVM: HomeViewModel? = nil, closeSheets: (() async -> Void)? = nil) {
         self.homeVM = homeVM ?? HomeViewModel()

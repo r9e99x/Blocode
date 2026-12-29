@@ -68,6 +68,9 @@ nonisolated enum ChapterCatalog {  // nonisolated: 고정 데이터라 메인 �
     /// 전체 별 수 — 모든 챕터를 별 3개로 깼을 때 (홈·설정·업적·위젯이 함께 씀)
     static let totalStars = all.reduce(0) { $0 + $1.maxStars }
 
+    /// "함수"를 배우는 챕터 번호 — "함수 마스터" 배지가 이 챕터를 봄
+    static let functionChapter = 4
+
     /// 챕터 번호로 메타데이터 조회 (없으면 nil)
     static func chapter(_ number: Int) -> ChapterInfo? {
         all.first { $0.number == number }

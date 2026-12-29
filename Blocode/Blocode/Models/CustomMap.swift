@@ -6,6 +6,7 @@
 //
 
 import Foundation
+import os
 import SwiftData
 
 // MARK: - CustomMap
@@ -73,7 +74,13 @@ final class CustomMap {
     }
 
     private static func encode(_ map: MapData) -> Data {
-        (try? JSONEncoder().encode(map)) ?? Data()
+        do {
+            return try JSONEncoder().encode(map)
+        } catch {
+            Logger(subsystem: Bundle.main.bundleIdentifier ?? "Blocode", category: "CustomMap")
+                .error("맵 인코딩 실패(encode): \(String(describing: error), privacy: .public)")
+            return Data()
+        }
     }
 
     // MARK: - 읽기

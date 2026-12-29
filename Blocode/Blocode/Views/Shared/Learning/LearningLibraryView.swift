@@ -9,11 +9,8 @@ import SwiftUI
 
 // MARK: - LearningLibraryView
 /// 학습 보관함 — 블럭 개념 / 초급 / 중급 / 고급 카드를 탭으로 나눠 보여 주는 화면 (초·중·고급은 코딩·CS로 다시 묶임)
-/// 아이폰은 뒤로가기가 있는 전체 화면, 아이패드·맥은 사이드바 옆 콘텐츠 패널로 쓰임(onBack이 nil)
+/// 아이폰·아이패드는 "개념" 탭, 맥은 사이드바 옆 콘텐츠로 쓰임
 struct LearningLibraryView: View {
-
-    /// 뒤로가기 — nil이면 뒤로가기 버튼을 그리지 않음 (사이드바 셸에 들어갈 때)
-    var onBack: (() -> Void)? = nil
 
     /// 보관함 화면 상태/로직 — 카드 목록·열림 여부·잠금 안내는 ViewModel이 담당 (MVVM)
     @State private var vm = LearningLibraryViewModel()
@@ -45,17 +42,6 @@ struct LearningLibraryView: View {
 
     private var header: some View {
         HStack(spacing: 12) {
-            if let onBack {
-                Button {
-                    SoundService.shared.play(.buttonTap)
-                    onBack()
-                } label: {
-                    CardIconLabel(icon: "chevron.left", fontSize: 15, background: .cardBackground, shadowOpacity: 0.08, shadowY: 2)
-                }
-                .buttonStyle(.plain)
-                .accessibilityLabel("뒤로")
-            }
-
             VStack(alignment: .leading, spacing: 2) {
                 Text("개념 카드 모음")
                     .font(.system(size: 13, weight: .medium))

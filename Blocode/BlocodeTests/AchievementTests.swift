@@ -79,7 +79,7 @@ struct AchievementTests {
         vm.reset()
     }
 
-    @Test("클리어 기록을 저장하지 못하면 클리어 화면은 그대로 뜨고 안내가 켜짐")
+    @Test("클리어 기록을 저장하지 못하면 클리어 화면은 그대로 뜨고 안내가 켜지며, 최고 풀이도 남기지 않음")
     func failedSaveShowsNotice() async throws {
         let stage = try #require(StageLoader.load(chapter: 1, stage: 1))
         for (progress, isFailing) in [(ProgressService.makeForTesting(), false), (try .makeReadOnly(), true)] {
@@ -89,6 +89,7 @@ struct AchievementTests {
             try await waitWhileRunning(vm)
             #expect(vm.gameState == .success)
             #expect(vm.showsSaveFailedNotice == isFailing)
+            #expect((progress.solutions.bestSolution(for: stage.id) == nil) == isFailing)
             vm.dismissSaveFailedNotice()
             #expect(!vm.showsSaveFailedNotice)
         }

@@ -69,32 +69,32 @@ struct CodeViewSheet: View {
     /// 언어 칩 + 코드 상자 + 아래 설명
     @ViewBuilder
     private var codeArea: some View {
-            languagePicker
-                .padding(.top, 4)
+        languagePicker
+            .padding(.top, 4)
 
-            // 긴 줄(예: Java의 main 선언)이 줄바꿈되면 들여쓰기가 흐트러지므로 가로 스크롤로 보여 줌
-            // (두 방향을 한 ScrollView로 합치면 짧은 코드가 세로 가운데로 가서, 세로 안에 가로를 겹쳐 맨 위부터 보이게 함)
-            ScrollView(.vertical) {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    Text(code)
-                        .font(.system(size: 14, design: .monospaced))
-                        .foregroundStyle(.primary)
-                        .textSelection(.enabled)
-                        .fixedSize(horizontal: true, vertical: true)
-                        .padding(16)
-                }
+        // 긴 줄(예: Java의 main 선언)이 줄바꿈되면 들여쓰기가 흐트러지므로 가로 스크롤로 보여 줌
+        // (두 방향을 한 ScrollView로 합치면 짧은 코드가 세로 가운데로 가서, 세로 안에 가로를 겹쳐 맨 위부터 보이게 함)
+        ScrollView(.vertical) {
+            ScrollView(.horizontal, showsIndicators: false) {
+                Text(code)
+                    .font(.system(size: 14, design: .monospaced))
+                    .foregroundStyle(.primary)
+                    .textSelection(.enabled)
+                    .fixedSize(horizontal: true, vertical: true)
+                    .padding(16)
             }
-            .background(Color.tertiaryBackground)
-            .clipShape(RoundedRectangle(cornerRadius: 14))
-            .padding(.horizontal, 20)
-            .padding(.top, 12)
+        }
+        .background(Color.tertiaryBackground)
+        .clipShape(RoundedRectangle(cornerRadius: 14))
+        .padding(.horizontal, 20)
+        .padding(.top, 12)
 
-            Text("블럭을 프로그램으로 옮기면 이렇게 보여요. move_forward() 같은 명령은 캐릭터를 움직이고, step1… 같은 보조 함수는 함수 블럭이에요.")
-                .font(.system(size: 12))
-                .foregroundStyle(.secondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 24)
-                .padding(.vertical, 12)
+        Text("블럭을 프로그램으로 옮기면 이렇게 보여요. move_forward() 같은 명령은 캐릭터를 움직이고, step1… 같은 보조 함수는 함수 블럭이에요.")
+            .font(.system(size: 12))
+            .foregroundStyle(.secondary)
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 24)
+            .padding(.vertical, 12)
     }
 
     // MARK: - 헤더

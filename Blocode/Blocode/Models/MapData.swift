@@ -70,7 +70,7 @@ nonisolated enum TileType: Int, Codable {
 
 // MARK: - 기믹 요소 (챕터 6+ 전용 — 전부 옵셔널이라 기존 스테이지 JSON 하위호환)
 
-/// 스위치-문 연결 — 스위치 타일을 밟으면 연결된 문(벽)이 열려 지나갈 수 있음
+/// 스위치-문 연결 — 스위치 칸에서 "스위치 작동" 블럭을 실행하면 연결된 문(벽)이 열려 지나갈 수 있음
 nonisolated struct SwitchGate: Codable, Equatable {
     var switchAt: Position   // 스위치 위치 (바닥 타일 위에 배치)
     var gateAt: Position     // 문 위치 (grid에서는 벽 0으로 표기 — 열리기 전까지 통행 불가)

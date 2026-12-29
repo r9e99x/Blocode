@@ -36,6 +36,7 @@ struct StageResult {
 /// iCloud 동기화: 현재 의도적으로 비활성(CloudKit 미연결, Apple Developer 등록 필요). 모델은 CloudKit 조건을 맞춰 둠.
 /// 켤 때 할 일: ModelConfiguration에 CloudKit 컨테이너 연결 + 다른 기기 기록이 들어오면 reloadMirror 다시 부르기
 /// + 두 기기에서 같은 스테이지를 깨면 기록이 두 줄이 될 수 있으니(유니크 제약을 못 씀) 더 좋은 쪽으로 합치기
+/// + 설정 화면에 "iCloud 동기화" 행 넣기
 @Observable
 final class ProgressService {
 
@@ -47,9 +48,7 @@ final class ProgressService {
                                        category: "ProgressService")
 
     // MARK: SwiftData 컨테이너 / 컨텍스트
-    /// 앱 전역에서 공유하는 단일 ModelContainer
-    /// (BlocodeApp의 `.modelContainer(...)`도 이 인스턴스를 주입받아 사용 →
-    ///  스토어가 하나로 일원화되고, 추후 커스텀 맵 @Query도 같은 컨테이너 사용)
+    /// 앱 전역에서 공유하는 단일 ModelContainer — 나만의 맵(CustomMapService)도 이 컨테이너를 빌려 씀
     let modelContainer: ModelContainer
     /// 메인 스레드 전용 컨텍스트 (모든 호출이 메인이라 안전)
     private var context: ModelContext { modelContainer.mainContext }
@@ -373,7 +372,7 @@ final class ProgressService {
     func achievementStats(customMapCount: Int) -> AchievementStats {
         let chapters = ChapterCatalog.all
         let stageIDs = chapters.flatMap { Self.stageIDs(chapter: $0.id, count: $0.stageCount) }
-        let functionChapter = ChapterCatalog.chapter(4)
+        let functionChapter = ChapterCatalog.chapter(ChapterCatalog.functionChapter)
         let functionIDs = functionChapter.map { Self.stageIDs(chapter: $0.id, count: $0.stageCount) } ?? []
         return AchievementStats(
             clearedStages: stageIDs.filter(isCleared).count,

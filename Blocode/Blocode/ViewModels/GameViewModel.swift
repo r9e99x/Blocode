@@ -69,7 +69,7 @@ final class GameViewModel {
     func dismissSaveFailedNotice() { showsSaveFailedNotice = false }
 
     /// 만든 나만의 맵 수 — "맵 제작자" 배지 판정용 (테스트는 주입, 기본은 공용 저장소)
-    @ObservationIgnored private let customMapCount: () -> Int
+    private let customMapCount: () -> Int
 
     /// 클리어 시 걸린 시간 (초) — 스테이지 진입(또는 재도전)부터 클리어까지, 클리어 순간에 한 번 계산
     private(set) var elapsedTime: TimeInterval = 0
@@ -134,7 +134,7 @@ final class GameViewModel {
     /// 앱을 내린 시각 — 다시 올라오면 그동안을 걸린 시간에서 뺌 (화면에 떠 있으면 nil)
     @ObservationIgnored private var pausedAt: ContinuousClock.Instant?
     /// 지금 시각 — 테스트는 직접 움직이는 시계를 주입
-    @ObservationIgnored private let now: () -> ContinuousClock.Instant
+    private let now: () -> ContinuousClock.Instant
 
     /// 앱을 내리거나 다시 올렸을 때 — 내려 둔 동안은 걸린 시간에 넣지 않음
     func setTimerPaused(_ paused: Bool) {
@@ -693,8 +693,6 @@ final class GameViewModel {
             stars = min(stars, 2)
         }
         clearedStars = stars
-        // 챕터 스테이지면 이 풀이를 최고 풀이 후보로 기록 (챕터 화면 "내 풀이 보기")
-        if savesDraft { progress.solutions.recordSolution(codeBlocks, blockCount: totalBlockCount, stars: stars, for: stage.id) }
         currentBlockPath = nil
         callBlockPath = nil
         gameState = .success
@@ -702,11 +700,17 @@ final class GameViewModel {
 
         // 클리어 기록 저장 (더 좋은 기록이면 갱신) — 사용자 맵과 랜덤 퍼즐은 별·진행도·연속 기록에 남기지 않음
         if stage.recordsProgress {
-            showsSaveFailedNotice = !progress.recordClear(
+            let isSaved = progress.recordClear(
                 stageId: stage.id,
                 stars: stars,
                 blockCount: totalBlockCount
             )
+            showsSaveFailedNotice = !isSaved
+            // 챕터 스테이지면 이 풀이를 최고 풀이 후보로 기록 (챕터 화면 "내 풀이 보기")
+            // 클리어 기록이 저장됐을 때만 — 안 그러면 깨지 않은 스테이지에 풀이만 남아 서로 어긋남
+            if isSaved, savesDraft {
+                progress.solutions.recordSolution(codeBlocks, blockCount: totalBlockCount, stars: stars, for: stage.id)
+            }
             // 기록을 남긴 뒤 업적 판정 — 새로 얻은 배지는 클리어 화면이 알림으로 보여 줌
             newAchievements = progress.achievements.evaluate(progress.achievementStats(customMapCount: customMapCount()))
         }

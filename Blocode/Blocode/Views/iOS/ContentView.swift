@@ -36,7 +36,6 @@ struct ContentView: View {
 
             Tab("챕터", systemImage: "map", value: TabNavigator.ShellTab.chapters) {
                 NavigationStack(path: $nav.chaptersPath) {
-                    // 탭 막대가 있으니 지도 오른쪽 위 홈 버튼은 숨김
                     ChapterSelectView(navPath: $nav.chaptersPath, presentedChapter: $nav.chapter)
                         .gameDestinations(path: $nav.chaptersPath, nav: nav)
                 }

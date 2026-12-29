@@ -35,8 +35,7 @@ struct ChapterSelectView: View {
 
             // 챕터 맵 스크롤 영역
             ScrollView(showsIndicators: false) {
-                // 와이드 화면(아이패드·맥)에선 지그재그 맵을 중앙 680pt로 제한 (아이폰에선 영향 없음)
-                // 지그재그 챕터 지도 (아이패드·맥 셸과 공용 부품) — 아이폰만 진행 배지 표시
+                // 지그재그 챕터 지도 (아이패드·맥 셸과 공용 부품) — 아이폰만 진행 배지 표시, 가로 화면에서 퍼지지 않게 폭은 680pt까지
                 ChapterMapView(vm: vm,
                                metrics: .init(cardSize: 90, rowSpacing: 158, cornerRadius: 26, numberFontSize: 48, lockFontSize: 28),
                                showsProgressBadge: true,
@@ -115,7 +114,7 @@ struct ChapterSelectView: View {
 
             Spacer()
         }
-        // 와이드 화면에선 헤더 콘텐츠도 맵과 같은 680pt로 제한해 정렬 유지 (아이폰 영향 없음)
+        // 헤더도 맵과 같은 680pt로 제한해 가로 화면에서 줄을 맞춤
         .frame(maxWidth: 680)
         .frame(maxWidth: .infinity)
         .padding(.horizontal, 24)

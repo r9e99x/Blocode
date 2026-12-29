@@ -10,12 +10,12 @@ import Observation
 
 // MARK: - SettingsViewModel
 /// 설정 화면(SettingsView)의 상태/로직 담당 ViewModel
-/// 설정값 변경, 실행 속도 슬라이더 변환, 진행도 초기화, 개발자 해금을 담당한다.
+/// 설정값 변경, 실행 속도 선택, 진행도 초기화, 개발자 해금을 담당한다.
 /// 계산 속성이 SettingsService(@Observable)를 읽으므로 설정이 바뀌면 화면이 자동으로 갱신됨
 @Observable
 final class SettingsViewModel {
 
-    /// 실행 속도 슬라이더 단계 — 슬라이더 값은 이 배열의 인덱스
+    /// 고를 수 있는 실행 속도 배율 — 설정 화면이 이 순서로 버튼을 그림
     static let speedValues: [Double] = [0.5, 1.0, 2.0]
 
     // 설정·진행도 저장소 — 테스트는 격리된 저장소를 주입
@@ -44,12 +44,6 @@ final class SettingsViewModel {
     var theme: SettingsService.ThemePreference {
         get { settings.theme }
         set { settings.theme = newValue }
-    }
-
-    /// "시스템 따르기" 토글 — 끄면 라이트 테마로 돌아감
-    var followsSystemTheme: Bool {
-        get { settings.theme == .system }
-        set { settings.theme = newValue ? .system : .light }
     }
 
     // MARK: - 피드백
@@ -112,13 +106,10 @@ final class SettingsViewModel {
 
     // MARK: - 실행 속도
 
-    /// 슬라이더 위치(0~2) ↔ 실제 실행 속도 배율 변환 — 목록에 없는 저장값은 가운데(1배속)로 표시
-    var speedIndex: Double {
-        get { Double(Self.speedValues.firstIndex(of: settings.executionSpeed) ?? 1) }
-        set {
-            let index = max(0, min(Self.speedValues.count - 1, Int(newValue.rounded())))
-            settings.executionSpeed = Self.speedValues[index]
-        }
+    /// 고른 실행 속도 배율 — 목록에 없는 저장값은 1배속으로 표시
+    var speed: Double {
+        get { Self.speedValues.contains(settings.executionSpeed) ? settings.executionSpeed : 1 }
+        set { settings.executionSpeed = newValue }
     }
 
     // MARK: - 데이터

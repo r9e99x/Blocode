@@ -87,7 +87,7 @@ struct PhoneChapterSheet: View {
                 }
                 .frame(width: 44, height: 44)
                 VStack(alignment: .leading, spacing: 1) {
-                    Text(String(format: "CHAPTER %02d", chapterNumber))
+                    Text("CHAPTER \(chapterNumber, format: .number.precision(.integerLength(2)))")
                         .font(.system(size: 11, weight: .semibold)).foregroundStyle(.secondary).tracking(1.2)
                     Text(vm.chapterTitle)
                         .font(.system(size: 22, weight: .bold))
@@ -188,23 +188,23 @@ struct PhoneChapterSheet: View {
             }
             // 시작 버튼 — 공용 SolidThreeDButton + 눌림 효과 (잠긴 스테이지면 회색), 깬 스테이지면 오른쪽에 "내 풀이 보기"
             HStack(spacing: 10) {
-            PressableButton {
-                guard !locked else { return }
-                SoundService.shared.play(.buttonTap)
-                onStart(stage.stageNumber)
-            } label: { isPressed in
-                SolidThreeDButton(height: 52, cornerRadius: 16,
-                                  face: locked ? Color.systemGray3Color : Color.slateButtonFace,
-                                  pressedOverlayOpacity: 0, isPressed: isPressed) {
-                    HStack {
-                        Image(systemName: "play.fill")
-                        Text(vm.isCleared(stage) ? "다시 도전" : "시작하기").fontWeight(.semibold)
+                PressableButton {
+                    guard !locked else { return }
+                    SoundService.shared.play(.buttonTap)
+                    onStart(stage.stageNumber)
+                } label: { isPressed in
+                    SolidThreeDButton(height: 52, cornerRadius: 16,
+                                      face: locked ? Color.systemGray3Color : Color.slateButtonFace,
+                                      pressedOverlayOpacity: 0, isPressed: isPressed) {
+                        HStack {
+                            Image(systemName: "play.fill")
+                            Text(vm.isCleared(stage) ? "다시 도전" : "시작하기").fontWeight(.semibold)
+                        }
+                        .foregroundStyle(.white)
                     }
-                    .foregroundStyle(.white)
                 }
-            }
-            MySolutionButton(solution: vm.bestSolution(stage), stageLabel: "\(chapterNumber)-\(stage.stageNumber)",
-                             stageName: stage.name, notice: $lockInfo, accentColor: chapterColor)
+                MySolutionButton(solution: vm.bestSolution(stage), stageLabel: "\(chapterNumber)-\(stage.stageNumber)",
+                                 stageName: stage.name, notice: $lockInfo, accentColor: chapterColor)
             }
         }
         .padding(.horizontal, 20)

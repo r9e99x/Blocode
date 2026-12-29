@@ -17,8 +17,8 @@ final class SettingsService {
     // 앱 전역에서 단일 인스턴스로 사용
     static let shared = SettingsService(defaults: UITestMode.defaults)
 
-    /// 설정값 저장소 — 화면에 쓰이지 않으므로 관찰하지 않음
-    @ObservationIgnored private let defaults: UserDefaults
+    /// 설정값 저장소
+    private let defaults: UserDefaults
 
     /// 저장 키 — 저장과 불러오기가 같은 글자를 쓰도록 한 곳에서 정의 (글자를 바꾸면 사용자의 기존 설정과 끊기므로 변경 금지)
     private enum Key {

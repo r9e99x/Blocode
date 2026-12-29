@@ -6,22 +6,10 @@
 //
 
 import SwiftUI
-import SwiftData
 
 // 앱 진입점 — @main 어트리뷰트로 SwiftUI 앱의 시작점을 지정
 @main
 struct BlocodeApp: App {
-
-    // MARK: - SwiftData 컨테이너
-    /// 진행도 저장용 SwiftData 컨테이너는 ProgressService가 소유/생성함.
-    /// 여기서는 그 단일 인스턴스를 그대로 주입받아 스토어를 일원화한다.
-    /// (이렇게 하면 ProgressService의 쓰기와 추후 커스텀 맵 @Query가
-    ///  동일한 컨테이너/스토어를 공유 → 데이터 불일치 방지)
-    ///
-    /// iCloud 동기화: 현재 비활성. Apple Developer 등록이 필요한 기능이라
-    /// 등록 완료 후 연결할 것 — 할 일은 ProgressService 설명에 적어 둠 (설정 화면의 "iCloud 동기화" 행도 그때 다시 추가).
-    ///
-    /// 유저가 만든 맵(CustomMap)도 이 컨테이너에 저장됨. 기본 스테이지는 계속 JSON(Resources/Stages)으로 관리.
 
     // MARK: - 온보딩 표시 여부
     /// 앱 최초 설치 시 false → 온보딩 표시 후 true로 저장
@@ -76,7 +64,7 @@ struct BlocodeApp: App {
             // macOS: 와이드(분할) 레이아웃이 항상 성립하도록 최소 윈도우 크기 지정
             .frame(minWidth: 1080, minHeight: 720)
             #else
-            // 아이패드: 창 크기 조절이 가능해서, 240pt 사이드바 옆 내용이 찌그러지지 않을 만큼만 최소 크기를 둠 (아이폰은 제한 없음)
+            // 아이패드: 창 크기 조절이 가능해서, 내용이 찌그러지지 않을 만큼만 최소 크기를 둠 (아이폰은 제한 없음)
             .frame(minWidth: isPadIdiom ? 700 : nil, minHeight: isPadIdiom ? 600 : nil)
             #endif
             // 앱 실행 시 배경음악 재생 시작 (설정에서 꺼져 있으면 내부적으로 무시됨)
@@ -108,8 +96,6 @@ struct BlocodeApp: App {
                 }
             }
         }
-        // ProgressService가 소유한 단일 컨테이너를 주입 (스토어 일원화)
-        .modelContainer(ProgressService.shared.modelContainer)
         // 맥 기본 윈도우 크기 — 큰 화면 활용 (아이폰/아이패드에선 무시됨)
         .defaultSize(width: 1280, height: 860)
         // 창의 최소 크기를 내용의 최소 크기(위 frame)에 맞춤 — 아이패드 창 크기 조절에서도 지켜짐
@@ -124,7 +110,6 @@ struct BlocodeApp: App {
         Settings {
             MacSettingsWindow()
         }
-        .modelContainer(ProgressService.shared.modelContainer)
         #endif
     }
 }

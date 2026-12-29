@@ -57,7 +57,7 @@ final class BlockDragState {
 /// 게임 화면 하단 코드 편집 패널
 /// 코드 블럭 리스트 + 팔레트 + 컨트롤 바로 구성
 ///
-/// 드래그 상태(BlockDragState)는 StageView에서 Binding으로 받아 고스트 블럭 오버레이와 공유
+/// 드래그 상태(BlockDragState)는 StageView가 만든 객체를 받아 고스트 블럭 오버레이와 공유
 struct CodePanelView: View {
 
     var viewModel: GameViewModel  // 게임 상태 / 블럭 관리
@@ -72,7 +72,7 @@ struct CodePanelView: View {
     /// "코드로 보기" 시트 표시 여부
     @State private var showCodeView = false
 
-    @Binding var isPanelExpanded: Bool        // 패널 확장/최소화 — StageView와 공유 (stageInfoBar·맵 크기와 연동)
+    @Binding var isPanelExpanded: Bool        // 패널 확장/최소화 — StageView와 공유 (펼치면 맵이 작아짐)
 
     /// true면 확장/축소 토글 자체를 없애고 코드 리스트를 항상 펼친 상태로 고정
     /// (아이폰 가로모드·아이패드 — 이미 좌우 분할로 공간이 넉넉해 축소 기능이 필요 없음. 맥 배치는 원래 토글이 없어 영향 없음)

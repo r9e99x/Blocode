@@ -215,38 +215,22 @@ struct SettingsViewModelTests {
         return (vm, settings, progress, defaults)
     }
 
-    @Test("슬라이더 위치와 실행 속도 변환 — 범위 밖은 끝값으로 보정")
-    func speedIndex_convertsToSpeed() {
+    @Test("고른 실행 속도가 설정에 저장됨")
+    func speed_savesToSettings() {
         let (vm, settings, _, _) = makeFixture()
-        #expect(vm.speedIndex == 1)  // 기본 1배속
-
-        vm.speedIndex = 0
-        #expect(settings.executionSpeed == 0.5)
-        vm.speedIndex = 2
-        #expect(settings.executionSpeed == 2.0)
-        #expect(vm.speedIndex == 2)
-        vm.speedIndex = 9
-        #expect(settings.executionSpeed == 2.0)
-        vm.speedIndex = -3
-        #expect(settings.executionSpeed == 0.5)
+        #expect(vm.speed == 1)  // 기본 1배속
+        for value in SettingsViewModel.speedValues {
+            vm.speed = value
+            #expect(settings.executionSpeed == value)
+            #expect(vm.speed == value)
+        }
     }
 
-    @Test("목록에 없는 실행 속도가 저장돼 있으면 슬라이더는 가운데")
-    func speedIndex_fallsBackForUnknownValue() {
+    @Test("목록에 없는 실행 속도가 저장돼 있으면 1배속으로 표시")
+    func speed_fallsBackForUnknownValue() {
         let (vm, settings, _, _) = makeFixture()
         settings.executionSpeed = 1.5
-        #expect(vm.speedIndex == 1)
-    }
-
-    @Test("시스템 따르기 토글 — 켜면 시스템, 끄면 라이트")
-    func followsSystemTheme_togglesTheme() {
-        let (vm, settings, _, _) = makeFixture()
-        vm.theme = .dark
-        #expect(vm.followsSystemTheme == false)
-        vm.followsSystemTheme = true
-        #expect(settings.theme == .system)
-        vm.followsSystemTheme = false
-        #expect(settings.theme == .light)
+        #expect(vm.speed == 1)
     }
 
     @Test("설정값은 저장소에 남아 새로 만들어도 유지됨")
@@ -255,7 +239,7 @@ struct SettingsViewModelTests {
         vm.theme = .dark
         vm.soundEnabled = false
         vm.musicEnabled = false
-        vm.speedIndex = 2
+        vm.speed = 2
 
         let reloaded = SettingsService(defaults: defaults)
         #expect(reloaded.theme == .dark)
