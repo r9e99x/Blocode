@@ -272,6 +272,7 @@ struct PadHomeView: View {
             .clipShape(RoundedRectangle(cornerRadius: 18))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(chapterSelectVM.spokenName(of: chapter))
     }
 }
 

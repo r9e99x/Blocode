@@ -22,6 +22,7 @@ struct BlockRowView: View {
     // 실패한 자식의 상대 경로 — 형식은 activeChildPath와 동일
     var failedChildPath: [Int] = []
     let actions: BlockEditActions  // 블럭 편집 동작 — 깊이와 무관하게 경로로 호출
+    var isLast = false  // 마지막 줄 여부 — VoiceOver "아래로 옮기기"를 뺄 때 씀
     // 코드 리스트 내 순서 변경(재정렬) 드래그 콜백 — 팔레트의 삽입 드래그와 동일한 구조(글로벌 좌표 전달)
     var onReorderDragStart:  ((CGPoint) -> Void)? = nil
     var onReorderDragChange: ((CGPoint) -> Void)? = nil
@@ -82,6 +83,7 @@ struct BlockRowView: View {
                 .font(.system(size: 12, weight: .bold, design: .monospaced))
                 .foregroundStyle(Color.tertiaryLabelColor)
                 .frame(width: 18, alignment: .center)
+                .accessibilityHidden(true)  // 번호는 블럭 이름과 함께 읽음
 
             // 3D 블럭 본체 — ZStack으로 세 레이어 적층
             ZStack(alignment: .top) {
@@ -137,6 +139,14 @@ struct BlockRowView: View {
                                        onStart: { onReorderDragStart?($0) },
                                        onChange: { onReorderDragChange?($0) },
                                        onEnd: { onReorderDragEnd?($0) })
+                        // VoiceOver — "2번 앞으로"로 읽고, 끌기 대신 동작 목록에서 위·아래로 옮김
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel("\(index + 1)번 \(block.type.displayName)")
+                        .accessibilityValue(SpokenText.blockState(isActive: isActive, isFailed: isFailed))
+                        .accessibilityActions {
+                            if index > 0 { Button("위로 옮기기") { actions.move(index, index - 1) } }
+                            if !isLast { Button("아래로 옮기기") { actions.move(index, index + 2) } }
+                        }
 
                         // repeat 블럭 전용 — 반복 횟수 스테퍼
                         if block.isRepeatBlock, let count = block.repeatCount {
@@ -167,6 +177,8 @@ struct BlockRowView: View {
                             }
                             .buttonStyle(.borderless)
                             .disabled(isActive)  // 실행 중에는 변경 불가
+                            .accessibilityLabel("조건, \(condition.displayName)")
+                            .accessibilityHint("누르면 반대 조건으로 바뀜")
                         }
 
                         // 삭제 버튼 — 실행 중에는 숨김
@@ -180,6 +192,7 @@ struct BlockRowView: View {
                                     .frame(width: 28, height: 28)
                             }
                             .buttonStyle(.borderless)
+                            .accessibilityLabel("\(index + 1)번 \(block.type.displayName) 삭제")
                         }
                     }
                     .padding(.horizontal, 14)
@@ -254,6 +267,25 @@ struct BlockRowView: View {
         .foregroundStyle(.white)
         .background(Color.white.opacity(0.18))  // 반투명 흰 배경
         .clipShape(Capsule())
+        .repeatCountAccessibility(count) { actions.setRepeatCount($0, [index]) }
+    }
+}
+
+// MARK: - 반복 횟수 읽기
+private extension View {
+    /// VoiceOver — −·숫자·+를 "반복 횟수, 3번" 하나로 묶고 위·아래로 쓸어 바꿈 (바깥 줄·안쪽 줄 공용)
+    func repeatCountAccessibility(_ count: Int, set: @escaping (Int) -> Void) -> some View {
+        self
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("반복 횟수")
+            .accessibilityValue("\(count)번")
+            .accessibilityAdjustableAction { direction in
+                switch direction {
+                case .increment: set(count + 1)
+                case .decrement: set(max(1, count - 1))
+                @unknown default: break
+                }
+            }
     }
 }
 
@@ -269,6 +301,7 @@ struct BlockCardID: Hashable {
 struct BlockEditActions {
     let addChild: (BlockType, [Int]) -> Void
     let remove: ([Int]) -> Void
+    let move: (Int, Int) -> Void  // 최상위 줄 옮기기 (원래 위치, 옮기기 전 기준 넣을 위치)
     let setRepeatCount: (Int, [Int]) -> Void
     let setIfCondition: (IfCondition, [Int]) -> Void
     let allowedChildTypes: ([Int]) -> [BlockType]
@@ -276,6 +309,7 @@ struct BlockEditActions {
     init(viewModel: GameViewModel) {
         addChild = { viewModel.addChildBlock($0, at: $1) }
         remove = { viewModel.removeBlock(at: $0) }
+        move = { viewModel.moveBlock(from: $0, to: $1) }
         setRepeatCount = { viewModel.setRepeatCount($0, at: $1) }
         setIfCondition = { viewModel.setIfCondition($0, at: $1) }
         allowedChildTypes = { viewModel.allowedChildTypes(at: $0) }
@@ -328,6 +362,7 @@ private struct NestedBlockArea: View {
                 }
                 .buttonStyle(.borderless)
                 .padding(.vertical, metrics.addPadding)
+                .accessibilityLabel("\(parent.type.displayName) 안에 블럭 추가")
             }
 
             if showPalette {
@@ -339,6 +374,7 @@ private struct NestedBlockArea: View {
                 .font(.system(size: metrics.endSize, weight: .medium, design: .monospaced))
                 .foregroundStyle(parent.type.blockColor.opacity(metrics.endOpacity))
                 .padding(.top, metrics.endTop)
+                .accessibilityLabel("\(parent.type.displayName) 끝")
         }
         .padding(.leading, metrics.areaLeading)
         .padding(.bottom, metrics.areaBottom)
@@ -405,9 +441,12 @@ private struct NestedBlockArea: View {
             Image(systemName: child.type.iconName)
                 .font(.system(size: metrics.iconSize, weight: .semibold))
                 .foregroundStyle(child.type.blockColor)
+                .accessibilityHidden(true)
             Text(child.type.displayName)
                 .font(.system(size: metrics.textSize, weight: .medium))
                 .foregroundStyle(.primary)
+                .accessibilityLabel("\(parent.type.displayName) 안 \(index + 1)번 \(child.type.displayName)")
+                .accessibilityValue(SpokenText.blockState(isActive: isActive, isFailed: isFailed))
 
             Spacer()
 
@@ -427,6 +466,7 @@ private struct NestedBlockArea: View {
                     .foregroundStyle(Color.secondary.opacity(metrics.deleteOpacity))
             }
             .buttonStyle(.borderless)
+            .accessibilityLabel("\(parent.type.displayName) 안 \(index + 1)번 \(child.type.displayName) 삭제")
         }
         .padding(.horizontal, metrics.cardHorizontal)
         .padding(.vertical, metrics.cardVertical)
@@ -471,6 +511,7 @@ private struct NestedBlockArea: View {
         .background(BlockType.repeatBlock.lightColor)
         .clipShape(Capsule())
         .buttonStyle(.borderless)
+        .repeatCountAccessibility(count) { actions.setRepeatCount($0, path) }
     }
 
     /// 중첩 if 블럭의 조건 토글 버튼
@@ -493,6 +534,8 @@ private struct NestedBlockArea: View {
             .clipShape(Capsule())
         }
         .buttonStyle(.borderless)
+        .accessibilityLabel("조건, \(condition.displayName)")
+        .accessibilityHint("누르면 반대 조건으로 바뀜")
     }
 
     // MARK: - 미니 팔레트

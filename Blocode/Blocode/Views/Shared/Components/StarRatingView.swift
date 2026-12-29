@@ -42,6 +42,9 @@ struct StarRatingView: View {
                     )
             }
         }
+        // VoiceOver — 별 그림을 하나씩 읽지 않고 "별 3개 중 2개"로 한 번에
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(SpokenText.stars(earned, of: total))
     }
 }
 

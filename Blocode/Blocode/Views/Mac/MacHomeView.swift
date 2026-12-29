@@ -255,6 +255,7 @@ struct MacHomeView: View {
             .contentShape(RoundedRectangle(cornerRadius: 14))
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(chapterSelectVM.spokenName(of: chapter))
         .accessibilityIdentifier("homeChapter-\(chapter.number)")
     }
 }

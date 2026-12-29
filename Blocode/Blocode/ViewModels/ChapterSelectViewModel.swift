@@ -61,6 +61,12 @@ final class ChapterSelectViewModel {
         "이전 챕터에서 별 \(chapter.requiredStarsFromPrev)개를 모으고\n종합 스테이지를 클리어하면 열려요"
     }
 
+    /// VoiceOver가 읽는 챕터 이름 — "챕터 1 기본기, 스테이지 6개 중 6개 완료" / "챕터 5 …, 잠김" (챕터 카드·칩·사이드바 공용)
+    func spokenName(of chapter: ChapterInfo) -> String {
+        let state = isUnlocked(chapter) ? "스테이지 \(chapter.stageCount)개 중 \(clearedStageCount(chapter))개 완료" : "잠김"
+        return "챕터 \(chapter.number) \(chapter.title), \(state)"
+    }
+
     /// 챕터에서 클리어한 스테이지 수 반환
     func clearedStageCount(_ chapter: ChapterInfo) -> Int {
         ProgressService.stageIDs(chapter: chapter.number, count: chapter.stageCount).count(where: progress.isCleared)

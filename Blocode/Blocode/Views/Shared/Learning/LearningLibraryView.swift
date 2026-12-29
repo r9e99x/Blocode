@@ -99,6 +99,8 @@ struct LearningLibraryView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 12))
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("\(item.title), 카드 \(progress.total)장 중 \(progress.unlocked)장 모음")
+                .accessibilityAddTraits(selected ? .isSelected : [])
             }
         }
         .frame(maxWidth: contentMaxWidth)

@@ -74,6 +74,7 @@ struct ControlBarView: View {
             iconButton(icon: viewModel.characterMoved ? "arrow.uturn.backward" : "arrow.counterclockwise", size: 20) {
                 viewModel.resetOrClear()
             }
+            .accessibilityLabel(viewModel.characterMoved ? "처음 자리로" : "코드 비우기")
             .disabled(viewModel.isRunningContinuously)  // 단계별 실행 중에는 리셋으로 멈출 수 있음
             .frame(maxWidth: .infinity)
 
@@ -100,7 +101,7 @@ struct ControlBarView: View {
                     .foregroundStyle(.white)
                 }
             }
-            .allowsHitTesting(viewModel.isRunButtonActive)
+            .disabled(!viewModel.isRunButtonActive)  // 터치만 막으면 VoiceOver가 누를 수 있는 버튼으로 읽음
             .animation(.easeInOut(duration: 0.15), value: viewModel.gameState)
 
             // 한 칸씩 실행 — 누를 때마다 강조된 블럭 하나만 실행
@@ -117,6 +118,7 @@ struct ControlBarView: View {
             iconButton(icon: "gearshape", size: 20) {
                 showSettings = true
             }
+            .accessibilityLabel("설정")
             .disabled(viewModel.gameState == .running)
             .frame(maxWidth: .infinity)
             // 설정 화면 (아이폰: 아래 시트 / 아이패드: 전체 화면 / macOS: sheet)

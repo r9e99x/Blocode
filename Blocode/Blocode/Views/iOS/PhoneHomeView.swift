@@ -239,9 +239,9 @@ struct PhoneHomeView: View {
     /// 별·연속·챕터 완료를 한 줄로 (예전 통계 카드 3장의 내용)
     private var statsLine: some View {
         HStack(spacing: 14) {
-            statItem(icon: "star.fill", color: .starGold, text: "\(vm.earnedStars)/\(vm.totalPossibleStars)")
-            statItem(icon: "flame.fill", color: .statFlameOrange, text: "\(vm.streak)일째")
-            statItem(icon: "checkmark.seal.fill", color: .statSealMint, text: "\(vm.completedChapters)/\(vm.chapterCount)장")
+            statItem(icon: "star.fill", name: "획득 별", color: .starGold, text: "\(vm.earnedStars)/\(vm.totalPossibleStars)")
+            statItem(icon: "flame.fill", name: "연속", color: .statFlameOrange, text: "\(vm.streak)일째")
+            statItem(icon: "checkmark.seal.fill", name: "완료한 챕터", color: .statSealMint, text: "\(vm.completedChapters)/\(vm.chapterCount)장")
             // 누르면 업적 — 눌리는 곳이라는 표시
             Image(systemName: "chevron.right")
                 .font(.system(size: 10, weight: .bold))
@@ -255,11 +255,13 @@ struct PhoneHomeView: View {
         .opensAchievements()
     }
 
-    private func statItem(icon: String, color: Color, text: String) -> some View {
+    private func statItem(icon: String, name: String, color: Color, text: String) -> some View {
         HStack(spacing: 4) {
             Image(systemName: icon).font(.system(size: 11)).foregroundStyle(color)
             Text(text).foregroundStyle(.primary)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name) \(text)")  // 화면엔 아이콘뿐이라 이름을 붙여 읽음
     }
 }
 #endif

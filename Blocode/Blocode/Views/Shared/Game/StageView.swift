@@ -394,13 +394,10 @@ struct StageView: View {
     /// 툴바용 스테이지 상태 — 별 기준 두 줄 + 보석 카운터 + 획득 별
     private var macStageStatus: some View {
         HStack(spacing: 12) {
-            VStack(alignment: .trailing, spacing: 1) {
-                Text("★★★ \(stage.starThresholds.threeStar)블럭 이하")
-                Text("★★☆ \(stage.starThresholds.twoStar)블럭 이하")
-            }
-            .font(.system(size: 10))
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
+            starCriteria
+                .font(.system(size: 10))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
 
             if let items = stage.mapData.items, !items.isEmpty {
                 GemCounter(viewModel: viewModel, total: items.count)
@@ -484,6 +481,17 @@ struct StageView: View {
         )
     }
 
+    /// 별 3개·2개 기준 두 줄 — 글자 크기·색은 쓰는 쪽(위 바·맥 툴바)에서 정함
+    private var starCriteria: some View {
+        VStack(alignment: .trailing, spacing: 1) {
+            Text("★★★ \(stage.starThresholds.threeStar)블럭 이하")
+            Text("★★☆ \(stage.starThresholds.twoStar)블럭 이하")
+        }
+        // VoiceOver — "검은 별 검은 별…" 대신 뜻으로 읽음
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(stage.starThresholds.threeStar)블럭 이하면 별 3개, \(stage.starThresholds.twoStar)블럭 이하면 별 2개")
+    }
+
     // MARK: - 힌트 버튼
 
     /// 전구 카드 버튼 — 누르면 힌트 시트 (실행 중에도 열 수 있음, 코드는 바꾸지 않음)
@@ -514,6 +522,7 @@ struct StageView: View {
                     CardIconLabel(icon: "chevron.left", fontSize: 15, background: .panelBackground, shadowOpacity: 0.10, shadowY: 3)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("뒤로")
             }
 
             // 스테이지 제목 — 스테이지 번호 + 이름
@@ -533,13 +542,10 @@ struct StageView: View {
 
             // 별 기준 블럭 수 — 별점 아이콘 왼쪽에 배치 (예전엔 맵 아래 별도 정보 바에 있었음)
             // 한 줄로 붙이면 좁은 화면에서 단어 중간이 어색하게 줄바꿈되므로 기준 2개를 줄로 나눠 배치
-            VStack(alignment: .trailing, spacing: 1) {
-                Text("★★★ \(stage.starThresholds.threeStar)블럭 이하")
-                Text("★★☆ \(stage.starThresholds.twoStar)블럭 이하")
-            }
-            .font(.system(size: isPadIdiom ? 13 : 10))
-            .foregroundStyle(.secondary)
-            .lineLimit(1)
+            starCriteria
+                .font(.system(size: isPadIdiom ? 13 : 10))
+                .foregroundStyle(.secondary)
+                .lineLimit(1)
 
             // 보석 수집 카운터 — 보석이 있는 스테이지에서만 표시 (기믹 없는 기존 스테이지는 items가 nil이라 렌더 안 됨)
             if let items = stage.mapData.items, !items.isEmpty {
@@ -573,6 +579,7 @@ struct StageView: View {
             }
             .disabled(viewModel.isRunningContinuously)  // 단계별 실행 중에는 리셋으로 멈출 수 있음
             .help(viewModel.characterMoved ? "처음 자리로" : "코드 비우기")
+            .accessibilityLabel(viewModel.characterMoved ? "처음 자리로" : "코드 비우기")
 
             macRunButton
 
@@ -583,6 +590,7 @@ struct StageView: View {
             .disabled(!viewModel.canStep)
             .keyboardShortcut("'", modifiers: .command)  // ⌘' 한 단계
             .help("한 단계 실행 (⌘')")
+            .accessibilityLabel("한 단계 실행")
             .opacity(viewModel.canStep ? 1 : 0.45)
 
             macIconButton(icon: "gearshape") {
@@ -590,6 +598,7 @@ struct StageView: View {
             }
             .disabled(viewModel.gameState == .running)
             .help("설정")
+            .accessibilityLabel("설정")
             .sheet(isPresented: $showMacSettings) {
                 SettingsView()
                 .preferredColorScheme(SettingsService.shared.theme.colorScheme)
@@ -621,7 +630,6 @@ struct StageView: View {
         let color: Color = viewModel.isRunButtonActive ? Color.runButtonActiveMint : Color.runButtonInactiveGray
 
         return PressableButton {
-            guard viewModel.isRunButtonActive else { return }  // ⌘R은 터치 막기(allowsHitTesting)를 거치지 않으므로 여기서 한 번 더 막음
             SoundService.shared.play(.buttonTap)
             viewModel.runOrContinue()  // 단계별 중에는 남은 블럭을 이어서 실행
         } label: { isPressed in
@@ -640,7 +648,7 @@ struct StageView: View {
                 .foregroundStyle(.white)
             }
         }
-        .allowsHitTesting(viewModel.isRunButtonActive)
+        .disabled(!viewModel.isRunButtonActive)  // ⌘R도 함께 막힘 (터치만 막으면 VoiceOver가 누를 수 있는 버튼으로 읽음)
         .keyboardShortcut("r", modifiers: .command)  // ⌘R 실행
         .help("실행 (⌘R)")
     }
@@ -649,6 +657,12 @@ struct StageView: View {
     // MARK: - SpriteKit 맵 뷰
 
     private var mapView: some View {
+        mapContent
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("게임 맵")
+    }
+
+    private var mapContent: some View {
         Group {
             if let scene {
                 // 씬이 준비됐으면 SpriteView 표시
@@ -846,6 +860,8 @@ private struct GemCounter: View {
                 .font(.system(size: isPadIdiom ? 16 : 12, weight: .semibold, design: .monospaced))
                 .foregroundStyle(.secondary)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("보석 \(total)개 중 \(viewModel.collectedItems.count)개")
     }
 }
 

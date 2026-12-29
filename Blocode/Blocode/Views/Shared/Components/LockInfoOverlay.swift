@@ -75,6 +75,7 @@ struct ConfirmCardOverlay: View {
                         .foregroundStyle(accentColor)
                 }
                 .padding(.top, 4)
+                .accessibilityHidden(true)  // 장식 — 제목이 바로 아래에 있음
 
                 // 제목
                 Text(title)
@@ -118,6 +119,10 @@ struct ConfirmCardOverlay: View {
             .shadow(color: Color.black.opacity(0.15), radius: 20, x: 0, y: 8)
             .padding(.horizontal, 40)
         }
+        // VoiceOver — 팝업이 떠 있는 동안 뒤 화면은 읽지 않고, 두 손가락 문지르기(뒤로)로 닫힘
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape, onDismiss)
     }
 }
 

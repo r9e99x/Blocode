@@ -76,6 +76,7 @@ struct AchievementsView: View {
                     .foregroundStyle(status.isUnlocked ? Color.white : Color.secondary)
             }
             .frame(width: 42, height: 42)
+            .accessibilityHidden(true)  // 장식 — 이름·획득 여부는 아래 글자가 알려 줌
 
             Text(achievement.title)
                 .font(.system(size: 15, weight: .bold))
@@ -100,6 +101,8 @@ struct AchievementsView: View {
                         .monospacedDigit()
                         .foregroundStyle(.secondary)
                 }
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel("아직 못 얻음, \(status.goal) 중 \(status.current)")
             }
         }
         .padding(14)
@@ -110,6 +113,7 @@ struct AchievementsView: View {
             RoundedRectangle(cornerRadius: 16)
                 .strokeBorder(status.isUnlocked ? color.opacity(0.5) : Color.clear, lineWidth: 1.5)
         )
+        .accessibilityElement(children: .combine)  // VoiceOver — 배지 한 장을 한 번에 읽음
     }
 
     /// 배지 갈래별 색 — 홈 요약과 같은 별 금색·불꽃 주황·인장 민트, 함수는 함수 블럭 색
@@ -137,6 +141,8 @@ private struct OpensAchievements: ViewModifier {
                 SoundService.shared.play(.buttonTap)
                 showsAchievements = true
             }
+            // VoiceOver — 안의 숫자들을 한 버튼으로 묶어 읽음
+            .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
             .accessibilityHint("업적 보기")
             .sheet(isPresented: $showsAchievements) { AchievementsView() }

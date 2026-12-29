@@ -96,6 +96,7 @@ struct PhoneChapterSheet: View {
                 Label("\(earned) / \(vm.maxStars)", systemImage: "star.fill")
                     .font(.system(size: 14, weight: .bold, design: .rounded))
                     .foregroundStyle(.secondary)
+                    .accessibilityLabel(SpokenText.stars(earned, of: vm.maxStars))
             }
             // 별 획득 비율 — 챕터 색
             GeometryReader { geo in
@@ -158,6 +159,8 @@ struct PhoneChapterSheet: View {
             .contentShape(Rectangle())
         }
         .opacity(locked ? 0.72 : 1.0)
+        .accessibilityLabel(vm.spokenName(of: stage))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     // MARK: - 아래 시작 막대

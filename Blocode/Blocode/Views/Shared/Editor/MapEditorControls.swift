@@ -108,6 +108,7 @@ struct MapEditorToolPicker: View {
             }
             .buttonStyle(.plain)
             .accessibilityLabel(tool.title)
+            .accessibilityAddTraits(isSelected ? .isSelected : [])
         }
     }
 }
@@ -206,6 +207,7 @@ struct MapEditorStartDirectionSection: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel("시작 방향 \(label)")
+                    .accessibilityAddTraits(isSelected ? .isSelected : [])
                 }
             }
         }
@@ -268,7 +270,8 @@ struct EditorTextButton: View {
         } label: { isPressed in
             SolidThreeDButton(height: height, cornerRadius: height * 14 / 44, face: face, isPressed: isPressed) {
                 HStack(spacing: 6) {
-                    if let icon { Image(systemName: icon).font(.system(size: 12, weight: .bold)) }
+                    // 체크 그림을 그냥 두면 VoiceOver가 "확인" 버튼을 "선택됨"으로 읽음
+                    if let icon { Image(systemName: icon).font(.system(size: 12, weight: .bold)).accessibilityHidden(true) }
                     Text(title).font(.system(size: 14, weight: .semibold))
                 }
                 .foregroundStyle(.white)

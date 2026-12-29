@@ -91,5 +91,7 @@ struct StageIcon3D: View {
             .frame(width: metrics.size, height: metrics.size)
         }
         .frame(width: metrics.size, height: metrics.size + topDepth + bottomDepth)
+        // 상태는 줄 전체의 이름(spokenName)이 읽음 — 체크 그림을 그냥 두면 깬 스테이지가 모두 "선택됨"으로 읽힘
+        .accessibilityHidden(true)
     }
 }

@@ -37,5 +37,6 @@ struct MiniLogoIcon: View {
             .frame(width: size, height: size)
         }
         .frame(width: size, height: size + topDepth + bottomDepth)
+        .accessibilityHidden(true)  // 장식 — 화살표 그림이 "위쪽"으로 읽히지 않게
     }
 }

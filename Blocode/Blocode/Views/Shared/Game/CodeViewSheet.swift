@@ -117,6 +117,8 @@ struct CodeViewSheet: View {
                 copied = true
             } label: {
                 Label(copied ? "복사됨" : "복사", systemImage: copied ? "checkmark" : "doc.on.doc")
+                    // 체크 그림 때문에 VoiceOver가 "선택됨"을 덧붙이지 않게
+                    .accessibilityRemoveTraits(.isSelected)
                     .font(.system(size: 13, weight: .semibold))
             }
             // "복사됨" 표시를 1.5초 뒤 되돌림 — 시트가 닫히면 기다리던 작업도 자동으로 취소됨
@@ -183,6 +185,7 @@ struct CodeLanguageChips: View {
                             .clipShape(Capsule())
                     }
                     .buttonStyle(.plain)
+                    .accessibilityAddTraits(selected ? .isSelected : [])
                 }
             }
             .padding(.horizontal, 20)

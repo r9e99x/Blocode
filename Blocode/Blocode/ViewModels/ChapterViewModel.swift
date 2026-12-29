@@ -99,6 +99,15 @@ final class ChapterViewModel {
         stage.stageNumber == currentStageNumber
     }
 
+    /// VoiceOver가 읽는 스테이지 이름 — "스테이지 3 지그재그, 별 3개 중 2개" / "…, 잠김" / "…, 지금 여기" (세 기기의 스테이지 줄·카드 공용)
+    func spokenName(of stage: Stage) -> String {
+        let state = if isLocked(stage) { "잠김" }
+            else if isCleared(stage) { SpokenText.stars(stars(stage)) }
+            else if isCurrent(stage) { "지금 여기" }
+            else { "아직 안 깸" }
+        return "스테이지 \(stage.stageNumber) \(stage.name), \(state)"
+    }
+
     /// 잠긴 스테이지의 해금 조건 안내 문구
     /// (종합=마지막 스테이지는 "앞 스테이지 전부 클리어", 그 외는 "직전 스테이지 클리어")
     func lockMessage(for stage: Stage) -> String {

@@ -150,6 +150,8 @@ struct PadChapterView: View {
             .clipShape(Capsule())
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(chapterSelectVM.spokenName(of: chapter))
+        .accessibilityAddTraits(isCurrent ? .isSelected : [])
     }
 
     // MARK: - 왼쪽: 챕터 헤더 + 스테이지 목록
@@ -194,6 +196,8 @@ struct PadChapterView: View {
                 }
                 .foregroundStyle(.white)
                 .fixedSize()
+                .accessibilityElement(children: .ignore)
+                .accessibilityLabel(SpokenText.stars(earned, of: vm.maxStars))
             }
             .padding(.top, 6)
         }
@@ -246,6 +250,8 @@ struct PadChapterView: View {
             .contentShape(Rectangle())  // 글자·아이콘뿐 아니라 줄 전체가 눌리도록
         }
         .opacity(locked ? 0.72 : 1.0)
+        .accessibilityLabel(vm.spokenName(of: stage))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     // MARK: - 미리보기

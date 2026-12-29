@@ -159,6 +159,11 @@ struct PaletteCardView: View {
                        onStart: { onDragStart?($0) },
                        onChange: { onDragChange?($0) },
                        onEnd: { onDragEnd?($0) })
+        // VoiceOver — 아이콘만 있는 카드라 블럭 이름을 읽어 주고, 두 번 탭하면 맨 아래에 추가
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(type.displayName) 블럭 추가")
+        .accessibilityAddTraits(.isButton)
+        .accessibilityAction { onTap() }
     }
 }
 

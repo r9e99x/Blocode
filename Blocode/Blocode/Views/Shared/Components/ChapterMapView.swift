@@ -113,6 +113,7 @@ struct ChapterMapView: View {
                 cardArea(chapter, unlocked: unlocked, isPressed: isPressed)
                     .contentShape(Rectangle())
             }
+            .accessibilityLabel(vm.spokenName(of: chapter))
             .accessibilityIdentifier("chapterCard-\(chapter.number)")  // 화면 테스트가 카드를 찾는 이름 (눌리는 곳은 카드뿐이라)
 
             // 챕터 이름

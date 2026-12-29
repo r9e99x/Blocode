@@ -55,6 +55,7 @@ struct ContentView: View {
                 }
                 .tint(.accentColor)
             }
+            .accessibilityLabel(nav.homeVM.isUnlocked(.customMaps) ? "내 맵" : "내 맵, 잠김")  // 자물쇠 그림을 말로
 
             Tab("개념", systemImage: "books.vertical", value: TabNavigator.ShellTab.library) {
                 LearningLibraryView()

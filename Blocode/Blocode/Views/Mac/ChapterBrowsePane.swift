@@ -73,6 +73,7 @@ struct ChapterBrowsePane: View {
                 }
                 .disabled(chapterNumber <= 1)
                 .help("이전 챕터")
+                .accessibilityLabel("이전 챕터")
 
                 Button {
                     onSelectChapter(chapterNumber + 1)
@@ -81,6 +82,7 @@ struct ChapterBrowsePane: View {
                 }
                 .disabled(chapterNumber >= ChapterCatalog.all.count)
                 .help("다음 챕터")
+                .accessibilityLabel("다음 챕터")
             }
             ToolbarItem(placement: .primaryAction) {
                 Button {
@@ -89,6 +91,7 @@ struct ChapterBrowsePane: View {
                     Image(systemName: "sidebar.right")
                 }
                 .help(showsInspector ? "스테이지 정보 숨기기" : "스테이지 정보 보기")
+                .accessibilityLabel(showsInspector ? "스테이지 정보 숨기기" : "스테이지 정보 보기")
             }
         }
         // 잠긴 스테이지 탭 시 해금 조건 팝업 (표시 패턴은 공용 모디파이어)
@@ -119,6 +122,7 @@ struct ChapterBrowsePane: View {
             VStack(alignment: .trailing, spacing: 8) {
                 Label("\(earned) / \(vm.maxStars)", systemImage: "star.fill")
                     .font(.system(size: 15, weight: .bold, design: .rounded))
+                    .accessibilityLabel(SpokenText.stars(earned, of: vm.maxStars))
                 // 별 획득 비율 막대 — 흰색 (챕터 색 위)
                 GeometryReader { geo in
                     ZStack(alignment: .leading) {
@@ -182,6 +186,8 @@ struct ChapterBrowsePane: View {
             .contentShape(RoundedRectangle(cornerRadius: 16))
         }
         .opacity(locked ? 0.72 : 1.0)
+        .accessibilityLabel(vm.spokenName(of: stage))
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     /// 카드 위쪽 맵 — 실제 게임과 같은 SpriteKit 렌더링, 잠긴 스테이지는 맵을 감추고 자물쇠만

@@ -154,5 +154,7 @@ struct HintSheet: View {
         .frame(height: 34)
         .background(type.blockColor)
         .clipShape(RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(count > 1 ? "\(type.displayName) \(count)번" : type.displayName)
     }
 }

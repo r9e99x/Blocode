@@ -237,8 +237,10 @@ struct CodePanelView: View {
                 .foregroundStyle(Color.primary.opacity(0.28))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 7)
+                .contentShape(Rectangle())  // 화살표 그림뿐 아니라 줄 전체가 눌리게
         }
         .buttonStyle(.plain)
+        .accessibilityLabel(isPanelExpanded ? "코드 칸 접기" : "코드 칸 펼치기")
     }
     #endif
 
@@ -261,6 +263,7 @@ struct CodePanelView: View {
                 .padding(.vertical, 2)
                 .background(Color.tertiaryBackground)
                 .clipShape(Capsule())
+                .accessibilityLabel("블럭 \(viewModel.totalBlockCount)개")
 
             // 코드로 보기 — 블럭이 하나라도 있을 때만 (텍스트 코드로 바꿔 보여 주는 시트)
             if viewModel.totalBlockCount > 0 {
@@ -291,6 +294,8 @@ struct CodePanelView: View {
                     .font(.system(size: isPadIdiom ? 13 : 11, weight: .medium))
                     .foregroundStyle(.secondary)
             }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(viewModel.stage.starThresholds.threeStar)블럭 이하면 별 3개")
         }
         .padding(.horizontal, 16)
         .padding(.top, 4)
@@ -330,6 +335,7 @@ struct CodePanelView: View {
                             Image(systemName: "plus.square.dashed")
                                 .font(.system(size: isPadIdiom ? 40 : 26))
                                 .foregroundStyle(Color.tertiaryLabelColor)
+                                .accessibilityHidden(true)
                             Text("아래 팔레트에서 블럭을 추가하세요")
                                 .font(.system(size: isPadIdiom ? 17 : 13))
                                 .foregroundStyle(.tertiary)
@@ -366,6 +372,7 @@ struct CodePanelView: View {
                                     activeChildPath: viewModel.activeChildPath(inRow: offset),
                                     failedChildPath: viewModel.failedChildPath(inRow: offset),
                                     actions: BlockEditActions(viewModel: viewModel),
+                                    isLast: offset == viewModel.codeBlocks.count - 1,
                                     onReorderDragStart: { pt in
                                         guard viewModel.canEdit else { return }
                                         withAnimation(.spring(duration: 0.2)) {

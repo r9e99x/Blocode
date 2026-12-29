@@ -190,6 +190,7 @@ struct MapEditorView: View {
             .buttonStyle(.plain)
             .keyboardShortcut("[", modifiers: .command)  // ⌘[ 뒤로 (저장 안 했으면 확인 카드)
             .help("뒤로 (⌘[)")
+            .accessibilityLabel("뒤로")
         }
         .sharedBackgroundVisibility(.hidden)
 

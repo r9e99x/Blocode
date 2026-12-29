@@ -126,6 +126,7 @@ struct ChapterSelectView: View {
                     CardIconLabel(icon: "house", fontSize: 14, background: .cardBackground, shadowOpacity: 0.08, shadowY: 2)
                 }
                 .buttonStyle(.plain)
+                .accessibilityLabel("홈")
             }
         }
         // 와이드 화면에선 헤더 콘텐츠도 맵과 같은 680pt로 제한해 정렬 유지 (아이폰 영향 없음)

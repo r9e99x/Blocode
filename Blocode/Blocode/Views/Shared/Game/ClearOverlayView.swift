@@ -43,15 +43,21 @@ struct ClearOverlayView: View {
     // MARK: - Body
 
     var body: some View {
-        #if os(macOS)
-        macCardBody
-        #else
-        if isPadIdiom {
-            fullScreenBody
-        } else {
-            phoneSheetBody
+        Group {
+            #if os(macOS)
+            macCardBody
+            #else
+            if isPadIdiom {
+                fullScreenBody
+            } else {
+                phoneSheetBody
+            }
+            #endif
         }
-        #endif
+        // VoiceOver — 결과가 떠 있는 동안 뒤의 게임 화면은 읽지 않고, 두 손가락 문지르기(뒤로)로 닫힘
+        .accessibilityElement(children: .contain)
+        .accessibilityAddTraits(.isModal)
+        .accessibilityAction(.escape, onClose)
     }
 
     #if os(iOS)
@@ -311,6 +317,8 @@ struct ClearOverlayView: View {
         HStack(spacing: 14) {
             ForEach(0..<3, id: \.self) { i in starView(index: i) }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(SpokenText.stars(stars))
     }
 
     /// 블럭 수 / 시간 / 도전 횟수 카드 3개
@@ -532,6 +540,7 @@ struct ClearOverlayView: View {
             HStack(spacing: 6) {
                 Image(systemName: "rosette")
                     .foregroundStyle(Color.starGold)
+                    .accessibilityHidden(true)
                 Text("새 배지")
                     .fontWeight(.bold)
                 // 한꺼번에 여러 개면 앞의 두 개만 이름, 나머지는 개수로
@@ -546,6 +555,7 @@ struct ClearOverlayView: View {
             .padding(.vertical, 7)
             .background(Color.starGold.opacity(0.18))
             .clipShape(Capsule())
+            .accessibilityElement(children: .combine)
             .opacity(contentVisible ? 1 : 0)
             .scaleEffect(contentVisible ? 1 : 0.9)
         }
@@ -575,6 +585,8 @@ struct ClearOverlayView: View {
                 ForEach(0..<3, id: \.self) { i in starView(index: i) }
             }
             .padding(.vertical, 20)
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(SpokenText.stars(stars))
 
             Divider().padding(.horizontal, 16)
 
@@ -621,6 +633,7 @@ struct ClearOverlayView: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 14)
+        .accessibilityElement(children: .combine)  // VoiceOver — 이름과 값을 한 번에
     }
 
     // MARK: - 공통 서브뷰
@@ -640,6 +653,7 @@ struct ClearOverlayView: View {
                 .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 2)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("닫기")
     }
 
     /// 캐릭터 아이콘 — 3D 다크 블럭 + 화살표 (별 3개 레이아웃 중앙에 표시)
@@ -767,6 +781,7 @@ struct ClearOverlayView: View {
         .background(Color.cardBackground)  // 라이트 #fbf6e8 / 다크 짙은 남색 (기존 값과 동일)
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .shadow(color: Color.black.opacity(0.06), radius: 8, x: 0, y: 2)
+        .accessibilityElement(children: .combine)  // VoiceOver — 이름·값·설명을 한 번에
     }
 
     /// 경과 시간을 "MM:SS" 형식 문자열로 변환 — 60분이 넘으면 분이 그대로 늘어남(예: 75:03)

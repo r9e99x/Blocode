@@ -106,7 +106,7 @@ struct DailyPuzzleCard: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("오늘의 퍼즐, \(info.isCleared ? "완료" : "도전하기")")
+        .accessibilityLabel("오늘의 퍼즐, \(isLocked ? "잠김" : info.isCleared ? "완료, \(SpokenText.stars(info.stars))" : "도전하기")")
     }
 
     /// 랜덤 퍼즐 카드 — 누를 때마다 새 퍼즐, 기록 없는 연습용
@@ -143,6 +143,6 @@ struct DailyPuzzleCard: View {
             }
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("랜덤 퍼즐")
+        .accessibilityLabel(isLocked ? "랜덤 퍼즐, 잠김" : "랜덤 퍼즐")
     }
 }

@@ -77,6 +77,8 @@ struct ReadOnlyBlockList: View {
         .frame(height: 36)
         .background(block.type.blockColor)
         .clipShape(RoundedRectangle(cornerRadius: 10))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(SpokenText.block(block))
     }
 }
 

@@ -172,7 +172,7 @@ struct SettingsView: View {
                         iconColor: Self.soundIconColor,  // 노란 계열
                         title: "효과음"
                     ) {
-                        Toggle("", isOn: $vm.soundEnabled)
+                        Toggle("효과음", isOn: $vm.soundEnabled)  // 글자는 숨기고 VoiceOver만 읽음 (아래 스위치도 같음)
                             .labelsHidden()
                             .tint(toggleTint)
                     }
@@ -185,7 +185,7 @@ struct SettingsView: View {
                         iconColor: Color.decorLavender,  // 보라 계열
                         title: "배경음악"
                     ) {
-                        Toggle("", isOn: $vm.musicEnabled)
+                        Toggle("배경음악", isOn: $vm.musicEnabled)
                             .labelsHidden()
                             .tint(toggleTint)
                     }
@@ -201,8 +201,8 @@ struct SettingsView: View {
                         iconColor: Self.reminderIconColor,  // 코랄 계열
                         title: "복습 알림"
                     ) {
-                        Toggle("", isOn: Binding(get: { vm.reminderEnabled },
-                                                 set: { vm.setReminderEnabled($0) }))
+                        Toggle("복습 알림", isOn: Binding(get: { vm.reminderEnabled },
+                                                      set: { vm.setReminderEnabled($0) }))
                             .labelsHidden()
                             .tint(toggleTint)
                     }
@@ -214,7 +214,7 @@ struct SettingsView: View {
                             iconColor: Self.clockIconColor,  // 파랑 계열
                             title: "알림 시간"
                         ) {
-                            DatePicker("", selection: $vm.reminderTime, displayedComponents: .hourAndMinute)
+                            DatePicker("알림 시간", selection: $vm.reminderTime, displayedComponents: .hourAndMinute)
                                 .labelsHidden()
                         }
                     }
@@ -321,9 +321,9 @@ struct SettingsView: View {
                     Text("Blocode")
                         .font(.system(size: 17, weight: .bold, design: .rounded))
                     HStack(spacing: 12) {
-                        summaryItem(icon: "star.fill", color: .starGold, text: vm.starSummary)
-                        summaryItem(icon: "flame.fill", color: .statFlameOrange, text: "\(vm.streak)일째")
-                        summaryItem(icon: "checkmark.seal.fill", color: .statSealMint, text: vm.chapterSummary)
+                        summaryItem(icon: "star.fill", name: "획득 별", color: .starGold, text: vm.starSummary)
+                        summaryItem(icon: "flame.fill", name: "연속", color: .statFlameOrange, text: "\(vm.streak)일째")
+                        summaryItem(icon: "checkmark.seal.fill", name: "완료한 챕터", color: .statSealMint, text: vm.chapterSummary)
                     }
                 }
                 Spacer(minLength: 0)
@@ -340,11 +340,13 @@ struct SettingsView: View {
         .opensAchievements()
     }
 
-    private func summaryItem(icon: String, color: Color, text: String) -> some View {
+    private func summaryItem(icon: String, name: String, color: Color, text: String) -> some View {
         HStack(spacing: 4) {
             Image(systemName: icon).font(.system(size: 11)).foregroundStyle(color)
             Text(text).font(.system(size: 13, weight: .semibold, design: .rounded))
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name) \(text)")  // 화면엔 아이콘뿐이라 이름을 붙여 읽음
     }
 
     /// 테마 — 라이트·다크·시스템 카드 3개를 한 줄에 (예전 2장 + "시스템 따르기" 스위치)
@@ -388,6 +390,8 @@ struct SettingsView: View {
         }
         .buttonStyle(.plain)
         .animation(.easeInOut(duration: 0.15), value: vm.theme)
+        .accessibilityLabel("테마 \(theme.label)")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     /// 소리와 알림 — 효과음·배경음악·복습 알림(일일 퍼즐이 열린 뒤)을 한 카드에
@@ -455,6 +459,8 @@ struct SettingsView: View {
                     .padding(.bottom, 2.5)
             }
         }
+        .accessibilityLabel("실행 속도 \(title.dropLast())배")
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 
     /// 진행도 초기화 — 맨 아래 따로 떨어진 빨간 글자 버튼 (누르면 확인 알럿)
@@ -542,6 +548,7 @@ struct SettingsView: View {
                 .font(.system(size: 14, weight: .semibold))
                 .foregroundStyle(.white)
         }
+        .accessibilityHidden(true)  // 장식 — 옆 글자가 이름
     }
 }
 

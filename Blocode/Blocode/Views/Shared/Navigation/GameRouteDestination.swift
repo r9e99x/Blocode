@@ -95,6 +95,7 @@ private extension View {
                     .buttonStyle(.plain)
                     .keyboardShortcut("[", modifiers: .command)  // ⌘[ 뒤로
                     .help("뒤로 (⌘[)")
+                    .accessibilityLabel("뒤로")
                 }
             }
             .navigationBarBackButtonHidden(true)

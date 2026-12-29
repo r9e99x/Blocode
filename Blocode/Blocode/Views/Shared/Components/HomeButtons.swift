@@ -88,5 +88,6 @@ struct HomeBrowseButton: View {
             }
         }
         .opacity(isLocked ? 0.5 : 1)
+        .accessibilityLabel(isLocked ? "\(title), 잠김" : title)
     }
 }

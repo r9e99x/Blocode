@@ -34,6 +34,9 @@ struct HomeStatCard: View {
         .background(Color.statCardBackground)  // 팔레트와 같은 크림색 카드
         .clipShape(RoundedRectangle(cornerRadius: 16))
         .shadow(color: Color.black.opacity(0.05), radius: 8, x: 0, y: 2)
+        // VoiceOver — 아이콘·숫자·이름을 따로 읽지 않고 "획득 별 12/312"로
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label) \(value)")
     }
 }
 

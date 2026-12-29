@@ -159,6 +159,7 @@ struct SidebarShell: View {
                 }
                 SidebarRow(isSelected: selection == .myMaps, action: { select(.myMaps) }) {
                     Label("나만의 맵", systemImage: homeVM.isUnlocked(.customMaps) ? "pencil.and.ruler" : "lock.fill")
+                        .accessibilityLabel(homeVM.isUnlocked(.customMaps) ? "나만의 맵" : "나만의 맵, 잠김")
                 }
                 SidebarRow(isSelected: selection == .library, action: { select(.library) }) {
                     Label("개념 카드", systemImage: "books.vertical")
@@ -201,6 +202,8 @@ struct SidebarShell: View {
                     .opacity(0.6)
             }
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(chapterSelectVM.spokenName(of: chapter))
         .accessibilityIdentifier("sidebarChapter-\(chapter.number)")
     }
 
@@ -226,6 +229,8 @@ struct SidebarShell: View {
             Text(value).font(.system(size: 13, weight: .bold, design: .rounded)).foregroundStyle(.primary)
             Text(label).font(.system(size: 11)).foregroundStyle(.secondary)
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(label) \(value)")
     }
 
     // MARK: - 콘텐츠 패널 (섹션에 따라 전환)
@@ -360,6 +365,7 @@ private struct SidebarRow<Content: View>: View {
         }
         .buttonStyle(.plain)
         .onHover { isHovering = $0 }
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
     }
 }
 
